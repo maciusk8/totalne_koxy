@@ -1,0 +1,85 @@
+package com.koxy.peerlearning.post;
+
+import com.koxy.peerlearning.post.answer.Answer;
+import com.koxy.peerlearning.qualifier.Qualifier;
+import com.koxy.peerlearning.user.AppUser;
+import jakarta.persistence.*;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
+import java.util.Date;
+import java.util.List;
+
+@Entity
+@EntityListeners(AuditingEntityListener.class)
+public class Post {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private long id;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "user_id", nullable = false)
+    private AppUser user;
+
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL, mappedBy = "post")
+    private List<Answer> answers;
+
+    @Column(nullable = false)
+    private String title;
+
+    @Column(columnDefinition="TEXT", nullable = false)
+    private String data;
+
+    @CreatedDate
+    private Date createdAt;
+
+    @LastModifiedDate
+    private Date updatedAt;
+
+    // TODO
+    @Column(nullable = false)
+    private int answerCount;
+
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(name = "post_qualifier",
+    joinColumns = @JoinColumn(name = "post_id", referencedColumnName = "id", nullable = false),
+    inverseJoinColumns = @JoinColumn(name = "qualifier_id", referencedColumnName = "id", nullable = false))
+    private List<Qualifier> qualifiers;
+
+
+    public Post() {}
+
+    public AppUser getUser() {
+        return user;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getData() {
+        return data;
+    }
+
+    public int getAnswerCount() {
+        return answerCount;
+    }
+
+    public Date getCreationDate() {
+        return createdAt;
+    }
+
+    public Date getUpdateDate() {
+        return updatedAt;
+    }
+
+    public List<Qualifier> getQualifiers() {
+        return qualifiers;
+    }
+
+    public long getId() {
+        return id;
+    }
+}

@@ -1,0 +1,62 @@
+package com.koxy.peerlearning.post.answer;
+
+import com.koxy.peerlearning.post.Post;
+import com.koxy.peerlearning.user.AppUser;
+import jakarta.persistence.*;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
+import java.util.Date;
+
+@Entity
+@EntityListeners(AuditingEntityListener.class)
+public class Answer {
+
+    @Id
+    @GeneratedValue
+    private long id;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private AppUser user;
+
+    @ManyToOne
+    @JoinColumn(name = "post_id", nullable = false)
+    private Post post;
+
+    @Column(columnDefinition="TEXT", nullable = false)
+    private String data;
+
+    @CreatedDate
+    private Date createdAt;
+
+    @LastModifiedDate
+    private Date updatedAt;
+
+    public Answer() {}
+
+    public long getId() {
+        return id;
+    }
+
+    public AppUser getUser() {
+        return user;
+    }
+
+    public Post getPost() {
+        return post;
+    }
+
+    public String getData() {
+        return data;
+    }
+
+    public Date getCreationDate() {
+        return createdAt;
+    }
+
+    public Date getUpdateDate() {
+        return updatedAt;
+    }
+}
