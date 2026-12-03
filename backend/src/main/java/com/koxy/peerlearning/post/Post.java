@@ -1,6 +1,7 @@
 package com.koxy.peerlearning.post;
 
 import com.koxy.peerlearning.post.answer.Answer;
+import com.koxy.peerlearning.post.dto.PostDTO;
 import com.koxy.peerlearning.qualifier.Qualifier;
 import com.koxy.peerlearning.user.AppUser;
 import jakarta.persistence.*;
@@ -19,8 +20,8 @@ public class Post {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "user_id", nullable = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "user_id")
     private AppUser user;
 
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL, mappedBy = "post")
@@ -30,7 +31,7 @@ public class Post {
     private String title;
 
     @Column(columnDefinition="TEXT", nullable = false)
-    private String data;
+    private String body;
 
     @CreatedDate
     private Date createdAt;
@@ -59,8 +60,8 @@ public class Post {
         return title;
     }
 
-    public String getData() {
-        return data;
+    public String getBody() {
+        return body;
     }
 
     public int getAnswerCount() {
@@ -81,5 +82,17 @@ public class Post {
 
     public long getId() {
         return id;
+    }
+
+    public PostDTO toDTO() {
+        return new PostDTO(
+          this.id,
+          this.user.getId(),
+          this.title,
+          this.body,
+          this.createdAt,
+          this.updatedAt,
+          this.answerCount
+        );
     }
 }
