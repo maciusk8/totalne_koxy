@@ -15,7 +15,7 @@ import java.util.Date;
 public class Answer {
 
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
     @ManyToOne(optional = false)
@@ -36,6 +36,12 @@ public class Answer {
     private Date updatedAt;
 
     public Answer() {}
+
+    public Answer(AppUser user, Post post, String data) {
+        this.user = user;
+        this.post = post;
+        this.data = data;
+    }
 
     public long getId() {
         return id;
@@ -62,6 +68,6 @@ public class Answer {
     }
 
     public AnswerDTO toDTO() {
-        return new AnswerDTO(this.id, this.user.getId(), this.data, this.createdAt, this.updatedAt);
+        return new AnswerDTO(this.id, this.post.getId(), this.user.getId(), this.data, this.createdAt, this.updatedAt);
     }
 }

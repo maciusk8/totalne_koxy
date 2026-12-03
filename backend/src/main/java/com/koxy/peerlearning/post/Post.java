@@ -10,6 +10,7 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -53,6 +54,19 @@ public class Post {
 
     public Post() {}
 
+    public Post(AppUser user, String title, String body, List<Qualifier> qualifiers) {
+        this.user = user;
+        this.title = title;
+        this.body = body;
+        this.qualifiers = new ArrayList<>(qualifiers);
+        this.answers = new ArrayList<>();
+        this.answerCount = 0;
+    }
+
+    public void incrementAnswerCount() {
+        this.answerCount += 1;
+    }
+
     public AppUser getUser() {
         return user;
     }
@@ -93,7 +107,8 @@ public class Post {
           this.body,
           this.createdAt,
           this.updatedAt,
-          this.answerCount
+          this.answerCount,
+          this.qualifiers == null ? List.of() : this.qualifiers.stream().map(Qualifier::toDTO).toList()
         );
     }
 
@@ -104,7 +119,8 @@ public class Post {
                 this.body,
                 this.createdAt,
                 this.updatedAt,
-                this.answers.stream().map(Answer::toDTO).toList()
+                this.qualifiers == null ? List.of() : this.qualifiers.stream().map(Qualifier::toDTO).toList(),
+                this.answers == null ? List.of() : this.answers.stream().map(Answer::toDTO).toList()
         );
     }
 }

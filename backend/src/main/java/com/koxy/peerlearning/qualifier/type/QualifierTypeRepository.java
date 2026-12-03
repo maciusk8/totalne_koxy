@@ -1,7 +1,9 @@
 package com.koxy.peerlearning.qualifier.type;
 
-import com.koxy.peerlearning.post.Post;
 import org.springframework.data.repository.ListCrudRepository;
 
-public interface QualifierTypeRepository extends ListCrudRepository<Post, Long> {
+import java.util.Optional;
+
+public interface QualifierTypeRepository extends ListCrudRepository<QualifierType, Long> {
+    Optional<QualifierType> findByNameIgnoreCase(String name);
 }

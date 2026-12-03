@@ -4,14 +4,26 @@ public class AppUserDTO {
     private long id;
     private String firstName;
     private String lastName;
+    private long editionId;
     private String edition;
+    private Long currentSemesterId;
     private String currentSemester;
 
-    public AppUserDTO(long id, String firstName, String lastName, String edition, String currentSemester) {
+    public AppUserDTO(
+            long id,
+            String firstName,
+            String lastName,
+            long editionId,
+            String edition,
+            Long currentSemesterId,
+            String currentSemester
+    ) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
+        this.editionId = editionId;
         this.edition = edition;
+        this.currentSemesterId = currentSemesterId;
         this.currentSemester = currentSemester;
     }
 
@@ -39,12 +51,28 @@ public class AppUserDTO {
         this.lastName = lastName;
     }
 
+    public long getEditionId() {
+        return editionId;
+    }
+
+    public void setEditionId(long editionId) {
+        this.editionId = editionId;
+    }
+
     public String getEdition() {
         return edition;
     }
 
     public void setEdition(String edition) {
         this.edition = edition;
+    }
+
+    public Long getCurrentSemesterId() {
+        return currentSemesterId;
+    }
+
+    public void setCurrentSemesterId(Long currentSemesterId) {
+        this.currentSemesterId = currentSemesterId;
     }
 
     public String getCurrentSemester() {

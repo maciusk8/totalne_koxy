@@ -4,13 +4,15 @@ import java.util.Date;
 
 public class AnswerDTO {
     private long id;
+    private long postId;
     private long userId;
     private String data;
     private Date createdAt;
     private Date updatedAt;
 
-    public AnswerDTO(long id, long userId, String data, Date createdAt, Date updatedAt) {
+    public AnswerDTO(long id, long postId, long userId, String data, Date createdAt, Date updatedAt) {
         this.id = id;
+        this.postId = postId;
         this.userId = userId;
         this.data = data;
         this.createdAt = createdAt;
@@ -23,6 +25,14 @@ public class AnswerDTO {
 
     public void setId(long id) {
         this.id = id;
+    }
+
+    public long getPostId() {
+        return postId;
+    }
+
+    public void setPostId(long postId) {
+        this.postId = postId;
     }
 
     public long getUserId() {

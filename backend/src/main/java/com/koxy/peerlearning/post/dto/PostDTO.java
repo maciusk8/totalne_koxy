@@ -1,8 +1,10 @@
 package com.koxy.peerlearning.post.dto;
 
+import com.koxy.peerlearning.qualifier.dto.QualifierDTO;
 import com.koxy.peerlearning.user.dto.AppUserDTO;
 
 import java.util.Date;
+import java.util.List;
 
 public class PostDTO {
     private long id;
@@ -12,6 +14,27 @@ public class PostDTO {
     private Date createdAt;
     private Date updatedAt;
     private int answerCount;
+    private List<QualifierDTO> qualifiers;
+
+    public PostDTO(
+            long id,
+            AppUserDTO user,
+            String title,
+            String body,
+            Date createdAt,
+            Date updatedAt,
+            int answerCount,
+            List<QualifierDTO> qualifiers
+    ) {
+        this.id = id;
+        this.user = user;
+        this.title = title;
+        this.body = body;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+        this.answerCount = answerCount;
+        this.qualifiers = qualifiers;
+    }
 
     public long getId() {
         return id;
@@ -69,13 +92,11 @@ public class PostDTO {
         this.answerCount = answerCount;
     }
 
-    public PostDTO(long id, AppUserDTO user, String title, String body, Date createdAt, Date updatedAt, int answerCount) {
-        this.id = id;
-        this.user = user;
-        this.title = title;
-        this.body = body;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
-        this.answerCount = answerCount;
+    public List<QualifierDTO> getQualifiers() {
+        return qualifiers;
+    }
+
+    public void setQualifiers(List<QualifierDTO> qualifiers) {
+        this.qualifiers = qualifiers;
     }
 }

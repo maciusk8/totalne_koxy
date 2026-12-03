@@ -78,12 +78,22 @@ public class AppUser {
         return edition;
     }
 
+    public void setCurrentSemester(Qualifier currentSemester) {
+        this.currentSemester = currentSemester;
+    }
+
+    public void setEdition(Qualifier edition) {
+        this.edition = edition;
+    }
+
     public AppUserDTO toDTO() {
         return new AppUserDTO(
                 this.id,
                 this.firstName,
                 this.lastName,
+                this.edition.getId(),
                 this.edition.getName(),
+                this.currentSemester == null ? null : this.currentSemester.getId(),
                 this.currentSemester == null ? null : this.currentSemester.getName()
         );
     }
