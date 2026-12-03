@@ -1,5 +1,6 @@
-package com.koxy.peerlearning.qualifier;
+package com.koxy.peerlearning.qualifier.type;
 
+import com.koxy.peerlearning.qualifier.Qualifier;
 import jakarta.persistence.*;
 
 import java.util.List;

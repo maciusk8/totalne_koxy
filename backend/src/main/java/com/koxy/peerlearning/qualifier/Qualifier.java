@@ -1,6 +1,7 @@
 package com.koxy.peerlearning.qualifier;
 
 import com.koxy.peerlearning.post.Post;
+import com.koxy.peerlearning.qualifier.type.QualifierType;
 import com.koxy.peerlearning.user.AppUser;
 import jakarta.persistence.*;
 
@@ -16,8 +17,8 @@ public class Qualifier {
     @Column(nullable = false)
     private String name;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(nullable = false, name = "qualifier_type_id")
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "qualifier_type_id")
     private QualifierType type;
 
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "currentSemester")

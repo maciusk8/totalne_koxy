@@ -3,6 +3,7 @@ package com.koxy.peerlearning.user;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class AppUserService {
@@ -16,8 +17,8 @@ public class AppUserService {
         return this.userRepository.findAll();
     }
 
-    public AppUser getUserById(int id) {
-        return this.userRepository.findById(id).orElse(null);
+    public Optional<AppUser> getUserById(long id) {
+        return this.userRepository.findById(id);
     }
 
     public AppUser addUser(AppUser appUser) {

@@ -3,6 +3,7 @@ package com.koxy.peerlearning.user;
 import com.koxy.peerlearning.post.Post;
 import com.koxy.peerlearning.post.answer.Answer;
 import com.koxy.peerlearning.qualifier.Qualifier;
+import com.koxy.peerlearning.user.dto.AppUserDTO;
 import jakarta.persistence.*;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -34,11 +35,11 @@ public class AppUser {
     private Date createdAt;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(nullable = false, name = "current_semester_id")
+    @JoinColumn(name = "current_semester_id")
     private Qualifier currentSemester;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(nullable = false, name = "current_semester_id")
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "edition_id")
     private Qualifier edition;
 
 
@@ -75,5 +76,15 @@ public class AppUser {
 
     public Qualifier getEdition() {
         return edition;
+    }
+
+    public AppUserDTO toDTO() {
+        return new AppUserDTO(
+                this.id,
+                this.firstName,
+                this.lastName,
+                this.edition.getName(),
+                this.currentSemester == null ? null : this.currentSemester.getName()
+        );
     }
 }
