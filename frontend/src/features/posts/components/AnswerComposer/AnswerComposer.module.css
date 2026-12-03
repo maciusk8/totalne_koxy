@@ -1,0 +1,47 @@
+.reply {
+  margin-top: var(--space-10);
+}
+
+.heading {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 140px;
+  padding: 14px var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  border: 1px solid var(--line-strong);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink);
+  resize: vertical;
+  outline: none;
+}
+
+.textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.textarea::placeholder {
+  color: var(--ink-3);
+}
+
+.foot {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.foot b {
+  color: var(--ink-2);
+  font-weight: 600;
+}
