@@ -1,6 +1,7 @@
 package com.koxy.peerlearning.post;
 
 import com.koxy.peerlearning.post.dto.PostDTO;
+import com.koxy.peerlearning.post.dto.PostWithAnswersDTO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,8 +21,8 @@ public class PostController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<PostDTO> getPostById(@PathVariable long id) {
-        Optional<PostDTO> post = this.postService.findById(id).map(Post::toDTO);
+    public ResponseEntity<PostWithAnswersDTO> getPostById(@PathVariable long id) {
+        Optional<PostWithAnswersDTO> post = this.postService.findById(id).map(Post::toDTOWithAnswers);
         return ResponseEntity.of(post);
     }
 

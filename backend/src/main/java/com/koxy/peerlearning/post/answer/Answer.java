@@ -1,6 +1,7 @@
 package com.koxy.peerlearning.post.answer;
 
 import com.koxy.peerlearning.post.Post;
+import com.koxy.peerlearning.post.answer.dto.AnswerDTO;
 import com.koxy.peerlearning.user.AppUser;
 import jakarta.persistence.*;
 import org.springframework.data.annotation.CreatedDate;
@@ -58,5 +59,9 @@ public class Answer {
 
     public Date getUpdateDate() {
         return updatedAt;
+    }
+
+    public AnswerDTO toDTO() {
+        return new AnswerDTO(this.id, this.user.getId(), this.data, this.createdAt, this.updatedAt);
     }
 }

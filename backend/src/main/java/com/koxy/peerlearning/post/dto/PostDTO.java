@@ -1,10 +1,12 @@
 package com.koxy.peerlearning.post.dto;
 
+import com.koxy.peerlearning.user.dto.AppUserDTO;
+
 import java.util.Date;
 
 public class PostDTO {
     private long id;
-    private long userId;
+    private AppUserDTO user;
     private String title;
     private String body;
     private Date createdAt;
@@ -19,12 +21,12 @@ public class PostDTO {
         this.id = id;
     }
 
-    public long getUserId() {
-        return userId;
+    public AppUserDTO getUser() {
+        return user;
     }
 
-    public void setUserId(long userId) {
-        this.userId = userId;
+    public void setUser(AppUserDTO user) {
+        this.user = user;
     }
 
     public String getTitle() {
@@ -67,9 +69,9 @@ public class PostDTO {
         this.answerCount = answerCount;
     }
 
-    public PostDTO(long id, long userId, String title, String body, Date createdAt, Date updatedAt, int answerCount) {
+    public PostDTO(long id, AppUserDTO user, String title, String body, Date createdAt, Date updatedAt, int answerCount) {
         this.id = id;
-        this.userId = userId;
+        this.user = user;
         this.title = title;
         this.body = body;
         this.createdAt = createdAt;

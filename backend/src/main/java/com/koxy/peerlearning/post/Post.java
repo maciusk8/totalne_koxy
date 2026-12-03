@@ -2,6 +2,7 @@ package com.koxy.peerlearning.post;
 
 import com.koxy.peerlearning.post.answer.Answer;
 import com.koxy.peerlearning.post.dto.PostDTO;
+import com.koxy.peerlearning.post.dto.PostWithAnswersDTO;
 import com.koxy.peerlearning.qualifier.Qualifier;
 import com.koxy.peerlearning.user.AppUser;
 import jakarta.persistence.*;
@@ -87,12 +88,23 @@ public class Post {
     public PostDTO toDTO() {
         return new PostDTO(
           this.id,
-          this.user.getId(),
+          this.user.toDTO(),
           this.title,
           this.body,
           this.createdAt,
           this.updatedAt,
           this.answerCount
+        );
+    }
+
+    public PostWithAnswersDTO toDTOWithAnswers() {
+        return new PostWithAnswersDTO(this.id,
+                this.user.toDTO(),
+                this.title,
+                this.body,
+                this.createdAt,
+                this.updatedAt,
+                this.answers.stream().map(Answer::toDTO).toList()
         );
     }
 }
