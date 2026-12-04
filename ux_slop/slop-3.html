@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Overflow — slop-3 (Industrial Hardware Lab)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --chassis: #E4E6E9;
+      --module: #F4F5F7;
+      --module-alt: #ECEEF1;
+      --oled: #121417;
+      --ink: #16181C;
+      --ink-sec: #525864;
+      --ink-muted: #7C828E;
+      --line: #C9CDD4;
+      --orange: #FF4F17;
+      --led-green: #22C55E;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--chassis);
+      color: var(--ink);
+      font-family: "Space Grotesk", sans-serif;
+      min-height: 100vh;
+      padding: 20px 26px 56px;
+      background-image: radial-gradient(#C2C7D0 1px, transparent 0);
+      background-size: 16px 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .deck {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Hardware Faceplate Bar */
+    .faceplate {
+      background: var(--module);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: inset 0 1px 0 #FFFFFF, 0 8px 20px -8px rgba(18, 20, 23, 0.12);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hw-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .led-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--orange);
+      box-shadow: 0 0 0 2px rgba(255, 79, 23, 0.2);
+    }
+
+    .keycaps {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .keycap {
+      height: 32px;
+      padding: 0 12px;
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-bottom: 3px solid #B8BDC7;
+      border-radius: 6px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-sec);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .keycap.active {
+      color: var(--ink);
+      background: var(--module-alt);
+      border-bottom: 1px solid var(--line);
+      transform: translateY(1px);
+    }
+
+    .keycap.orange {
+      background: var(--orange);
+      color: #FFFFFF;
+      border-color: #D93D0B;
+      border-bottom: 3px solid #A82E06;
+    }
+
+    .hw-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .oled-search {
+      height: 32px;
+      padding: 0 11px;
+      background: var(--oled);
+      color: #D4DCE6;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11.5px;
+    }
+
+    /* Main 2-Column Hardware Layout */
+    .modules {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 292px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--module);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: inset 0 1px 0 #FFFFFF, 0 10px 24px -10px rgba(18, 20, 23, 0.12);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chan-code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-top: 2px;
+    }
+
+    .oled-counter {
+      background: var(--oled);
+      color: #FFFFFF;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .oled-counter b {
+      color: var(--orange);
+    }
+
+    .switch-strip {
+      padding: 10px 20px;
+      background: var(--module-alt);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .slot-row {
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 92px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .slot-row:last-child {
+      border-bottom: 0;
+    }
+
+    .slot-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .slot-badge {
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--module-alt);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .slot-title {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+
+    .slot-body {
+      font-size: 14px;
+      color: var(--ink-sec);
+      line-height: 1.55;
+    }
+
+    .slot-body code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--ink);
+    }
+
+    .oled-screen {
+      margin-top: 12px;
+      background: var(--oled);
+      color: #E2E8F0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+
+    .oled-screen .kw { color: var(--orange); font-weight: 600; }
+    .oled-screen .tp { color: #7DD3FC; }
+    .oled-screen .cm { color: #64748B; }
+
+    .slot-by {
+      margin-top: 11px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .meter {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 8px;
+      text-align: center;
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    .meter-val {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .meter-lbl {
+      margin-top: 4px;
+      font-size: 10px;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .meter.wait {
+      border-color: var(--orange);
+      color: var(--orange);
+    }
+
+    /* Right Matrix Deck */
+    aside {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .matrix-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ch-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: 6px;
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .ch-btn.on {
+      background: var(--oled);
+      color: #FFFFFF;
+      border-color: var(--oled);
+    }
+
+    .ch-btn .ch-id {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .ch-btn.on .ch-id {
+      color: var(--orange);
+    }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <header class="faceplate">
+      <div class="hw-brand">
+        <span class="led-dot"></span>
+        <span>SO-01 // STUDENT OVERFLOW</span>
+      </div>
+
+      <div class="keycaps">
+        <a href="#pytania" class="keycap active">PYTANIA</a>
+        <a href="#studenci" class="keycap">STUDENCI</a>
+        <button type="button" class="keycap orange">+ ZADAJ</button>
+      </div>
+
+      <div class="hw-right">
+        <div class="oled-search">
+          <span>SEARCH_QUERY...</span>
+          <span style="color:var(--orange);">[/]</span>
+        </div>
+        <span class="keycap">JK · 2023</span>
+      </div>
+    </header>
+
+    <div class="modules">
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="chan-code">CHANNEL 05 // SEMESTR 5</div>
+            <h1>5. semestr</h1>
+          </div>
+          <div class="oled-counter">
+            <span>OUT</span>
+            <b>03</b>
+            <span>/ 12</span>
+          </div>
+        </div>
+
+        <div class="switch-strip">
+          <div class="keycaps">
+            <span class="keycap">PROWADZĄCY ▾</span>
+            <span class="keycap active" style="border-color:var(--orange); color:var(--orange);">EDYCJA: 2023 ×</span>
+            <span class="keycap">SEMESTR ▾</span>
+          </div>
+          <span class="keycap">SORT: LATEST ▾</span>
+        </div>
+
+        <article class="slot-row">
+          <div>
+            <div class="slot-meta">
+              <span class="slot-badge">TO-2023</span>
+              <span>Technologie Obiektowe</span>
+              <span>· #005</span>
+            </div>
+            <h2 class="slot-title">Wzorzec Strategy – przykład użycia w projekcie z zajęć</h2>
+            <p class="slot-body">Zastanawiam się, kiedy lepiej użyć interfejsu funkcyjnego i lambdy zamiast osobnych klas implementujących <code>DiscountStrategy</code>.</p>
+            <div class="slot-by">JAN KOWALSKI · 4H AGO · ADAM KOWALCZYK</div>
+          </div>
+          <div class="meter wait">
+            <div class="meter-val">00</div>
+            <div class="meter-lbl">CZEKA</div>
+          </div>
+        </article>
+
+        <article class="slot-row">
+          <div>
+            <div class="slot-meta">
+              <span class="slot-badge">SK-2023</span>
+              <span>Sieci komputerowe</span>
+              <span>· #004</span>
+            </div>
+            <h2 class="slot-title">Jak policzyć zakres hostów dla 192.168.10.0/26?</h2>
+            <p class="slot-body">Potrzebuję krok po kroku wyznaczyć adres sieci, broadcast i pulę hostów dla maski <code>255.255.255.192</code>. Na kolokwium zawsze się gubię.</p>
+            <div class="slot-by">ANNA NOWAK · 3D AGO · EWA MAZUR</div>
+          </div>
+          <div class="meter">
+            <div class="meter-val">01</div>
+            <div class="meter-lbl">ODP.</div>
+          </div>
+        </article>
+
+        <article class="slot-row">
+          <div>
+            <div class="slot-meta">
+              <span class="slot-badge">TO-2022</span>
+              <span>Technologie Obiektowe</span>
+              <span>· #003</span>
+            </div>
+            <h2 class="slot-title">Różnica między klasą abstrakcyjną a interfejsem w Java 21</h2>
+            <p class="slot-body">Odkąd interfejsy wspierają metody <code>default</code>, granica między kontraktem a bazą trochę mi się zaciera:</p>
+            <pre class="oled-screen"><span class="kw">01</span> <span class="kw">public abstract class</span> <span class="tp">Shape</span> {
+<span class="kw">02</span>   <span class="kw">protected final</span> <span class="tp">String</span> color; <span class="cm">// czy lepiej interface?</span>
+<span class="kw">03</span> }</pre>
+            <div class="slot-by">MICHAŁ KACZMAREK · 4D AGO · ADAM KOWALCZYK</div>
+          </div>
+          <div class="meter">
+            <div class="meter-val">02</div>
+            <div class="meter-lbl">ODP.</div>
+          </div>
+        </article>
+      </section>
+
+      <aside>
+        <div class="panel">
+          <div class="panel-header" style="padding:12px 14px;">
+            <span class="chan-code">SEMESTER MATRIX</span>
+            <span class="led-dot" style="background:var(--led-green); box-shadow:none;"></span>
+          </div>
+          <div class="matrix-body">
+            <div class="ch-btn"><span>Wszystkie</span><span class="ch-id">12</span></div>
+            <div class="ch-btn"><span>1. semestr</span><span class="ch-id">02</span></div>
+            <div class="ch-btn"><span>3. semestr</span><span class="ch-id">02</span></div>
+            <div class="ch-btn on"><span>5. semestr</span><span class="ch-id">03</span></div>
+            <div class="ch-btn" style="margin-left:10px; font-size:12.5px;"><span>Technologie Obiektowe</span><span class="ch-id">02</span></div>
+            <div class="ch-btn" style="margin-left:10px; font-size:12.5px;"><span>Sieci komputerowe</span><span class="ch-id">01</span></div>
+            <div class="ch-btn"><span>6. semestr</span><span class="ch-id">01</span></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header" style="padding:12px 14px;">
+            <span class="chan-code">POPULAR TAGS</span>
+          </div>
+          <div style="padding:12px 14px; display:flex; flex-wrap:wrap; gap:6px;">
+            <span class="keycap" style="height:26px; border-bottom-width:2px;">Java 21</span>
+            <span class="keycap" style="height:26px; border-bottom-width:2px;">C++20</span>
+            <span class="keycap" style="height:26px; border-bottom-width:2px;">PostgreSQL</span>
+            <span class="keycap" style="height:26px; border-bottom-width:2px;">TCP/IP</span>
+            <span class="keycap" style="height:26px; border-bottom-width:2px;">Spring</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</body>
+</html>

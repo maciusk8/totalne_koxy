@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Overflow — PS3 XMB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "IBM Plex Mono", monospace;
+      --panel-width: min(44vw, 600px);
+      --cross-x: 225px;
+      --cross-y: 190px;
+      --cat-step: 102px;
+      --text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #040D24;
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    #xmb-wave {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      display: block;
+    }
+
+    /* Subtle top-right PS3 XMB HUD */
+    .xmb-hud {
+      position: fixed;
+      top: 26px;
+      right: 36px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      font-weight: 300;
+      letter-spacing: 0.02em;
+      color: rgba(255, 255, 255, 0.88);
+      text-shadow: var(--text-shadow);
+    }
+
+    .hud-user {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      border: 0;
+      color: inherit;
+      font: inherit;
+      padding: 4px 6px;
+      cursor: pointer;
+      transition: opacity 160ms ease;
+    }
+
+    .hud-user:hover {
+      opacity: 1;
+      color: #FFFFFF;
+    }
+
+    .hud-dot-online {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #67E89B;
+      box-shadow: 0 0 8px rgba(103, 232, 155, 0.75);
+      flex-shrink: 0;
+    }
+
+    .hud-sep {
+      width: 1px;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .hud-clock {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .theme-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-left: 4px;
+    }
+
+    .theme-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      padding: 0;
+      cursor: pointer;
+      transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .theme-dot:hover {
+      transform: scale(1.18);
+    }
+
+    .theme-dot.active {
+      border-color: #FFFFFF;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.75);
+      transform: scale(1.15);
+    }
+
+    .theme-dot[data-theme="blue"] { background: #1449A8; }
+    .theme-dot[data-theme="obsidian"] { background: #1B202B; }
+    .theme-dot[data-theme="teal"] { background: #0E5E6E; }
+    .theme-dot[data-theme="crimson"] { background: #7A1835; }
+
+    /* Brand watermark subtle top-left */
+    .xmb-brand {
+      position: fixed;
+      top: 28px;
+      left: 44px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.56);
+      text-shadow: var(--text-shadow);
+    }
+
+    .xmb-brand strong {
+      color: rgba(255, 255, 255, 0.88);
+      font-weight: 500;
+    }
+
+    .filter-chip-active {
+      margin-left: 8px;
+      padding: 2px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Left/Center XMB Stage */
+    .xmb-stage {
+      position: fixed;
+      inset: 0 var(--panel-width) 0 0;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    /* Horizontal Axis */
+    .xmb-categories {
+      position: absolute;
+      top: var(--cross-y);
+      left: var(--cross-x);
+      display: flex;
+      align-items: flex-start;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .xmb-cat {
+      width: var(--cat-step);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      color: rgba(255, 255, 255, 0.46);
+      cursor: pointer;
+      transition: color 220ms ease, transform 220ms ease, opacity 220ms ease;
+      text-align: center;
+      transform: translateX(-50%);
+    }
+
+    .xmb-cat-icon {
+      width: 56px;
+      height: 56px;
+      display: grid;
+      place-items: center;
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), filter 240ms ease;
+    }
+
+    .xmb-cat-icon svg {
+      width: 40px;
+      height: 40px;
+      transition: width 240ms ease, height 240ms ease;
+    }
+
+    .xmb-cat-label {
+      margin-top: 6px;
+      font-size: 12.5px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateY(-3px);
+      transition: opacity 220ms ease, transform 220ms ease;
+      text-shadow: var(--text-shadow);
+    }
+
+    .xmb-cat:hover {
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .xmb-cat.active {
+      color: #FFFFFF;
+    }
+
+    .xmb-cat.active .xmb-cat-icon {
+      filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.5));
+      transform: scale(1.06);
+    }
+
+    .xmb-cat.active .xmb-cat-icon svg {
+      width: 50px;
+      height: 50px;
+    }
+
+    .xmb-cat.active .xmb-cat-label {
+      opacity: 1;
+      transform: translateY(0);
+      font-weight: 500;
+    }
+
+    /* Vertical Axis directly below active category icon */
+    .xmb-items-viewport {
+      position: absolute;
+      top: 0;
+      left: calc(var(--cross-x) - 25px);
+      right: 22px;
+      bottom: 52px;
+      pointer-events: none;
+    }
+
+    .xmb-search-bar {
+      position: absolute;
+      top: 282px;
+      left: 0;
+      width: min(470px, 100%);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+      pointer-events: auto;
+    }
+
+    .xmb-search-bar.visible {
+      display: flex;
+    }
+
+    .xmb-search-bar input {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      outline: 0;
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 400;
+    }
+
+    .xmb-search-bar input::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .xmb-item {
+      position: absolute;
+      left: 0;
+      width: min(585px, 100%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 6px;
+      background: transparent;
+      border: 0;
+      color: rgba(255, 255, 255, 0.62);
+      text-align: left;
+      cursor: pointer;
+      pointer-events: auto;
+      transition:
+        top 260ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 220ms ease,
+        color 180ms ease;
+    }
+
+    .xmb-item:hover {
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .xmb-emblem {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.05);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.84);
+      transition: border-color 200ms ease, background 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+    }
+
+    .xmb-item-text {
+      min-width: 0;
+      flex: 1;
+      padding-bottom: 6px;
+      position: relative;
+    }
+
+    .xmb-item-title {
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.32;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: var(--text-shadow);
+    }
+
+    .xmb-item-sub {
+      margin-top: 3px;
+      font-size: 12px;
+      font-weight: 300;
+      color: rgba(255, 255, 255, 0.44);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: var(--text-shadow);
+    }
+
+    .xmb-item.focused {
+      color: #FFFFFF;
+    }
+
+    .xmb-item.focused .xmb-emblem {
+      border-color: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.28);
+      transform: scale(1.06);
+    }
+
+    .xmb-item.focused .xmb-item-title {
+      font-size: 16.5px;
+      font-weight: 500;
+      text-shadow: 0 0 16px rgba(255, 255, 255, 0.35), var(--text-shadow);
+    }
+
+    .xmb-item.focused .xmb-item-sub {
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .xmb-item.focused .xmb-item-text::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.18) 65%, transparent);
+    }
+
+    .xmb-item.above-bar {
+      opacity: 0.46;
+    }
+
+    .xmb-item.hidden-slot {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Right-side PS3 XMB Translucent Detail Overlay */
+    .xmb-detail-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: var(--panel-width);
+      z-index: 20;
+      background: rgba(3, 8, 20, 0.42);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-left: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 84px 40px 36px 40px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .detail-kicker {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 10px;
+    }
+
+    .detail-title {
+      margin: 0 0 14px 0;
+      font-size: 21px;
+      font-weight: 500;
+      line-height: 1.32;
+      letter-spacing: -0.01em;
+      color: #FFFFFF;
+    }
+
+    .detail-body {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.65;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    code.inline {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      padding: 1px 5px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+    }
+
+    .detail-code {
+      margin-top: 16px;
+      background: rgba(0, 0, 0, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+
+    .detail-code-head {
+      padding: 5px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.56);
+    }
+
+    .detail-code pre {
+      margin: 0;
+      padding: 11px 14px;
+      color: rgba(255, 255, 255, 0.9);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .kw { color: #7DC3FF; }
+    .ty { color: #7EE3DF; }
+    .cm { color: #83D49D; }
+    .nu { color: #F5B87A; }
+
+    .detail-meta {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.62);
+    }
+
+    .detail-meta strong {
+      color: rgba(255, 255, 255, 0.92);
+      font-weight: 500;
+    }
+
+    .detail-divider {
+      margin: 22px 0 18px 0;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 0;
+    }
+
+    .answers-heading {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.62);
+      margin: 0 0 14px 0;
+    }
+
+    .answer-row {
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .answer-row:last-child {
+      border-bottom: 0;
+    }
+
+    .answer-author {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #FFFFFF;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .answer-author span {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .answer-text {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 300;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.84);
+    }
+
+    .empty-answers {
+      padding: 14px 0;
+      font-size: 13.5px;
+      font-weight: 300;
+      color: rgba(255, 255, 255, 0.64);
+    }
+
+    .detail-actions {
+      margin-top: auto;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .xmb-action-btn {
+      padding: 7px 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 400;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+
+    .xmb-action-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .composer-field {
+      width: 100%;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .composer-field:focus {
+      border-color: rgba(255, 255, 255, 0.6);
+    }
+
+    textarea.composer-field {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    /* Bottom Keyboard / Controller Hint Strip */
+    .xmb-hints {
+      position: fixed;
+      bottom: 20px;
+      left: 44px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.58);
+      text-shadow: var(--text-shadow);
+    }
+
+    .hint-key {
+      color: rgba(255, 255, 255, 0.9);
+      margin-right: 4px;
+    }
+
+    .scroll-feedback {
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.72);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="xmb-wave" aria-hidden="true"></canvas>
+
+  <!-- Subtle Top-Left System Brand -->
+  <div class="xmb-brand">
+    <span><strong>Student Overflow</strong> · XMB CS Forum</span>
+    <button id="active-filter-chip" class="filter-chip-active" style="display:none;" type="button"></button>
+  </div>
+
+  <!-- Authentic PS3 XMB Top-Right HUD -->
+  <header class="xmb-hud">
+    <button id="hud-user-btn" class="hud-user" type="button" title="Przełącz studenta">
+      <span class="hud-dot-online"></span>
+      <span id="hud-user-name">Jan Kowalski · 2023</span>
+    </button>
+    <span class="hud-sep"></span>
+    <span id="hud-clock" class="hud-clock">04/12  10:00</span>
+    <div class="theme-dots" aria-label="Motyw tła PS3">
+      <button class="theme-dot active" data-theme="blue" title="Royal Blue"></button>
+      <button class="theme-dot" data-theme="obsidian" title="Piano Obsidian"></button>
+      <button class="theme-dot" data-theme="teal" title="XMB Teal"></button>
+      <button class="theme-dot" data-theme="crimson" title="Ruby Dark"></button>
+    </div>
+  </header>
+
+  <!-- Main XrossMediaBar Stage -->
+  <main class="xmb-stage" id="xmb-stage">
+    <nav class="xmb-categories" id="xmb-categories" aria-label="Kategorie XMB"></nav>
+
+    <div class="xmb-items-viewport" id="xmb-items-viewport">
+      <label class="xmb-search-bar" id="xmb-search-bar">
+        <span style="font-family: var(--font-mono); font-size: 12px; opacity: 0.7;">/</span>
+        <input id="xmb-search-input" type="text" placeholder="Filtruj pytania, przedmioty lub fragmenty kodu…" />
+      </label>
+      <div id="xmb-items-list"></div>
+    </div>
+  </main>
+
+  <!-- Right-Side Translucent Detail Overlay -->
+  <aside class="xmb-detail-panel" id="xmb-detail-panel" aria-live="polite"></aside>
+
+  <!-- Bottom Controller/Keyboard Hints -->
+  <footer class="xmb-hints">
+    <span><span class="hint-key">← →</span>Kategoria</span>
+    <span><span class="hint-key">↑ ↓</span>Nawigacja</span>
+    <span><span class="hint-key">Enter</span>Wybierz</span>
+    <span><span class="hint-key">/</span>Szukaj</span>
+    <span><span class="hint-key">C</span>Motyw fali</span>
+  </footer>
+
+  <script>
+    (() => {
+      const THEMES = {
+        blue: {
+          stops: ["#020818", "#08204E", "#0B3270", "#04112B"],
+          ribbons: [
+            { top: "rgba(180, 218, 255, 0.23)", bot: "rgba(18, 66, 150, 0.02)", crest: "rgba(218, 238, 255, 0.58)", amp: 92, freq: 0.0028, speed: 0.55, y: 0.57, phase: 0.5 },
+            { top: "rgba(130, 190, 255, 0.16)", bot: "rgba(10, 42, 108, 0.01)", crest: "rgba(170, 215, 255, 0.36)", amp: 70, freq: 0.0033, speed: -0.42, y: 0.64, phase: 2.3 },
+            { top: "rgba(235, 246, 255, 0.14)", bot: "rgba(30, 90, 185, 0.01)", crest: "rgba(255, 255, 255, 0.34)", amp: 56, freq: 0.0022, speed: 0.32, y: 0.51, phase: 4.1 }
+          ]
+        },
+        obsidian: {
+          stops: ["#050608", "#11141B", "#181D26", "#07090D"],
+          ribbons: [
+            { top: "rgba(220, 228, 242, 0.19)", bot: "rgba(24, 30, 42, 0.02)", crest: "rgba(242, 246, 255, 0.50)", amp: 90, freq: 0.0028, speed: 0.5, y: 0.57, phase: 0.7 },
+            { top: "rgba(165, 178, 200, 0.14)", bot: "rgba(18, 22, 30, 0.01)", crest: "rgba(205, 215, 232, 0.32)", amp: 68, freq: 0.0033, speed: -0.38, y: 0.64, phase: 2.5 },
+            { top: "rgba(255, 255, 255, 0.11)", bot: "rgba(255, 255, 255, 0.01)", crest: "rgba(255, 255, 255, 0.26)", amp: 54, freq: 0.0022, speed: 0.28, y: 0.51, phase: 4.3 }
+          ]
+        },
+        teal: {
+          stops: ["#021318", "#07313C", "#0A4A57", "#03181F"],
+          ribbons: [
+            { top: "rgba(160, 242, 248, 0.21)", bot: "rgba(12, 82, 96, 0.02)", crest: "rgba(210, 252, 255, 0.54)", amp: 90, freq: 0.0028, speed: 0.52, y: 0.57, phase: 0.5 },
+            { top: "rgba(110, 212, 224, 0.15)", bot: "rgba(8, 56, 68, 0.01)", crest: "rgba(170, 236, 242, 0.35)", amp: 68, freq: 0.0033, speed: -0.4, y: 0.64, phase: 2.3 },
+            { top: "rgba(225, 255, 255, 0.12)", bot: "rgba(20, 110, 128, 0.01)", crest: "rgba(255, 255, 255, 0.30)", amp: 54, freq: 0.0022, speed: 0.3, y: 0.51, phase: 4.1 }
+          ]
+        },
+        crimson: {
+          stops: ["#140409", "#360B19", "#521226", "#1A050B"],
+          ribbons: [
+            { top: "rgba(255, 195, 215, 0.20)", bot: "rgba(110, 20, 48, 0.02)", crest: "rgba(255, 224, 235, 0.52)", amp: 90, freq: 0.0028, speed: 0.52, y: 0.57, phase: 0.5 },
+            { top: "rgba(240, 150, 180, 0.14)", bot: "rgba(80, 12, 34, 0.01)", crest: "rgba(250, 185, 210, 0.34)", amp: 68, freq: 0.0033, speed: -0.4, y: 0.64, phase: 2.3 },
+            { top: "rgba(255, 240, 245, 0.12)", bot: "rgba(140, 32, 66, 0.01)", crest: "rgba(255, 255, 255, 0.28)", amp: 54, freq: 0.0022, speed: 0.3, y: 0.51, phase: 4.1 }
+          ]
+        }
+      };
+
+      const USERS = [
+        { id: 1, name: "Jan Kowalski", edition: "2023", semester: "5. semestr", role: "2023 · Semestr 5" },
+        { id: 2, name: "Anna Nowak", edition: "2023", semester: "5. semestr", role: "2023 · Semestr 5" },
+        { id: 3, name: "Piotr Wiśniewski", edition: "2022", semester: "5. semestr", role: "2022 · Semestr 5" },
+        { id: 4, name: "Katarzyna Zielińska", edition: "2024", semester: "3. semestr", role: "2024 · Semestr 3" },
+        { id: 5, name: "Michał Kaczmarek", edition: "2023", semester: "5. semestr", role: "2023 · Semestr 5" }
+      ];
+
+      const QUESTIONS = [
+        {
+          id: 5,
+          badge: "TO",
+          subject: "Technologie Obiektowe",
+          code: "TO-2023",
+          edition: "2023",
+          semester: "5. semestr",
+          lecturer: "dr hab. Adam Kowalczyk",
+          author: "Jan Kowalski",
+          when: "14 min temu",
+          title: "Wzorzec Strategy zamiast rozbudowanego switch w kalkulatorze rabatów",
+          excerpt: "Na laboratorium z <code>Technologie Obiektowe</code> mam przekazać kontekst zamówienia do <code>DiscountStrategy</code>. Czy lepiej wstrzykiwać mapę implementacji w Springu, czy użyć enuma z metodą abstrakcyjną?",
+          codeHeader: "DiscountStrategy.java",
+          codeLang: "Java 21 · UTF-8",
+          codeHtml: `<span class="kw">public sealed interface</span> <span class="ty">DiscountStrategy</span>\n    <span class="kw">permits</span> <span class="ty">StudentDiscount</span>, <span class="ty">SeasonalDiscount</span> {\n  <span class="cm">// bez rozgałęzień switch po typie klienta</span>\n  <span class="ty">BigDecimal</span> apply(<span class="ty">OrderContext</span> ctx);\n}`,
+          answers: [
+            {
+              author: "Michał Kaczmarek · 2023",
+              when: "9 min temu",
+              text: "Jeśli strategie potrzebują serwisów lub repozytoriów Springa (np. historii zamówień), lepiej zadeklarować je jako @Component i wstrzyknąć Map<String, DiscountStrategy> albo List<DiscountStrategy>."
+            },
+            {
+              author: "Anna Nowak · 2023",
+              when: "4 min temu",
+              text: "Enum z metodą abstrakcyjną sprawdza się wtedy, gdy logika jest czystą funkcją bez zależności zewnętrznych i nie planujesz dodawać nowych wariantów w runtime."
+            }
+          ]
+        },
+        {
+          id: 4,
+          badge: "SK",
+          subject: "Sieci komputerowe",
+          code: "SK-2023",
+          edition: "2023",
+          semester: "5. semestr",
+          lecturer: "dr Ewa Mazur",
+          author: "Anna Nowak",
+          when: "2 godz. temu",
+          title: "Podział podsieci 192.168.10.0/26 — dlaczego adres rozgłoszeniowy to .63?",
+          excerpt: "W zadaniu z maską <code>255.255.255.192</code> mam wyznaczyć zakres hostów dla pierwszej podsieci. Rozumiem blok 64 adresów, ale dlaczego <code>.0</code> i <code>.63</code> odpadają z puli?",
+          codeHeader: "subnet-calc.txt",
+          codeLang: "IPv4 /26",
+          codeHtml: `Sieć bazowa : <span class="nu">192.168.10.0/26</span> (6 bitów hosta = 64 adresy)\nAdres sieci : <span class="ty">192.168.10.0</span>   <span class="cm">// bity hosta = 000000</span>\nHosty       : <span class="nu">.1</span> – <span class="nu">.62</span>         <span class="cm">// 62 użyteczne adresy</span>\nBroadcast   : <span class="ty">192.168.10.63</span>  <span class="cm">// bity hosta = 111111</span>`,
+          answers: [
+            {
+              author: "Piotr Wiśniewski · 2022",
+              when: "1 godz. temu",
+              text: "Pierwszy adres w bloku ma wszystkie bity części hosta równe 0 i identyfikuje całą podsieć w tablicy routingu, a ostatni ma wszystkie bity równe 1 i służy do rozgłaszania w warstwie L3."
+            }
+          ]
+        },
+        {
+          id: 3,
+          badge: "TO",
+          subject: "Technologie Obiektowe",
+          code: "TO-2022",
+          edition: "2023",
+          semester: "5. semestr",
+          lecturer: "dr hab. Adam Kowalczyk",
+          author: "Piotr Wiśniewski",
+          when: "wczoraj",
+          title: "Różnica między klasą abstrakcyjną a interfejsem w Java 21",
+          excerpt: "Skoro interfejsy mają metody <code>default</code> i <code>private</code>, kiedy na projekcie nadal warto zadeklarować abstrakcyjną klasę bazową?",
+          codeHeader: "Shape.java",
+          codeLang: "Java 21 · UTF-8",
+          codeHtml: `<span class="kw">public sealed abstract class</span> <span class="ty">Shape</span> <span class="kw">permits</span> <span class="ty">Circle</span>, <span class="ty">Rect</span> {\n  <span class="kw">protected final</span> <span class="ty">String</span> color; <span class="cm">// wspólny stan i konstruktor</span>\n  <span class="kw">public abstract double</span> area();\n}`,
+          answers: []
+        },
+        {
+          id: 2,
+          badge: "BD",
+          subject: "Bazy danych",
+          code: "BD-2023",
+          edition: "2023",
+          semester: "3. semestr",
+          lecturer: "dr inż. Tomasz Lewandowski",
+          author: "Michał Kaczmarek",
+          when: "2 dni temu",
+          title: "Indeksy B-Tree vs GIN w PostgreSQL przy wyszukiwaniu po tagach",
+          excerpt: "W tabeli <code>post_qualifier</code> trzymamy relację N:M. Czy lepiej zostać przy złożonym indeksie B-Tree na <code>(qualifier_id, post_id)</code>, czy denormalizować do tablicy i dać <code>GIN</code>?",
+          codeHeader: "indexes.sql",
+          codeLang: "PostgreSQL 16",
+          codeHtml: `<span class="kw">CREATE INDEX</span> idx_pq_qualifier_post\n  <span class="kw">ON</span> post_qualifier (qualifier_id, post_id);\n<span class="cm">-- pokrywa szybkie przecięcia bez tablicy int[]</span>`,
+          answers: [
+            {
+              author: "Jan Kowalski · 2023",
+              when: "1 dzień temu",
+              text: "Przy znormalizowanej tabeli łączącej post_qualifier zwykły indeks kompozytowy B-Tree wystarcza z zapasem i nie psuje kluczy obcych."
+            }
+          ]
+        },
+        {
+          id: 1,
+          badge: "ASD",
+          subject: "Algorytmy i Struktury Danych",
+          code: "ASD-2024",
+          edition: "2024",
+          semester: "3. semestr",
+          lecturer: "dr hab. Adam Kowalczyk",
+          author: "Katarzyna Zielińska",
+          when: "4 dni temu",
+          title: "Złożoność zamortyzowana tablicy dynamicznej przy podwajaniu rozmiaru",
+          excerpt: "Dlaczego przy powiększaniu bufora o stały czynnik <code>2x</code> koszt pojedynczego <code>push_back</code> to zamortyzowane <code>O(1)</code>, a przy dokładaniu +10 elementów spada do <code>O(n)</code>?",
+          codeHeader: "potential.txt",
+          codeLang: "Analiza",
+          codeHtml: `Σ koszt realokacji (1 + 2 + 4 + ... + n) = <span class="nu">2n - 1</span> = <span class="ty">O(n)</span>\nKoszt na 1 operację: O(n) / n = <span class="ty">O(1) zamortyzowane</span>`,
+          answers: [
+            {
+              author: "Anna Nowak · 2023",
+              when: "3 dni temu",
+              text: "Bo rozmiar rośnie geometrycznie — między realokacjami przybywa tyle nowych wywołań O(1), że zamortyzowany budżet (metoda potencjału) dokładnie pokrywa następne kopiowanie."
+            }
+          ]
+        }
+      ];
+
+      const SEMESTERS = [
+        { id: "all", badge: "ALL", title: "Wszystkie pytania", sub: "12 wątków we wszystkich semestrach", filterSem: null },
+        { id: "sem5", badge: "S5", title: "5. semestr", sub: "Technologie Obiektowe · Sieci komputerowe", filterSem: "5. semestr" },
+        { id: "sem3", badge: "S3", title: "3. semestr", sub: "Bazy danych · Algorytmy i Struktury Danych", filterSem: "3. semestr" },
+        { id: "sem1", badge: "S1", title: "1. semestr", sub: "Wstęp do programowania · Logika", filterSem: "1. semestr" },
+        { id: "sem6", badge: "S6", title: "6. semestr", sub: "Inżynieria oprogramowania", filterSem: "6. semestr" }
+      ];
+
+      const SUBJECTS = [
+        { badge: "TO", title: "Technologie Obiektowe", sub: "dr hab. Adam Kowalczyk · TO-2023 · 2 wątki", filterSubj: "Technologie Obiektowe" },
+        { badge: "SK", title: "Sieci komputerowe", sub: "dr Ewa Mazur · SK-2023 · 1 wątek", filterSubj: "Sieci komputerowe" },
+        { badge: "BD", title: "Bazy danych", sub: "dr inż. Tomasz Lewandowski · BD-2023 · 1 wątek", filterSubj: "Bazy danych" },
+        { badge: "ASD", title: "Algorytmy i Struktury Danych", sub: "dr hab. Adam Kowalczyk · ASD-2024 · 1 wątek", filterSubj: "Algorytmy i Struktury Danych" },
+        { badge: "SO", title: "Systemy operacyjne", sub: "dr Ewa Mazur · SO-2024 · 0 wątków", filterSubj: "Systemy operacyjne" }
+      ];
+
+      const LECTURERS = [
+        { badge: "AK", title: "dr hab. Adam Kowalczyk", sub: "Technologie Obiektowe · Algorytmy i Struktury Danych", filterLect: "dr hab. Adam Kowalczyk" },
+        { badge: "EM", title: "dr Ewa Mazur", sub: "Sieci komputerowe · Systemy operacyjne", filterLect: "dr Ewa Mazur" },
+        { badge: "TL", title: "dr inż. Tomasz Lewandowski", sub: "Bazy danych · Systemy rozproszone", filterLect: "dr inż. Tomasz Lewandowski" }
+      ];
+
+      const CATEGORIES = [
+        {
+          id: "users",
+          label: "Studenci",
+          icon: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="17" r="6"/><path d="M9 36c0-6 5-9.5 11-9.5s11 3.5 11 9.5"/><circle cx="33.5" cy="19.5" r="4"/><path d="M32 27.5c4.2.7 7 3.2 7 7.5"/></svg>`
+        },
+        {
+          id: "semesters",
+          label: "Semestry",
+          icon: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14h12l3 4h17v18H8z"/><path d="M8 21h32"/></svg>`
+        },
+        {
+          id: "questions",
+          label: "Pytania",
+          icon: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12h30v20H21l-7 6v-6H9z"/><path d="M16 19h16M16 25h11"/></svg>`
+        },
+        {
+          id: "subjects",
+          label: "Przedmioty",
+          icon: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="10" width="34" height="28" rx="1.5"/><path d="M15 20l5 4-5 4M23 28h10"/></svg>`
+        },
+        {
+          id: "lecturers",
+          label: "Prowadzący",
+          icon: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19l18-8 18 8-18 8z"/><path d="M13 22v10c0 3 5 5.5 11 5.5s11-2.5 11-5.5V22"/></svg>`
+        },
+        {
+          id: "search",
+          label: "Szukaj",
+          icon: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="21" cy="21" r="10"/><path d="M29 29l10 10"/></svg>`
+        },
+        {
+          id: "ask",
+          label: "Zadaj pytanie",
+          icon: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="15"/><path d="M24 17v14M17 24h14"/></svg>`
+        }
+      ];
+
+      const state = {
+        theme: "blue",
+        activeCat: 2, // Pytania
+        focusByCat: { users: 0, semesters: 1, questions: 0, subjects: 0, lecturers: 0, search: 0, ask: 0 },
+        activeUserId: 1,
+        filter: null, // { type, value, label }
+        searchQuery: "",
+        composingReplyFor: null,
+        draftNotice: ""
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const urlTheme = params.get("theme");
+      if (urlTheme && THEMES[urlTheme]) state.theme = urlTheme;
+
+      // Elements
+      const canvas = document.getElementById("xmb-wave");
+      const ctx = canvas.getContext("2d");
+      const categoriesEl = document.getElementById("xmb-categories");
+      const itemsListEl = document.getElementById("xmb-items-list");
+      const searchBarEl = document.getElementById("xmb-search-bar");
+      const searchInputEl = document.getElementById("xmb-search-input");
+      const detailPanelEl = document.getElementById("xmb-detail-panel");
+      const hudUserBtn = document.getElementById("hud-user-btn");
+      const hudUserName = document.getElementById("hud-user-name");
+      const hudClock = document.getElementById("hud-clock");
+      const filterChip = document.getElementById("active-filter-chip");
+
+      // Glitter motes for authentic PS3 XMB silk canvas
+      const motes = Array.from({ length: 42 }, (_, i) => ({
+        x: ((i * 97) % 1000) / 1000,
+        y: (0.28 + ((i * 53) % 500) / 1000),
+        r: 0.7 + (i % 3) * 0.45,
+        a: 0.14 + (i % 4) * 0.08,
+        vx: 0.000018 + (i % 5) * 0.000007,
+        phase: i * 0.8
+      }));
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawWaveFrame(t) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const theme = THEMES[state.theme];
+
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, theme.stops[0]);
+        bg.addColorStop(0.45, theme.stops[1]);
+        bg.addColorStop(0.75, theme.stops[2]);
+        bg.addColorStop(1, theme.stops[3]);
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Soft ambient radial sheen under XMB cross
+        const glow = ctx.createRadialGradient(w * 0.25, h * 0.46, 20, w * 0.35, h * 0.5, w * 0.65);
+        glow.addColorStop(0, "rgba(255, 255, 255, 0.08)");
+        glow.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, w, h);
+
+        // Draw 3 flowing translucent PS3 XMB silk ribbons
+        const step = 18;
+        theme.ribbons.forEach((rb) => {
+          const baseY = h * rb.y;
+          const pts = [];
+          for (let x = -step; x <= w + step; x += step) {
+            const y =
+              baseY +
+              Math.sin(x * rb.freq + t * rb.speed + rb.phase) * rb.amp +
+              Math.cos(x * rb.freq * 0.55 - t * rb.speed * 0.6 + rb.phase) * (rb.amp * 0.48);
+            pts.push([x, y]);
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) {
+            const [px, py] = pts[i - 1];
+            const [cx, cy] = pts[i];
+            ctx.quadraticCurveTo(px, py, (px + cx) * 0.5, (py + cy) * 0.5);
+          }
+          ctx.lineTo(w + step, h);
+          ctx.lineTo(-step, h);
+          ctx.closePath();
+
+          const fillGrad = ctx.createLinearGradient(0, baseY - rb.amp * 1.4, 0, h * 0.96);
+          fillGrad.addColorStop(0, rb.top);
+          fillGrad.addColorStop(0.48, rb.bot);
+          fillGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = fillGrad;
+          ctx.fill();
+
+          // Luminous upper silk crest line
+          ctx.beginPath();
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) {
+            const [px, py] = pts[i - 1];
+            const [cx, cy] = pts[i];
+            ctx.quadraticCurveTo(px, py, (px + cx) * 0.5, (py + cy) * 0.5);
+          }
+          ctx.strokeStyle = rb.crest;
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+        });
+
+        // Subtle XMB shimmer motes
+        motes.forEach((m) => {
+          const mx = ((m.x + t * m.vx * 18) % 1) * w;
+          const my = m.y * h + Math.sin(t * 0.5 + m.phase) * 14;
+          const pulse = 0.6 + 0.4 * Math.sin(t * 0.9 + m.phase);
+          ctx.beginPath();
+          ctx.arc(mx, my, m.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${(m.a * pulse).toFixed(3)})`;
+          ctx.fill();
+        });
+      }
+
+      function animate(ms) {
+        drawWaveFrame(ms * 0.00075);
+        requestAnimationFrame(animate);
+      }
+
+      function getFilteredQuestions() {
+        let list = QUESTIONS.slice();
+        if (state.filter) {
+          if (state.filter.type === "semester") list = list.filter((q) => q.semester === state.filter.value);
+          if (state.filter.type === "subject") list = list.filter((q) => q.subject === state.filter.value);
+          if (state.filter.type === "lecturer") list = list.filter((q) => q.lecturer === state.filter.value);
+        }
+        if (state.searchQuery.trim()) {
+          const needle = state.searchQuery.trim().toLowerCase();
+          list = list.filter(
+            (q) =>
+              q.title.toLowerCase().includes(needle) ||
+              q.subject.toLowerCase().includes(needle) ||
+              q.code.toLowerCase().includes(needle) ||
+              q.excerpt.toLowerCase().includes(needle)
+          );
+        }
+        return list;
+      }
+
+      function getCurrentItems() {
+        const catId = CATEGORIES[state.activeCat].id;
+        if (catId === "users") {
+          return USERS.map((u) => ({
+            kind: "user",
+            badge: u.name.split(" ").map((p) => p[0]).join(""),
+            title: u.name,
+            sub: `${u.role}${u.id === state.activeUserId ? " · aktywny student" : ""}`,
+            data: u
+          }));
+        }
+        if (catId === "semesters") {
+          return SEMESTERS.map((s) => ({
+            kind: "semester",
+            badge: s.badge,
+            title: s.title,
+            sub: s.sub,
+            data: s
+          }));
+        }
+        if (catId === "subjects") {
+          return SUBJECTS.map((s) => ({
+            kind: "subject",
+            badge: s.badge,
+            title: s.title,
+            sub: s.sub,
+            data: s
+          }));
+        }
+        if (catId === "lecturers") {
+          return LECTURERS.map((l) => ({
+            kind: "lecturer",
+            badge: l.badge,
+            title: l.title,
+            sub: l.sub,
+            data: l
+          }));
+        }
+        if (catId === "ask") {
+          return [
+            {
+              kind: "ask",
+              badge: "+",
+              title: "Nowe pytanie do społeczności",
+              sub: "Otwórz formularz po prawej stronie i wybierz przedmiot",
+              data: null
+            }
+          ];
+        }
+        const qs = getFilteredQuestions();
+        if (qs.length === 0) {
+          return [
+            {
+              kind: "empty",
+              badge: "—",
+              title: "Brak pasujących pytań",
+              sub: "Zmień filtr lub frazę wyszukiwania",
+              data: null
+            }
+          ];
+        }
+        return qs.map((q) => ({
+          kind: "question",
+          badge: q.badge,
+          title: q.title,
+          sub: `${q.subject} · ${q.code} · ${q.answers.length} odp. · ${q.author} · ${q.when}`,
+          data: q
+        }));
+      }
+
+      function renderCategories() {
+        categoriesEl.innerHTML = CATEGORIES.map(
+          (cat, i) => `
+          <button type="button" class="xmb-cat ${i === state.activeCat ? "active" : ""}" data-cat="${i}">
+            <span class="xmb-cat-icon">${cat.icon}</span>
+            <span class="xmb-cat-label">${cat.label}</span>
+          </button>`
+        ).join("");
+        const step = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cat-step")) || 108;
+        categoriesEl.style.transform = `translateX(${-state.activeCat * step}px)`;
+      }
+
+      function renderItems() {
+        const catId = CATEGORIES[state.activeCat].id;
+        const items = getCurrentItems();
+        let focus = state.focusByCat[catId] || 0;
+        if (focus >= items.length) focus = Math.max(0, items.length - 1);
+        state.focusByCat[catId] = focus;
+
+        const isSearch = catId === "search";
+        searchBarEl.classList.toggle("visible", isSearch);
+        const startTop = isSearch ? 344 : 298;
+        const pitch = 72;
+
+        itemsListEl.innerHTML = items
+          .map((item, idx) => {
+            const rel = idx - focus;
+            let top = startTop + rel * pitch;
+            let extraClass = "";
+            if (rel === 0) {
+              extraClass = "focused";
+            } else if (rel === -1) {
+              top = isSearch ? 104 : 108;
+              extraClass = "above-bar";
+            } else if (rel < -1 || rel > 5) {
+              extraClass = "hidden-slot";
+            }
+            return `
+              <button type="button" class="xmb-item ${extraClass}" data-idx="${idx}" style="top:${top}px;">
+                <span class="xmb-emblem">${item.badge}</span>
+                <span class="xmb-item-text">
+                  <div class="xmb-item-title">${item.title}</div>
+                  <div class="xmb-item-sub">${item.sub}</div>
+                </span>
+              </button>`;
+          })
+          .join("");
+
+        renderDetail(items[focus]);
+      }
+
+      function renderDetail(item) {
+        if (!item) return;
+
+        if (item.kind === "question") {
+          const q = item.data;
+          const answersHtml = q.answers.length
+            ? q.answers
+                .map(
+                  (a) => `
+              <div class="answer-row">
+                <div class="answer-author">
+                  ${a.author}
+                  <span>${a.when}</span>
+                </div>
+                <p class="answer-text">${a.text}</p>
+              </div>`
+                )
+                .join("")
+            : `<div class="empty-answers">Ten wątek czeka jeszcze na pierwszą odpowiedź studenta.</div>`;
+
+          const replyBox =
+            state.composingReplyFor === q.id
+              ? `
+              <div style="margin-top:14px;">
+                <textarea id="reply-textarea" class="composer-field" placeholder="Napisz konkretną odpowiedź (możesz podać fragment kodu lub argument)…"></textarea>
+                <div style="display:flex; gap:10px;">
+                  <button type="button" class="xmb-action-btn" id="submit-reply-btn">Opublikuj odpowiedź</button>
+                  <button type="button" class="xmb-action-btn" id="cancel-reply-btn">Anuluj</button>
+                </div>
+              </div>`
+              : "";
+
+          detailPanelEl.innerHTML = `
+            <div class="detail-kicker">#00${q.id} · ${q.subject} · ${q.code} · Edycja ${q.edition} · ${q.semester}</div>
+            <h1 class="detail-title">${q.title}</h1>
+            <p class="detail-body">${q.excerpt}</p>
+            ${
+              q.codeHtml
+                ? `
+              <div class="detail-code">
+                <div class="detail-code-head">
+                  <span>${q.codeHeader}</span>
+                  <span>${q.codeLang}</span>
+                </div>
+                <pre>${q.codeHtml}</pre>
+              </div>`
+                : ""
+            }
+            <div class="detail-meta">
+              <span>Autor: <strong>${q.author}</strong></span>
+              <span>Prowadzący: <strong>${q.lecturer}</strong></span>
+              <span>${q.when}</span>
+            </div>
+            <hr class="detail-divider" />
+            <h2 class="answers-heading">Odpowiedzi (${q.answers.length})</h2>
+            <div>${answersHtml}</div>
+            ${replyBox}
+            <div class="detail-actions">
+              <button type="button" class="xmb-action-btn" id="open-reply-btn">Dodaj odpowiedź</button>
+              <button type="button" class="xmb-action-btn" id="filter-subject-btn">Filtruj: ${q.subject}</button>
+            </div>`;
+
+          document.getElementById("open-reply-btn")?.addEventListener("click", () => {
+            state.composingReplyFor = q.id;
+            renderDetail(item);
+            document.getElementById("reply-textarea")?.focus();
+          });
+          document.getElementById("cancel-reply-btn")?.addEventListener("click", () => {
+            state.composingReplyFor = null;
+            renderDetail(item);
+          });
+          document.getElementById("submit-reply-btn")?.addEventListener("click", () => {
+            const val = document.getElementById("reply-textarea")?.value.trim();
+            if (!val) return;
+            const u = USERS.find((x) => x.id === state.activeUserId);
+            q.answers.push({ author: `${u.name} · ${u.edition}`, when: "przed chwilą", text: val });
+            state.composingReplyFor = null;
+            renderItems();
+          });
+          document.getElementById("filter-subject-btn")?.addEventListener("click", () => {
+            applyFilter("subject", q.subject, q.subject);
+          });
+          return;
+        }
+
+        if (item.kind === "user") {
+          const u = item.data;
+          const isCurrent = u.id === state.activeUserId;
+          detailPanelEl.innerHTML = `
+            <div class="detail-kicker">Profil studenta · Rocznik ${u.edition}</div>
+            <h1 class="detail-title">${u.name}</h1>
+            <p class="detail-body">
+              Aktywny wybór konta w prototypie działa bez logowania — możesz przełączyć profil jednym kliknięciem lub klawiszem <code class="inline">Enter</code>, aby zadawać pytania i odpowiadać w imieniu tego studenta.
+            </p>
+            <div class="detail-meta">
+              <span>Edycja (stała): <strong>${u.edition}</strong></span>
+              <span>Bieżący semestr: <strong>${u.semester}</strong></span>
+            </div>
+            <div class="detail-actions">
+              <button type="button" class="xmb-action-btn" id="switch-user-btn">
+                ${isCurrent ? "Aktualnie aktywny student" : "Przełącz na tego studenta"}
+              </button>
+            </div>`;
+          document.getElementById("switch-user-btn")?.addEventListener("click", () => selectItem(item));
+          return;
+        }
+
+        if (item.kind === "semester" || item.kind === "subject" || item.kind === "lecturer") {
+          detailPanelEl.innerHTML = `
+            <div class="detail-kicker">Katalog XMB · Filtrowanie wątków</div>
+            <h1 class="detail-title">${item.title}</h1>
+            <p class="detail-body">${item.sub}</p>
+            <p class="detail-body" style="margin-top:12px; color:rgba(255,255,255,0.68);">
+              Naciśnij <code class="inline">Enter</code> lub przycisk poniżej, aby przejść bezpośrednio do pytań z tego zakresu.
+            </p>
+            <div class="detail-actions">
+              <button type="button" class="xmb-action-btn" id="apply-cat-filter-btn">Pokaż pasujące pytania</button>
+            </div>`;
+          document.getElementById("apply-cat-filter-btn")?.addEventListener("click", () => selectItem(item));
+          return;
+        }
+
+        if (item.kind === "ask") {
+          const u = USERS.find((x) => x.id === state.activeUserId);
+          detailPanelEl.innerHTML = `
+            <div class="detail-kicker">Nowy wątek · ${u.name} (${u.edition})</div>
+            <h1 class="detail-title">Zadaj pytanie</h1>
+            <input id="ask-title" class="composer-field" type="text" placeholder="Krótki, techniczny tytuł pytania…" />
+            <input id="ask-subject" class="composer-field" type="text" value="Technologie Obiektowe" placeholder="Przedmiot…" />
+            <textarea id="ask-body" class="composer-field" placeholder="Opisz problem, oczekiwane zachowanie i wklej kluczowy fragment kodu…"></textarea>
+            ${state.draftNotice ? `<div class="scroll-feedback">${state.draftNotice}</div>` : ""}
+            <div class="detail-actions">
+              <button type="button" class="xmb-action-btn" id="publish-q-btn">Dodaj pytanie do feedu</button>
+            </div>`;
+          document.getElementById("publish-q-btn")?.addEventListener("click", () => {
+            const title = document.getElementById("ask-title")?.value.trim();
+            const subject = document.getElementById("ask-subject")?.value.trim() || "Technologie Obiektowe";
+            const body = document.getElementById("ask-body")?.value.trim();
+            if (!title || !body) {
+              state.draftNotice = "Uzupełnij tytuł oraz treść pytania.";
+              renderDetail(item);
+              return;
+            }
+            const nextId = Math.max(...QUESTIONS.map((q) => q.id)) + 1;
+            QUESTIONS.unshift({
+              id: nextId,
+              badge: subject.split(" ").map((w) => w[0]).join("").slice(0, 3).toUpperCase(),
+              subject,
+              code: `${subject.slice(0, 2).toUpperCase()}-${u.edition}`,
+              edition: u.edition,
+              semester: u.semester,
+              lecturer: "dr hab. Adam Kowalczyk",
+              author: u.name,
+              when: "przed chwilą",
+              title,
+              excerpt: body,
+              codeHeader: "",
+              codeLang: "",
+              codeHtml: "",
+              answers: []
+            });
+            state.draftNotice = "";
+            state.activeCat = 2;
+            state.focusByCat.questions = 0;
+            renderAll();
+          });
+          return;
+        }
+
+        detailPanelEl.innerHTML = `
+          <div class="detail-kicker">Wyniki</div>
+          <h1 class="detail-title">${item.title}</h1>
+          <p class="detail-body">${item.sub}</p>`;
+      }
+
+      function applyFilter(type, value, label) {
+        state.filter = value ? { type, value, label } : null;
+        state.activeCat = 2;
+        state.focusByCat.questions = 0;
+        renderAll();
+      }
+
+      function selectItem(item) {
+        if (!item) return;
+        if (item.kind === "user") {
+          state.activeUserId = item.data.id;
+          renderAll();
+        } else if (item.kind === "semester") {
+          applyFilter("semester", item.data.filterSem, item.data.filterSem);
+        } else if (item.kind === "subject") {
+          applyFilter("subject", item.data.filterSubj, item.data.filterSubj);
+        } else if (item.kind === "lecturer") {
+          applyFilter("lecturer", item.data.filterLect, item.data.filterLect);
+        }
+      }
+
+      function updateHud() {
+        const u = USERS.find((x) => x.id === state.activeUserId);
+        hudUserName.textContent = `${u.name} · ${u.edition}`;
+
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, "0");
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const hh = String(now.getHours()).padStart(2, "0");
+        const min = String(now.getMinutes()).padStart(2, "0");
+        hudClock.textContent = `${dd}/${mm}  ${hh}:${min}`;
+
+        document.querySelectorAll(".theme-dot").forEach((dot) => {
+          dot.classList.toggle("active", dot.dataset.theme === state.theme);
+        });
+
+        if (state.filter) {
+          filterChip.style.display = "inline-flex";
+          filterChip.textContent = `Filtr: ${state.filter.label} ×`;
+        } else {
+          filterChip.style.display = "none";
+        }
+      }
+
+      function renderAll() {
+        updateHud();
+        renderCategories();
+        renderItems();
+      }
+
+      // Event Listeners
+      categoriesEl.addEventListener("click", (e) => {
+        const btn = e.target.closest(".xmb-cat");
+        if (!btn) return;
+        state.activeCat = Number(btn.dataset.cat);
+        state.composingReplyFor = null;
+        renderAll();
+        if (CATEGORIES[state.activeCat].id === "search") {
+          setTimeout(() => searchInputEl.focus(), 60);
+        }
+      });
+
+      itemsListEl.addEventListener("click", (e) => {
+        const btn = e.target.closest(".xmb-item");
+        if (!btn) return;
+        const catId = CATEGORIES[state.activeCat].id;
+        const idx = Number(btn.dataset.idx);
+        if (state.focusByCat[catId] === idx) {
+          selectItem(getCurrentItems()[idx]);
+        } else {
+          state.focusByCat[catId] = idx;
+          state.composingReplyFor = null;
+          renderItems();
+        }
+      });
+
+      hudUserBtn.addEventListener("click", () => {
+        state.activeCat = 0;
+        renderAll();
+      });
+
+      filterChip.addEventListener("click", () => {
+        state.filter = null;
+        state.focusByCat.questions = 0;
+        renderAll();
+      });
+
+      document.querySelectorAll(".theme-dot").forEach((dot) => {
+        dot.addEventListener("click", () => {
+          state.theme = dot.dataset.theme;
+          updateHud();
+        });
+      });
+
+      searchInputEl.addEventListener("input", () => {
+        state.searchQuery = searchInputEl.value;
+        state.focusByCat.search = 0;
+        renderItems();
+      });
+
+      window.addEventListener("keydown", (e) => {
+        const tag = document.activeElement?.tagName;
+        const editingText = tag === "INPUT" || tag === "TEXTAREA";
+
+        if (e.key === "/" && !editingText) {
+          e.preventDefault();
+          state.activeCat = 5;
+          renderAll();
+          setTimeout(() => searchInputEl.focus(), 40);
+          return;
+        }
+
+        if (editingText) {
+          if (e.key === "Escape") document.activeElement.blur();
+          return;
+        }
+
+        const catId = CATEGORIES[state.activeCat].id;
+        const items = getCurrentItems();
+
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          state.activeCat = (state.activeCat - 1 + CATEGORIES.length) % CATEGORIES.length;
+          state.composingReplyFor = null;
+          renderAll();
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          state.activeCat = (state.activeCat + 1) % CATEGORIES.length;
+          state.composingReplyFor = null;
+          renderAll();
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          state.focusByCat[catId] = Math.max(0, (state.focusByCat[catId] || 0) - 1);
+          state.composingReplyFor = null;
+          renderItems();
+        } else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          state.focusByCat[catId] = Math.min(items.length - 1, (state.focusByCat[catId] || 0) + 1);
+          state.composingReplyFor = null;
+          renderItems();
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          selectItem(items[state.focusByCat[catId] || 0]);
+        } else if (e.key.toLowerCase() === "c") {
+          const keys = Object.keys(THEMES);
+          state.theme = keys[(keys.indexOf(state.theme) + 1) % keys.length];
+          updateHud();
+        }
+      });
+
+      document.getElementById("xmb-stage").addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          const catId = CATEGORIES[state.activeCat].id;
+          const items = getCurrentItems();
+          if (Math.abs(e.deltaY) > 6) {
+            const dir = e.deltaY > 0 ? 1 : -1;
+            const next = Math.max(0, Math.min(items.length - 1, (state.focusByCat[catId] || 0) + dir));
+            if (next !== state.focusByCat[catId]) {
+              state.focusByCat[catId] = next;
+              renderItems();
+            }
+          }
+        },
+        { passive: false }
+      );
+
+      window.addEventListener("resize", () => {
+        resizeCanvas();
+        drawWaveFrame(0);
+      });
+
+      resizeCanvas();
+      drawWaveFrame(0);
+      renderAll();
+      setInterval(updateHud, 15000);
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>

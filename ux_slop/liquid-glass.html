@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Student Overflow — Apple Liquid Glass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --ink: #111418;
+  --ink-2: #434B56;
+  --ink-3: #6C7582;
+  --accent: #1F2937;
+  --accent-deep: #111827;
+  --line: rgba(17, 20, 24, 0.08);
+
+  --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.80) 100%);
+  --glass-bd: rgba(17, 20, 24, 0.08);
+  --glass-edge:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(17, 20, 24, 0.03);
+  --glass-shadow: 0 12px 32px -12px rgba(17, 20, 24, 0.08), 0 2px 6px -1px rgba(17, 20, 24, 0.04);
+
+  --well: rgba(17, 20, 24, 0.045);
+  --lens-pill: #FFFFFF;
+  --chip-bg: rgba(255, 255, 255, 0.82);
+  --code-bg: #F3F4F6;
+  --code-bd: rgba(17, 20, 24, 0.08);
+}
+
+body[data-theme="dark"] {
+  --ink: #F3F4F6;
+  --ink-2: #B8BEC8;
+  --ink-3: #7E8794;
+  --accent: #E5E7EB;
+  --accent-deep: #F9FAFB;
+  --line: rgba(255, 255, 255, 0.09);
+
+  --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.04) 100%);
+  --glass-bd: rgba(255, 255, 255, 0.14);
+  --glass-edge:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 1px 0 0 rgba(255, 255, 255, 0.10),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+  --glass-shadow: 0 24px 56px -12px rgba(0, 0, 0, 0.55), 0 4px 14px -4px rgba(0, 0, 0, 0.30);
+
+  --well: rgba(255, 255, 255, 0.065);
+  --lens-pill: rgba(255, 255, 255, 0.15);
+  --chip-bg: rgba(255, 255, 255, 0.08);
+  --code-bg: rgba(255, 255, 255, 0.055);
+  --code-bd: rgba(255, 255, 255, 0.10);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-sans);
+  color: var(--ink);
+  min-height: 100vh;
+  background: #F5F7FA;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+body[data-theme="dark"] {
+  background: #0B0E14;
+}
+
+/* Apple Liquid Glass Optical Material */
+.glass {
+  position: relative;
+  z-index: 1;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-bd);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border-radius: 26px;
+  box-shadow: var(--glass-edge), var(--glass-shadow);
+}
+
+/* Top Floating Liquid Capsule Bar (1:1 aero-day layout) */
+.top {
+  position: sticky;
+  top: 14px;
+  z-index: 10;
+  max-width: 1140px;
+  margin: 14px auto 0;
+  height: 58px;
+  padding: 0 12px 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  border-radius: 999px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 16.5px;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.orb {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(155deg, #374151 0%, #111827 100%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 12px rgba(17, 24, 39, 0.18);
+}
+
+body[data-theme="dark"] .orb {
+  background: linear-gradient(155deg, #4B5563 0%, #1F2937 100%);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.logo em { font-style: normal; color: var(--ink-3); font-weight: 500; }
+
+.nav {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--well);
+}
+
+.nav a {
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.nav a.active {
+  color: var(--ink);
+  font-weight: 600;
+  background: var(--lens-pill);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 2px 8px rgba(10, 30, 60, 0.10);
+}
+
+.right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+.search {
+  width: 224px;
+  height: 34px;
+  border-radius: 999px;
+  padding: 0 10px 0 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--well);
+  border: 1px solid var(--glass-bd);
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.kbd {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--lens-pill);
+  border: 1px solid var(--glass-bd);
+}
+
+.theme-switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--well);
+  border: 1px solid var(--glass-bd);
+}
+
+.theme-switch button {
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--ink-3);
+}
+
+.theme-switch button.current {
+  background: var(--lens-pill);
+  color: var(--ink);
+  box-shadow: 0 2px 6px rgba(10, 28, 60, 0.12);
+}
+
+/* Pure Apple Liquid Glass Primary Capsule CTA (no Vista half-white gloss!) */
+.xmb-btn {
+  height: 34px;
+  padding: 0 15px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #FFFFFF;
+  background: rgba(17, 24, 39, 0.90);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 16px -6px rgba(17, 24, 39, 0.35);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+body[data-theme="dark"] .xmb-btn {
+  background: rgba(255, 255, 255, 0.92);
+  color: #0B0E14;
+  border-color: rgba(255, 255, 255, 0.75);
+}
+
+.me {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px 0 5px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--well);
+  border: 1px solid var(--glass-bd);
+  white-space: nowrap;
+}
+
+.av {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: #FFFFFF;
+  background: linear-gradient(155deg, #4B5563, #1F2937);
+}
+.av.g { background: linear-gradient(155deg, #3A8E6B, #1D5C42); }
+.av.o { background: linear-gradient(155deg, #64748B, #334155); }
+.av.s { width: 20px; height: 20px; font-size: 8.5px; }
+
+/* Main 2-Column Layout (exact aero-day geometry) */
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 1140px;
+  margin: 28px auto 80px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 276px;
+  gap: 28px;
+  align-items: start;
+}
+
+.hero-head { margin-bottom: 18px; }
+
+.path-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-bd);
+  box-shadow: var(--glass-edge);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.path-pill .sep { opacity: 0.65; }
+
+h1 {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+.lede {
+  margin-top: 4px;
+  font-size: 15.5px;
+  color: var(--ink-2);
+}
+
+.bar {
+  margin-bottom: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.chips { display: flex; gap: 8px; }
+
+.chip {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-bd);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: var(--glass-edge);
+}
+
+.chip.on {
+  color: #FFFFFF;
+  font-weight: 600;
+  background: rgba(17, 24, 39, 0.88);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 4px 12px rgba(17, 24, 39, 0.16);
+}
+
+body[data-theme="dark"] .chip.on {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.sort {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--ink-2);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-bd);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: var(--glass-edge);
+}
+.sort b { color: var(--ink); font-weight: 600; }
+
+/* Single Unified Liquid Glass Feed Card */
+.list { padding: 4px 26px; }
+
+.q {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 32px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+  align-items: start;
+}
+.q:last-child { border-bottom: 0; }
+
+.kick-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.kick { font-size: 13px; font-weight: 600; color: var(--accent); }
+.kick-sep { color: var(--ink-3); opacity: 0.6; font-size: 12px; }
+
+.code-meta {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+.t {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.ex {
+  margin-top: 6px;
+  color: var(--ink-2);
+  font-size: 14.2px;
+  line-height: 1.6;
+  max-width: 64ch;
+}
+
+.ex code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent-deep);
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--code-bg);
+  border: 1px solid var(--code-bd);
+}
+
+.code-peek {
+  margin-top: 11px;
+  border-radius: 14px;
+  padding: 10px 14px;
+  background: var(--code-bg);
+  border: 1px solid var(--code-bd);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink);
+  overflow-x: auto;
+}
+.code-line { display: flex; gap: 12px; }
+.ln { color: var(--ink-3); user-select: none; font-variant-numeric: tabular-nums; }
+.kw { color: #3B5998; font-weight: 600; }
+body[data-theme="dark"] .kw { color: #93C5FD; }
+.tp { color: #0F766E; font-weight: 500; }
+body[data-theme="dark"] .tp { color: #67D9BE; }
+.cm { color: var(--ink-3); }
+
+.by {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.by b { color: var(--ink-2); font-weight: 600; }
+
+.cnt {
+  text-align: right;
+  padding-top: 22px;
+  min-width: 92px;
+  white-space: nowrap;
+}
+.cnt strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 25px;
+  line-height: 1;
+  font-weight: 400;
+  color: var(--ink);
+}
+.cnt small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.cnt.zero { padding-top: 26px; }
+.cnt.zero .unanswered {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-deep);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--well);
+  border: 1px solid var(--code-bd);
+}
+
+/* Right Sidebar (2 clean Liquid Glass cards) */
+aside { display: flex; flex-direction: column; gap: 18px; }
+aside .glass { padding: 20px; border-radius: 24px; }
+aside h2 { font-size: 15px; font-weight: 600; letter-spacing: -0.015em; margin-bottom: 12px; }
+
+.nl { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.nl li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.nl li span {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.nl li.on {
+  color: #FFFFFF;
+  font-weight: 600;
+  background: rgba(17, 24, 39, 0.88);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 4px 12px rgba(17, 24, 39, 0.16);
+}
+body[data-theme="dark"] .nl li.on {
+  background: rgba(255, 255, 255, 0.18);
+}
+.nl li.on span { color: rgba(255, 255, 255, 0.88); }
+
+.nl .sub {
+  margin-left: 12px;
+  padding-left: 14px;
+  border-left: 1.5px solid rgba(17, 24, 39, 0.14);
+  border-radius: 0 999px 999px 0;
+  font-size: 13px;
+}
+body[data-theme="dark"] .nl .sub {
+  border-left-color: rgba(255, 255, 255, 0.18);
+}
+.nl .sub.sub-on {
+  color: var(--ink);
+  font-weight: 600;
+  border-left-color: var(--ink);
+}
+
+.note {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--ink-3);
+  line-height: 1.55;
+}
+
+.topic-cloud { display: flex; flex-wrap: wrap; gap: 6px; }
+.topic-tag {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--well);
+  border: 1px solid var(--glass-bd);
+}
+</style>
+</head>
+<body>
+  <header class="top glass">
+    <div class="logo">
+      <span class="orb" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="8 7 3 12 8 17"></polyline>
+          <polyline points="16 7 21 12 16 17"></polyline>
+          <line x1="14" y1="5" x2="10" y2="19"></line>
+        </svg>
+      </span>
+      Student <em>Overflow</em>
+    </div>
+    <nav class="nav">
+      <a class="active" href="#">Pytania</a>
+      <a href="#">Studenci</a>
+    </nav>
+    <div class="right">
+      <div class="search">
+        <span>Szukaj pytań, kodu…</span>
+        <span class="kbd">/</span>
+      </div>
+      <div class="theme-switch" aria-label="Motyw">
+        <button type="button" class="current" data-theme-btn="light">Dzień</button>
+        <button type="button" data-theme-btn="dark">Noc</button>
+      </div>
+      <button type="button" class="xmb-btn">Zadaj pytanie</button>
+      <span class="me"><span class="av">JK</span>Jan Kowalski ▾</span>
+    </div>
+  </header>
+
+  <main class="page">
+    <section>
+      <div class="hero-head">
+        <div class="path-pill"><span>~/semestr-5</span><span class="sep">/</span><span>wszystkie</span></div>
+        <h1>5. semestr</h1>
+        <p class="lede">Utknąłeś na laborkach? Ktoś z wyższego roku pewnie już to przerabiał.</p>
+      </div>
+
+      <div class="bar">
+        <div class="chips">
+          <span class="chip">Prowadzący ▾</span>
+          <span class="chip on">Edycja 2023 ✕</span>
+          <span class="chip">Semestr ▾</span>
+        </div>
+        <span class="sort">Sortuj: <b>najnowsze ▾</b></span>
+      </div>
+
+      <div class="glass list">
+        <article class="q">
+          <div>
+            <div class="kick-row">
+              <span class="kick">Technologie Obiektowe</span>
+              <span class="kick-sep">·</span>
+              <span class="code-meta">TO-2023</span>
+            </div>
+            <div class="t">Wzorzec Strategy – przykład użycia w projekcie z zajęć</div>
+            <p class="ex">Zastanawiam się, kiedy lepiej użyć interfejsu funkcyjnego i lambdy zamiast osobnych klas implementujących <code>DiscountStrategy</code>.</p>
+            <div class="by"><span class="av s">JK</span><b>Jan Kowalski</b>4 godz. temu · Adam Kowalczyk</div>
+          </div>
+          <div class="cnt zero">
+            <span class="unanswered">Bez odpowiedzi</span>
+          </div>
+        </article>
+
+        <article class="q">
+          <div>
+            <div class="kick-row">
+              <span class="kick">Sieci komputerowe</span>
+              <span class="kick-sep">·</span>
+              <span class="code-meta">SK-2023</span>
+            </div>
+            <div class="t">Jak policzyć zakres hostów dla 192.168.10.0/26?</div>
+            <p class="ex">Potrzebuję krok po kroku wyznaczyć adres sieci, broadcast i pulę hostów dla maski <code>255.255.255.192</code>. Na kolokwium zawsze się gubię.</p>
+            <div class="by"><span class="av s g">AN</span><b>Anna Nowak</b>3 dni temu · Ewa Mazur</div>
+          </div>
+          <div class="cnt">
+            <strong>1</strong>
+            <small>odpowiedź</small>
+          </div>
+        </article>
+
+        <article class="q">
+          <div>
+            <div class="kick-row">
+              <span class="kick">Technologie Obiektowe</span>
+              <span class="kick-sep">·</span>
+              <span class="code-meta">TO-2022</span>
+            </div>
+            <div class="t">Różnica między klasą abstrakcyjną a interfejsem w Java 21</div>
+            <p class="ex">Odkąd interfejsy wspierają metody <code>default</code>, granica między kontraktem a bazą trochę mi się zaciera:</p>
+            <div class="code-peek">
+              <div class="code-line"><span class="ln">01</span><span><span class="kw">public abstract class</span> <span class="tp">Shape</span> {</span></div>
+              <div class="code-line"><span class="ln">02</span><span>&nbsp;&nbsp;<span class="kw">protected final</span> <span class="tp">String</span> color; <span class="cm">// czy lepiej interface?</span></span></div>
+              <div class="code-line"><span class="ln">03</span><span>}</span></div>
+            </div>
+            <div class="by"><span class="av s o">MK</span><b>Michał Kaczmarek</b>4 dni temu · Adam Kowalczyk</div>
+          </div>
+          <div class="cnt">
+            <strong>2</strong>
+            <small>odpowiedzi</small>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <aside>
+      <div class="glass">
+        <h2>Semestry i przedmioty</h2>
+        <ul class="nl">
+          <li>Wszystkie <span>12</span></li>
+          <li>1. semestr <span>2</span></li>
+          <li>3. semestr <span>2</span></li>
+          <li class="on">5. semestr <span>3</span></li>
+          <li class="sub sub-on">Technologie Obiektowe <span>2</span></li>
+          <li class="sub">Sieci komputerowe <span>1</span></li>
+          <li>6. semestr <span>1</span></li>
+        </ul>
+        <p class="note">Przeglądasz jako Jan Kowalski (rocznik 2023). Nowe pytania domyślnie dostaną Twoją edycję i semestr.</p>
+      </div>
+
+      <div class="glass">
+        <h2>Popularne tematy</h2>
+        <div class="topic-cloud">
+          <span class="topic-tag">Java 21</span>
+          <span class="topic-tag">C++20</span>
+          <span class="topic-tag">PostgreSQL</span>
+          <span class="topic-tag">TCP/IP</span>
+          <span class="topic-tag">AiSD</span>
+          <span class="topic-tag">Spring</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      const setTheme = (t) => {
+        document.body.dataset.theme = t === "dark" ? "dark" : "light";
+        document.querySelectorAll("[data-theme-btn]").forEach((b) => {
+          b.classList.toggle("current", b.dataset.themeBtn === document.body.dataset.theme);
+        });
+      };
+      const initTheme = new URLSearchParams(window.location.search).get("theme");
+      if (initTheme === "dark") setTheme("dark");
+      document.querySelectorAll("[data-theme-btn]").forEach((btn) => {
+        btn.addEventListener("click", () => setTheme(btn.dataset.themeBtn));
+      });
+    })();
+  </script>
+</body>
+</html>

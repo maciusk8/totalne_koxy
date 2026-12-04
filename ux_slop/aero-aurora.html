@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Student Overflow — PS3 XMB Midnight Glass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --ink: #eef6ff;
+  --ink-2: #a8c4df;
+  --ink-3: #6c8ead;
+  --xmb-ice: #7fd4ff;
+  --xmb-cyan: #57c7ff;
+  --line: rgba(176, 218, 255, 0.11);
+  --r-panel: 14px;
+  --r-pill: 999px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--ink);
+  min-height: 100vh;
+  background:
+    radial-gradient(1000px 560px at 78% 18%, rgba(44, 134, 224, 0.28), transparent 64%),
+    radial-gradient(880px 520px at 18% 84%, rgba(28, 108, 194, 0.24), transparent 62%),
+    linear-gradient(165deg, #050e1c 0%, #0a2240 42%, #0d335c 74%, #061326 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Iconic PS3 XMB Flowing Silk Waves */
+.xmb-stage {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.xmb-waves {
+  position: absolute;
+  inset: 0;
+  width: 106%;
+  height: 100%;
+  left: -3%;
+}
+
+.wave-drift-1 {
+  animation: xmbDriftA 18s ease-in-out infinite alternate;
+  transform-origin: center;
+}
+.wave-drift-2 {
+  animation: xmbDriftB 24s ease-in-out infinite alternate;
+  transform-origin: center;
+}
+
+@keyframes xmbDriftA {
+  0%   { transform: translate3d(-12px, 6px, 0) scaleY(1); }
+  100% { transform: translate3d(16px, -10px, 0) scaleY(1.03); }
+}
+@keyframes xmbDriftB {
+  0%   { transform: translate3d(14px, -6px, 0) scaleY(1.02); }
+  100% { transform: translate3d(-14px, 8px, 0) scaleY(0.98); }
+}
+
+/* Sleek Smoked PS3 Frosted Glass */
+.glass {
+  position: relative;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(16, 40, 68, 0.56) 0%, rgba(9, 24, 44, 0.66) 100%);
+  border: 1px solid rgba(186, 224, 255, 0.16);
+  backdrop-filter: blur(22px) saturate(140%);
+  border-radius: var(--r-panel);
+  box-shadow:
+    inset 0 1px 0 rgba(224, 244, 255, 0.24),
+    0 14px 36px rgba(2, 8, 18, 0.42);
+}
+
+/* Floating Glass Topbar */
+.top {
+  position: sticky;
+  top: 14px;
+  z-index: 10;
+  max-width: 1140px;
+  margin: 14px auto 0;
+  height: 58px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  border-radius: var(--r-panel);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 17.5px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.orb {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 82%, #7fd4ff 0%, #1574c8 56%, #072852 100%);
+  border: 1px solid rgba(196, 236, 255, 0.5);
+  box-shadow: 0 0 14px rgba(87, 199, 255, 0.35), inset 0 1px 0 rgba(255,255,255,0.65);
+  overflow: hidden;
+}
+.orb svg {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 1px 2px rgba(0, 15, 40, 0.6));
+}
+.logo em { font-style: normal; color: var(--xmb-ice); font-weight: 500; }
+
+.nav { display: flex; gap: 4px; }
+.nav a {
+  padding: 6px 13px;
+  border-radius: var(--r-pill);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.nav a.active {
+  color: #fff;
+  font-weight: 600;
+  background: rgba(127, 212, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(215, 240, 255, 0.25);
+}
+
+.right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+
+.search {
+  width: 236px;
+  height: 34px;
+  border-radius: 10px;
+  padding: 0 8px 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(5, 14, 28, 0.52);
+  border: 1px solid rgba(176, 218, 255, 0.14);
+  color: var(--ink-3);
+  font-size: 13.5px;
+}
+
+.kbd {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-2);
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(24, 54, 88, 0.65);
+  border: 1px solid rgba(176, 218, 255, 0.18);
+}
+
+.theme-switch {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 10px;
+  background: rgba(5, 14, 28, 0.48);
+  border: 1px solid rgba(176, 218, 255, 0.15);
+}
+.theme-switch a {
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--ink-3);
+}
+.theme-switch a.current {
+  background: rgba(127, 212, 255, 0.18);
+  color: #eef6ff;
+  box-shadow: inset 0 1px 0 rgba(215, 240, 255, 0.3);
+}
+
+/* Sleek PS3 Crystal-Glass Cerulean CTA */
+.xmb-btn {
+  position: relative;
+  height: 34px;
+  padding: 0 15px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(4, 24, 56, 0.5);
+  background: linear-gradient(180deg, rgba(64, 166, 245, 0.92) 0%, rgba(22, 108, 204, 0.95) 100%);
+  border: 1px solid rgba(154, 218, 255, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(235, 248, 255, 0.65),
+    0 4px 14px rgba(24, 120, 224, 0.35);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.xmb-btn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 48%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.28), rgba(255,255,255,0.03));
+  pointer-events: none;
+}
+
+.me {
+  display: flex; align-items: center; gap: 8px;
+  padding: 3px 10px 3px 4px;
+  border-radius: var(--r-pill);
+  font-size: 13.5px; font-weight: 500;
+  color: var(--ink-2);
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(176, 218, 255, 0.14);
+  white-space: nowrap;
+}
+
+.av {
+  width: 25px; height: 25px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; color: #fff;
+  background: linear-gradient(180deg, #4cb4f0, #166bc0);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.5);
+}
+.av.g { background: linear-gradient(180deg, #4ec698, #1c8561); }
+.av.o { background: linear-gradient(180deg, #98a8f0, #4d62bd); }
+.av.s { width: 20px; height: 20px; font-size: 8.5px; }
+
+/* Main Grid */
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 1140px;
+  margin: 28px auto 80px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 276px;
+  gap: 28px;
+  align-items: start;
+}
+
+.hero-head { margin-bottom: 18px; }
+.path-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 3px 11px;
+  border-radius: 8px;
+  font-family: 'Source Code Pro', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--xmb-ice);
+  background: rgba(12, 34, 62, 0.55);
+  border: 1px solid rgba(127, 212, 255, 0.22);
+  backdrop-filter: blur(10px);
+}
+.path-pill .sep { opacity: 0.55; }
+
+h1 {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  text-shadow: 0 2px 22px rgba(87, 199, 255, 0.28);
+}
+.lede { margin-top: 4px; font-size: 15.5px; color: var(--ink-2); }
+
+.bar { margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+.chips { display: flex; gap: 8px; }
+.chip {
+  height: 32px; padding: 0 13px; border-radius: 10px;
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13.5px; font-weight: 500; color: var(--ink-2);
+  background: rgba(14, 36, 62, 0.58);
+  border: 1px solid rgba(176, 218, 255, 0.16);
+  backdrop-filter: blur(12px);
+}
+.chip.on {
+  color: #fff; font-weight: 600;
+  background: rgba(48, 138, 224, 0.34);
+  border-color: rgba(127, 212, 255, 0.5);
+  box-shadow: inset 0 1px 0 rgba(224, 244, 255, 0.32);
+}
+.sort {
+  font-size: 13.5px;
+  color: var(--ink-3);
+  padding: 5px 10px;
+}
+.sort b { color: var(--ink); font-weight: 600; }
+
+/* Question Feed */
+.list { padding: 4px 26px; }
+.q {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 32px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+  align-items: start;
+}
+.q:last-child { border-bottom: 0; }
+
+.kick-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.kick { font-size: 13px; font-weight: 600; color: var(--xmb-ice); }
+.kick-sep { color: var(--ink-3); opacity: 0.6; font-size: 12px; }
+.code-meta {
+  font-family: 'Source Code Pro', monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+.t { font-size: 19.5px; font-weight: 700; line-height: 1.32; letter-spacing: -0.015em; color: var(--ink); }
+.ex { margin-top: 6px; color: var(--ink-2); font-size: 14.5px; line-height: 1.6; max-width: 64ch; }
+.ex code {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #a9e4ff;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(127, 212, 255, 0.10);
+  border: 1px solid rgba(127, 212, 255, 0.18);
+}
+
+.code-peek {
+  margin-top: 10px;
+  border-radius: 10px;
+  padding: 9px 12px;
+  background: rgba(4, 12, 24, 0.62);
+  border: 1px solid rgba(176, 218, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(215, 240, 255, 0.08);
+  font-family: 'Source Code Pro', monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #d6ecf8;
+  overflow-x: auto;
+}
+.code-line { display: flex; gap: 12px; }
+.ln { color: #52718d; user-select: none; font-variant-numeric: tabular-nums; }
+.kw { color: #7fd4ff; font-weight: 600; }
+.tp { color: #9de2ff; font-weight: 500; }
+.cm { color: #67879c; }
+
+.by { margin-top: 12px; display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ink-3); }
+.by b { color: var(--ink-2); font-weight: 600; }
+
+/* Borderless Typographic Answer Count (PS3 XMB light-weight precision) */
+.cnt {
+  text-align: right;
+  padding-top: 22px;
+  min-width: 92px;
+  white-space: nowrap;
+}
+.cnt strong {
+  display: block;
+  font-family: 'Source Code Pro', monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 26px;
+  line-height: 1;
+  font-weight: 300;
+  color: #ffffff;
+  text-shadow: 0 0 16px rgba(127, 212, 255, 0.25);
+}
+.cnt small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.cnt.zero {
+  padding-top: 28px;
+}
+.cnt.zero .unanswered {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--xmb-ice);
+  padding-left: 10px;
+  border-left: 2px solid rgba(127, 212, 255, 0.55);
+}
+
+/* Right Aside */
+aside { display: flex; flex-direction: column; gap: 18px; }
+aside .glass { padding: 20px; }
+aside h2 { font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 12px; }
+.nl { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.nl li {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 7px 11px; border-radius: 10px;
+  font-size: 14px; font-weight: 500; color: var(--ink-2);
+}
+.nl li span {
+  font-family: 'Source Code Pro', monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3); font-size: 12.5px;
+}
+.nl li.on {
+  color: #fff; font-weight: 600;
+  background: linear-gradient(90deg, rgba(64, 166, 245, 0.42), rgba(32, 118, 210, 0.25));
+  border: 1px solid rgba(127, 212, 255, 0.35);
+  box-shadow: inset 0 1px 0 rgba(224, 244, 255, 0.28);
+}
+.nl li.on span { color: rgba(255,255,255,0.92); }
+.nl .sub {
+  margin-left: 12px; padding-left: 14px;
+  border-left: 1.5px solid rgba(127, 212, 255, 0.24);
+  border-radius: 0 8px 8px 0;
+  font-size: 13.5px;
+}
+.nl .sub.sub-on {
+  color: var(--xmb-ice);
+  font-weight: 600;
+  border-left-color: var(--xmb-ice);
+}
+.note {
+  margin-top: 14px; padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13px; color: var(--ink-3); line-height: 1.55;
+}
+
+.topic-cloud { display: flex; flex-wrap: wrap; gap: 6px; }
+.topic-tag {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(176, 218, 255, 0.14);
+}
+</style>
+</head>
+<body>
+  <div class="xmb-stage" aria-hidden="true">
+    <svg class="xmb-waves" viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="silk1" x1="0" y1="0" x2="0.9" y2="1">
+          <stop offset="0%" stop-color="#9ee2ff" stop-opacity="0.22"/>
+          <stop offset="45%" stop-color="#48a8f5" stop-opacity="0.14"/>
+          <stop offset="100%" stop-color="#0a2240" stop-opacity="0.0"/>
+        </linearGradient>
+        <linearGradient id="silk2" x1="0.1" y1="0" x2="1" y2="0.8">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18"/>
+          <stop offset="50%" stop-color="#69c8ff" stop-opacity="0.12"/>
+          <stop offset="100%" stop-color="#0a2240" stop-opacity="0.0"/>
+        </linearGradient>
+        <linearGradient id="silk3" x1="0" y1="0.2" x2="1" y2="0.9">
+          <stop offset="0%" stop-color="#4ab4ff" stop-opacity="0.02"/>
+          <stop offset="50%" stop-color="#bceaff" stop-opacity="0.16"/>
+          <stop offset="100%" stop-color="#050e1c" stop-opacity="0.0"/>
+        </linearGradient>
+        <linearGradient id="crestA" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#8ad8ff" stop-opacity="0.0"/>
+          <stop offset="30%" stop-color="#d4f1ff" stop-opacity="0.55"/>
+          <stop offset="68%" stop-color="#7fd4ff" stop-opacity="0.48"/>
+          <stop offset="100%" stop-color="#7fd4ff" stop-opacity="0.0"/>
+        </linearGradient>
+        <linearGradient id="crestB" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.0"/>
+          <stop offset="40%" stop-color="#ffffff" stop-opacity="0.38"/>
+          <stop offset="80%" stop-color="#9adfff" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Flowing PS3 XMB Silk Ribbon 1 -->
+      <g class="wave-drift-1">
+        <path d="M-80,520 C240,340 520,660 880,450 C1140,295 1310,360 1520,250 L1520,900 L-80,900 Z" fill="url(#silk1)" />
+        <path d="M-80,520 C240,340 520,660 880,450 C1140,295 1310,360 1520,250" fill="none" stroke="url(#crestA)" stroke-width="1.6" />
+      </g>
+
+      <!-- Flowing PS3 XMB Silk Ribbon 2 -->
+      <g class="wave-drift-2">
+        <path d="M-100,630 C290,740 610,390 990,515 C1210,588 1360,440 1540,410 L1540,920 L-100,920 Z" fill="url(#silk2)" />
+        <path d="M-100,630 C290,740 610,390 990,515 C1210,588 1360,440 1540,410" fill="none" stroke="url(#crestB)" stroke-width="1.3" />
+      </g>
+
+      <!-- Upper Horizon Silk Ribbon 3 -->
+      <g class="wave-drift-1">
+        <path d="M-60,320 C310,470 670,190 1070,310 C1260,366 1390,280 1520,235 L1520,560 C1310,500 1090,610 790,485 C460,350 220,540 -60,440 Z" fill="url(#silk3)" />
+        <path d="M-60,320 C310,470 670,190 1070,310 C1260,366 1390,280 1520,235" fill="none" stroke="url(#crestB)" stroke-width="1.1" />
+      </g>
+
+      <!-- Pinpoint XMB sparkle motes (no circles/bubbles) -->
+      <rect x="342" y="438" width="2" height="2" rx="1" fill="#e6f7ff" opacity="0.65"/>
+      <rect x="520" y="514" width="1.5" height="1.5" rx="0.75" fill="#bfeaff" opacity="0.55"/>
+      <rect x="812" y="472" width="2" height="2" rx="1" fill="#ffffff" opacity="0.7"/>
+      <rect x="965" y="396" width="1.5" height="1.5" rx="0.75" fill="#d4f2ff" opacity="0.6"/>
+      <rect x="1140" y="348" width="2" height="2" rx="1" fill="#e6f7ff" opacity="0.5"/>
+      <rect x="1285" y="452" width="1.5" height="1.5" rx="0.75" fill="#ffffff" opacity="0.45"/>
+      <rect x="195" y="410" width="1.5" height="1.5" rx="0.75" fill="#bceaff" opacity="0.5"/>
+      <rect x="690" y="338" width="1.5" height="1.5" rx="0.75" fill="#ffffff" opacity="0.45"/>
+    </svg>
+  </div>
+
+  <header class="top glass">
+    <div class="logo">
+      <span class="orb" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="8 7 3 12 8 17"></polyline>
+          <polyline points="16 7 21 12 16 17"></polyline>
+          <line x1="14" y1="5" x2="10" y2="19"></line>
+        </svg>
+      </span>
+      Student <em>Overflow</em>
+    </div>
+    <nav class="nav">
+      <a class="active" href="#">Pytania</a>
+      <a href="#">Studenci</a>
+    </nav>
+    <div class="right">
+      <div class="search">
+        <span>Szukaj pytań, kodu…</span>
+        <span class="kbd">/</span>
+      </div>
+      <div class="theme-switch" aria-label="Motyw">
+        <a href="./aero-day.html">Dzień</a>
+        <a class="current" href="./aero-aurora.html">Noc</a>
+      </div>
+      <span class="xmb-btn">Zadaj pytanie</span>
+      <span class="me"><span class="av">JK</span>Jan Kowalski ▾</span>
+    </div>
+  </header>
+
+  <main class="page">
+    <section>
+      <div class="hero-head">
+        <div class="path-pill"><span>~/semestr-5</span><span class="sep">/</span><span>wszystkie</span></div>
+        <h1>5. semestr</h1>
+        <p class="lede">Utknąłeś na laborkach? Ktoś z wyższego roku pewnie już to przerabiał.</p>
+      </div>
+
+      <div class="bar">
+        <div class="chips">
+          <span class="chip">Prowadzący ▾</span>
+          <span class="chip on">Edycja 2023 ✕</span>
+          <span class="chip">Semestr ▾</span>
+        </div>
+        <span class="sort">Sortuj: <b>najnowsze ▾</b></span>
+      </div>
+
+      <div class="glass list">
+        <article class="q">
+          <div>
+            <div class="kick-row">
+              <span class="kick">Technologie Obiektowe</span>
+              <span class="kick-sep">·</span>
+              <span class="code-meta">TO-2023</span>
+            </div>
+            <div class="t">Wzorzec Strategy – przykład użycia w projekcie z zajęć</div>
+            <p class="ex">Zastanawiam się, kiedy lepiej użyć interfejsu funkcyjnego i lambdy zamiast osobnych klas implementujących <code>DiscountStrategy</code>.</p>
+            <div class="by"><span class="av s">JK</span><b>Jan Kowalski</b>4 godz. temu · Adam Kowalczyk</div>
+          </div>
+          <div class="cnt zero">
+            <span class="unanswered">Bez odpowiedzi</span>
+          </div>
+        </article>
+
+        <article class="q">
+          <div>
+            <div class="kick-row">
+              <span class="kick">Sieci komputerowe</span>
+              <span class="kick-sep">·</span>
+              <span class="code-meta">SK-2023</span>
+            </div>
+            <div class="t">Jak policzyć zakres hostów dla 192.168.10.0/26?</div>
+            <p class="ex">Potrzebuję krok po kroku wyznaczyć adres sieci, broadcast i pulę hostów dla maski <code>255.255.255.192</code>. Na kolokwium zawsze się gubię.</p>
+            <div class="by"><span class="av s g">AN</span><b>Anna Nowak</b>3 dni temu · Ewa Mazur</div>
+          </div>
+          <div class="cnt">
+            <strong>1</strong>
+            <small>odpowiedź</small>
+          </div>
+        </article>
+
+        <article class="q">
+          <div>
+            <div class="kick-row">
+              <span class="kick">Technologie Obiektowe</span>
+              <span class="kick-sep">·</span>
+              <span class="code-meta">TO-2022</span>
+            </div>
+            <div class="t">Różnica między klasą abstrakcyjną a interfejsem w Java 21</div>
+            <p class="ex">Odkąd interfejsy wspierają metody <code>default</code>, granica między kontraktem a bazą trochę mi się zaciera:</p>
+            <div class="code-peek">
+              <div class="code-line"><span class="ln">01</span><span><span class="kw">public abstract class</span> <span class="tp">Shape</span> {</span></div>
+              <div class="code-line"><span class="ln">02</span><span>&nbsp;&nbsp;<span class="kw">protected final</span> <span class="tp">String</span> color; <span class="cm">// czy lepiej interface?</span></span></div>
+              <div class="code-line"><span class="ln">03</span><span>}</span></div>
+            </div>
+            <div class="by"><span class="av s o">MK</span><b>Michał Kaczmarek</b>4 dni temu · Adam Kowalczyk</div>
+          </div>
+          <div class="cnt">
+            <strong>2</strong>
+            <small>odpowiedzi</small>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <aside>
+      <div class="glass">
+        <h2>Semestry i przedmioty</h2>
+        <ul class="nl">
+          <li>Wszystkie <span>12</span></li>
+          <li>1. semestr <span>2</span></li>
+          <li>3. semestr <span>2</span></li>
+          <li class="on">5. semestr <span>3</span></li>
+          <li class="sub sub-on">Technologie Obiektowe <span>2</span></li>
+          <li class="sub">Sieci komputerowe <span>1</span></li>
+          <li>6. semestr <span>1</span></li>
+        </ul>
+        <p class="note">Przeglądasz jako Jan Kowalski (rocznik 2023). Nowe pytania domyślnie dostaną Twoją edycję i semestr.</p>
+      </div>
+
+      <div class="glass">
+        <h2>Popularne tematy</h2>
+        <div class="topic-cloud">
+          <span class="topic-tag">Java 21</span>
+          <span class="topic-tag">C++20</span>
+          <span class="topic-tag">PostgreSQL</span>
+          <span class="topic-tag">TCP/IP</span>
+          <span class="topic-tag">AiSD</span>
+          <span class="topic-tag">Spring</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+</body>
+</html>
