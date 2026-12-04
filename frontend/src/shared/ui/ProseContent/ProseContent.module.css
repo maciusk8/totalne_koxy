@@ -1,0 +1,33 @@
+.prose {
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.compact {
+  font-size: 16px;
+  gap: 14px;
+}
+
+.inlineCode {
+  font-family: var(--font-code);
+  font-size: 0.88em;
+  padding: 1px 5px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+}
+
+.codeBlock {
+  font-family: var(--font-code);
+  font-size: 14px;
+  line-height: 1.7;
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  background: var(--bg-code);
+  border: 1px solid var(--line);
+  color: #d9d3c8;
+  overflow-x: auto;
+}

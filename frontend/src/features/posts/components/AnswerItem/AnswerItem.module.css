@@ -1,0 +1,30 @@
+.answer {
+  padding: 28px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 15px;
+  color: var(--ink-3);
+}
+
+.author {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.author:hover {
+  color: var(--accent);
+}
+
+.sep {
+  color: var(--line-strong);
+}
+
+.body {
+  margin-top: 14px;
+}
