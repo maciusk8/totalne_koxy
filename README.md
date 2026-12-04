@@ -2,9 +2,6 @@
 
 Platforma Q&A do wzajemnej nauki dla studentów informatyki (**Spring Boot + PostgreSQL + React/TypeScript**), bez logowania (przełączanie aktywnego studenta w UI) i z elastycznym systemem kwalifikatorów (`SUBJECT`, `LECTURER`, `EDITION`, `SEMESTER`).
 
-> **Pracujesz z AI (Claude Code, Codex, Cursor, Antigravity)?**
-> Przeczytaj najpierw [`AGENTS.md`](AGENTS.md) oraz [`ux_slop/AGENTS.md`](ux_slop/AGENTS.md) — w repo obowiązują twarde reguły anty-AI-slop (zakaz domyślnych fontów `Inter`/`Roboto`, fioletowo-neonowych gradientów, fejk KPI i placeholderów).
-
 ---
 
 ## Wymagania
@@ -112,5 +109,4 @@ Otwórz w przeglądarce:
 
 1. Stwórz pojedynczy, samowystarczalny plik `ux_slop/<twoja-nazwa>.html`.
 2. Dopisz go do [`ux_slop/mockups.json`](ux_slop/mockups.json) (`id`, `label`, `sub`, `url`).
-3. Trzymaj się twardych reguł z [`ux_slop/AGENTS.md`](ux_slop/AGENTS.md) i [`AGENTS.md`](AGENTS.md), żeby modele nie generowały generycznego AI slopu.
-4. Nie commituj zrzutów ekranu `.png` do `ux_slop/`.
+3. Nie commituj zrzutów ekranu `.png` do `ux_slop/`.

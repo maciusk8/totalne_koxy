@@ -1,33 +1,38 @@
-# `ux_slop/` — Rules for AI-Generated UX & UI Mockups
+# `ux_slop/` — Anti-AI-Slop Rules for UX & UI Mockups
 
-> **Read root `../AGENTS.md` first.** This directory is a shared sandbox where anyone on the team can prototype bold visual styles and non-standard UX flows using AI — **without producing AI slop**.
-
----
-
-## Strict Non-Negotiables (Every Mockup Must Pass These)
-
-1. **Banned Fonts:** NEVER use `Inter`, `Roboto`, `Open Sans`, `Poppins`, `Arial`, or bare `system-ui`.
-   - Load real characterful pairings via Google Fonts, e.g. `IBM Plex Sans` + `JetBrains Mono` or `Space Grotesk` + `IBM Plex Mono`.
-2. **Banned Visual Slop:**
-   - NO default purple/blue gradient backgrounds, NO neon glowing borders/pills (`box-shadow: 0 0 12px #22c55e`), NO rainbow gradient buttons, NO decorative floating spheres over generic dark cards, NO emoji spam (`🚀🔥✨`).
-   - If you do Glass / Retro / Brutalist / Hardware / TUI / PS3 XMB, commit 100% to the authentic craft of that medium — not a diluted Tailwind template.
-3. **Banned Placeholder Garbage:**
-   - NO `Lorem ipsum`, `John Doe`, `Subject 1`, or fake KPI metric cards (`+24% this week`).
-   - Use realistic Polish CS content matching `schema.sql` (`5. semestr`, *Technologie Obiektowe*, *Sieci komputerowe*, *Systemy operacyjne*, *Bazy danych*, Java/C/SQL snippets, `Jan Kowalski · 2023`, `Anna Nowak`, `dr hab. Adam Kowalczyk`).
-4. **Domain Accuracy (`schema.sql`):**
-   - No login/register forms — active student switcher only.
-   - No upvotes/karma/points badges.
-   - Flat answers (no nested comment trees).
-5. **Scope Isolation:**
-   - Do **NOT** edit files in `frontend/` or `backend/` while exploring mockups in `ux_slop/`.
-   - Do **NOT** commit `.png` screenshots into `ux_slop/` (keep screenshots outside the repository if testing visually).
+> **PRIORITY ZERO FOR ALL AI AGENTS (Claude Code, Codex, Cursor, Copilot, Antigravity):**
+> This directory is a shared sandbox for experimenting with bold visual directions and non-feed UX paradigms. Every mockup MUST obey the Anti-AI-Slop rules below — generic "vibecoded SaaS" output is strictly rejected.
 
 ---
 
-## How to Add a New Mockup (2 Steps)
+## 1. Anti-AI-Slop Manifesto (Zero Tolerance)
 
-1. **Create one self-contained file:** `ux_slop/<kebab-name>.html` (all CSS + optional vanilla JS inline in that file; CDN Google Fonts allowed).
-2. **Register it in `ux_slop/mockups.json`:** append one JSON object:
+1. **Banned default AI fonts:** NEVER use `Inter`, `Roboto`, `Open Sans`, `Poppins`, `Arial`, or bare unstyled `system-ui`. Always choose intentional, high-craft pairings (e.g. `IBM Plex Sans` + `JetBrains Mono`, `Space Grotesk` + `IBM Plex Mono`).
+2. **Banned generic SaaS gradients & neon slop:**
+   - Zero purple/indigo/pink mesh blobs or generic linear rainbow gradients.
+   - Zero neon-glowing status pills (`box-shadow: 0 0 12px #22c55e` or fluorescent emerald badges).
+   - Zero muddy generic glassmorphism (if designing Liquid Glass or PS3 XMB shaders, commit 100% to crisp optical specular edges and restraint).
+3. **Banned bento/card monotony:** Do NOT wrap every trivial text item in `rounded-2xl` floating cards with heavy drop shadows and circular pastel icon badges. Use borders, hairlines, whitespace, or authentic layout geometry.
+4. **Banned SaaS marketing clutter & fake dashboards:**
+   - Never add useless promotional hero banners or fake KPI stat tiles (`1,240 Questions`, `98% Solved`, `+24% this week`).
+   - Never use `Lorem ipsum`, `John Doe`, `Jane Smith`, `Course A`, or emoji clutter (`🚀🔥✨💡`).
+5. **Banned rainbow tag explosions:** Distinguish qualifiers (`SUBJECT`, `LECTURER`, `EDITION`, `SEMESTER`) with calm, restrained, typographically consistent treatments.
+
+---
+
+## 2. Domain Rules (`../schema.sql`) — Stay Strictly Faithful
+
+- **`app_user`**: active-user selector only (**no auth, login, register, or password UI**).
+- **`qualifier_type`**: `SUBJECT`, `LECTURER`, `EDITION`, `SEMESTER`.
+- **Flat answers:** no nested comment trees, no upvotes/karma/points widgets.
+- **Realistic Polish CS content:** e.g. *Technologie Obiektowe*, *Sieci komputerowe*, *Systemy operacyjne*, *Bazy danych*, *Algorytmy i Struktury Danych* with real code snippets (`Java 21`, `C/POSIX`, `IPv4`, `PostgreSQL`) and realistic Polish student/lecturer names.
+
+---
+
+## 3. Workflow (How to Add a Mockup Without Touching Prod Code)
+
+1. Create one self-contained HTML file: `ux_slop/<kebab-name>.html` (CSS + optional vanilla JS inline; Google Fonts via CDN allowed).
+2. Register it in `ux_slop/mockups.json`:
    ```json
    {
      "id": "<kebab-name>",
@@ -36,4 +41,7 @@
      "url": "./<kebab-name>.html"
    }
    ```
-3. **Visual Self-Check:** Serve `ux_slop/` locally (`python3 -m http.server 4177 --bind 127.0.0.1 --directory ux_slop`) and inspect your mockup at `1440×900` (and verify its `?theme=dark` / interactive toggles if present) for contrast, clipping, code overflow, and alignment before finishing.
+3. **Scope isolation & visual gate:**
+   - Do **NOT** edit `../frontend/` or `../backend/` when prototyping in `ux_slop/`.
+   - **Never commit `.png` screenshots** into `ux_slop/`.
+   - Before finishing, serve locally (`python3 -m http.server 4177 --bind 127.0.0.1 --directory ux_slop`) and inspect at `1440×900` (check high contrast, zero clipping, zero overlap, <2s scannability, single clear accent).
