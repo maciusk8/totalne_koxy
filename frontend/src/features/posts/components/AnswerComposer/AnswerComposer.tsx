@@ -16,9 +16,14 @@ export function AnswerComposer({ postId }: AnswerComposerProps) {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    if (!activeUser || !text.trim()) return;
-    await createAnswer.mutateAsync({ postId, userId: activeUser.id, data: text });
-    setText('');
+    const trimmed = text.trim();
+    if (!activeUser || !trimmed) return;
+    try {
+      await createAnswer.mutateAsync({ postId, userId: activeUser.id, data: trimmed });
+      setText('');
+    } catch {
+      // error state is rendered via createAnswer.isError
+    }
   }
 
   return (
@@ -32,6 +37,11 @@ export function AnswerComposer({ postId }: AnswerComposerProps) {
           onChange={(e) => setText(e.target.value)}
           rows={5}
         />
+        {createAnswer.isError && (
+          <p className={styles.error} role="alert">
+            Nie udało się dodać odpowiedzi. Spróbuj ponownie.
+          </p>
+        )}
         <div className={styles.foot}>
           <span>
             {activeUser ? (

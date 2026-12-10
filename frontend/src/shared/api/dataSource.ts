@@ -38,8 +38,17 @@ interface PostDTO {
   qualifiers: QualifierDTO[];
 }
 
+interface AnswerDTO {
+  id: number;
+  postId?: number;
+  userId: number;
+  data: string;
+  createdAt: string;
+  updatedAt: string | null;
+}
+
 interface PostWithAnswersDTO extends PostDTO {
-  answers: Answer[];
+  answers: AnswerDTO[];
 }
 
 function mapQualifier(dto: QualifierDTO): Qualifier {
@@ -65,6 +74,17 @@ function mapPost(dto: PostDTO): Post {
     data: dto.body,
     qualifierIds: dto.qualifiers ? dto.qualifiers.map((q) => q.id) : [],
     answerCount: dto.answerCount,
+    createdAt: dto.createdAt,
+    updatedAt: dto.updatedAt,
+  };
+}
+
+function mapAnswer(dto: AnswerDTO, fallbackPostId: number): Answer {
+  return {
+    id: dto.id,
+    postId: dto.postId ?? fallbackPostId,
+    userId: dto.userId,
+    data: dto.data,
     createdAt: dto.createdAt,
     updatedAt: dto.updatedAt,
   };
@@ -130,15 +150,17 @@ export const dataSource = {
 
   getAnswersByPostId: async (postId: number): Promise<Answer[]> => {
     const dto = await httpRequest<PostWithAnswersDTO>(`/posts/${postId}`);
-    return dto.answers ?? [];
+    return (dto.answers ?? []).map((answer) => mapAnswer(answer, postId));
   },
 
   getAnswersByUserId: (userId: number): Promise<Answer[]> =>
     httpRequest<Answer[]>(`/users/${userId}/answers`),
 
-  createAnswer: (payload: CreateAnswerPayload): Promise<Answer> =>
-    httpRequest<Answer>(`/posts/${payload.postId}/answers`, {
+  createAnswer: async (payload: CreateAnswerPayload): Promise<Answer> => {
+    const dto = await httpRequest<AnswerDTO>(`/posts/${payload.postId}/answer`, {
       method: 'POST',
       body: JSON.stringify({ userId: payload.userId, data: payload.data }),
-    }),
+    });
+    return mapAnswer(dto, payload.postId);
+  },
 };
