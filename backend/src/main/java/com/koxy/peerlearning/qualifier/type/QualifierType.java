@@ -1,6 +1,7 @@
 package com.koxy.peerlearning.qualifier.type;
 
 import com.koxy.peerlearning.qualifier.Qualifier;
+import com.koxy.peerlearning.qualifier.type.dto.QualifierTypeDTO;
 import jakarta.persistence.*;
 
 import java.util.List;
@@ -12,7 +13,7 @@ public class QualifierType {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String name;
 
     @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL, mappedBy = "type")
@@ -30,5 +31,9 @@ public class QualifierType {
 
     public List<Qualifier> getQualifiers() {
         return qualifiers;
+    }
+
+    public QualifierTypeDTO toDTO() {
+        return new QualifierTypeDTO(this.id, this.name);
     }
 }
