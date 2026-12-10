@@ -4,7 +4,7 @@ public record AppUserDTO(
         long id,
         String firstName,
         String lastName,
-        long editionId,
+        Long editionId,
         String edition,
         Long currentSemesterId,
         String currentSemester

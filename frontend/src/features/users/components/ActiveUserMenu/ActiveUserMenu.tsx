@@ -30,7 +30,7 @@ export function ActiveUserMenu() {
         <div className={styles.popover} role="menu">
           <div className={styles.heading}>Przeglądasz jako</div>
           {users.map((user) => {
-            const edition = qMap.get(user.editionId)?.name;
+            const edition = user.editionId ? qMap.get(user.editionId)?.name : null;
             const semester = user.currentSemesterId ? qMap.get(user.currentSemesterId)?.name : null;
             const meta = [edition ? `Rocznik ${edition}` : null, semester ? formatSemesterShort(semester) : null]
               .filter(Boolean)

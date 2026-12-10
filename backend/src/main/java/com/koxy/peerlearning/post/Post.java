@@ -55,10 +55,11 @@ public class Post {
 
     public Post() {}
 
-    public Post(String title, String body, AppUser user) {
+    public Post(String title, String body, AppUser user, List<Qualifier> qualifiers) {
         this.title = title;
         this.body = body;
         this.user = user;
+        this.qualifiers = qualifiers;
     }
 
     public AppUser getUser() {
@@ -91,6 +92,10 @@ public class Post {
 
     public void setQualifiers(List<Qualifier> qualifiers) {
         this.qualifiers = qualifiers;
+    }
+
+    public void incrementAnswerCount() {
+        this.answerCount++;
     }
 
     public long getId() {

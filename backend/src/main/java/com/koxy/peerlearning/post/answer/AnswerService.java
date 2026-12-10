@@ -35,6 +35,7 @@ public class AnswerService {
         AppUser user = appUserRepository.findById(rq.userId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
+        post.incrementAnswerCount();
         Answer saved = answerRepository.save(new Answer(user, post, rq.data()));
 
         return saved.toDTO();

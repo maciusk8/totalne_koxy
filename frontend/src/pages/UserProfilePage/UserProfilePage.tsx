@@ -50,7 +50,7 @@ export function UserProfilePage() {
     );
   }
 
-  const editionName = qualifierMap.get(profileUser.editionId)?.name;
+  const editionName = profileUser.editionId ? qualifierMap.get(profileUser.editionId)?.name : undefined;
   const semesterName = profileUser.currentSemesterId
     ? qualifierMap.get(profileUser.currentSemesterId)?.name
     : undefined;
@@ -136,7 +136,7 @@ export function UserProfilePage() {
             {users.map((student) => {
               const isCurrentProfile = student.id === profileUser.id;
               const isActive = student.id === activeUser?.id;
-              const ed = qualifierMap.get(student.editionId)?.name;
+              const ed = student.editionId ? qualifierMap.get(student.editionId)?.name : undefined;
               return (
                 <li key={student.id}>
                   <Link

@@ -64,7 +64,7 @@ export function PostDetailPage() {
 
   const author = userMap.get(post.userId);
   const { subjects } = resolvePostQualifiers(post, qualifierMap);
-  const authorEdition = author ? qualifierMap.get(author.editionId)?.name : null;
+  const authorEdition = author?.editionId ? qualifierMap.get(author.editionId)?.name : null;
   const authorSemester =
     author?.currentSemesterId ? qualifierMap.get(author.currentSemesterId)?.name : null;
 
@@ -111,7 +111,7 @@ export function PostDetailPage() {
         <section aria-label="Odpowiedzi">
           {answers.map((answer) => {
             const answerAuthor = userMap.get(answer.userId);
-            const edition = answerAuthor ? qualifierMap.get(answerAuthor.editionId) : undefined;
+            const edition = answerAuthor?.editionId ? qualifierMap.get(answerAuthor.editionId) : undefined;
             return (
               <AnswerItem
                 key={answer.id}

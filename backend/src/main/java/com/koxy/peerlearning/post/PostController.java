@@ -3,6 +3,7 @@ package com.koxy.peerlearning.post;
 import com.koxy.peerlearning.post.dto.CreatePostRequest;
 import com.koxy.peerlearning.post.dto.PostDTO;
 import com.koxy.peerlearning.post.dto.PostDetailsDTO;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -30,7 +31,7 @@ public class PostController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public long addPost(@RequestBody CreatePostRequest request, @RequestHeader("X-User-Id") long userId) {
+    public PostDTO addPost(@RequestBody CreatePostRequest request, @RequestHeader("X-User-Id") long userId) {
         return postService.create(request, userId);
     }
 }
