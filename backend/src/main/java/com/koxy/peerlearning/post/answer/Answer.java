@@ -37,6 +37,12 @@ public class Answer {
 
     public Answer() {}
 
+    public Answer(AppUser user, Post post, String data) {
+        this.user = user;
+        this.post = post;
+        this.data = data;
+    }
+
     public long getId() {
         return id;
     }
