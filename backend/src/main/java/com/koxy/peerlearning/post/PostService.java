@@ -22,6 +22,7 @@ public class PostService {
     private final QualifierRepository qualifierRepository;
 
     private static final String USER_NOT_FOUND_MESSAGE = "User %s not found";
+    private static final String POST_NOT_FOUND_MESSAGE = "Post %s not found";
     private static final String QUALIFIER_ERROR_MESSAGE = "One or more qualifiers not found";
 
     public PostService(PostRepository postRepository, AppUserRepository userRepository, QualifierRepository qualifierRepository) {
@@ -51,5 +52,13 @@ public class PostService {
 
         Post post = new Post(request.title().trim(), request.body().trim(), currentUser, qualifiers);
         return postRepository.save(post).toDTO();
+    }
+
+    @Transactional
+    public void delete(long id) {
+        if (!postRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, POST_NOT_FOUND_MESSAGE.formatted(id));
+        }
+        postRepository.deleteById(id);
     }
 }

@@ -34,4 +34,10 @@ public class PostController {
     public PostDTO addPost(@RequestBody CreatePostRequest request, @RequestHeader("X-User-Id") long userId) {
         return postService.create(request, userId);
     }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deletePost(@PathVariable long id) {
+        postService.delete(id);
+    }
 }
