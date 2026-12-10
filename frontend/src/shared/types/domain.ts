@@ -10,7 +10,7 @@ export interface AppUser {
   id: number;
   firstName: string;
   lastName: string;
-  editionId: number;
+  editionId: number | null;
   currentSemesterId: number | null;
   createdAt: string;
 }

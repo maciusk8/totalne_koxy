@@ -21,8 +21,8 @@ interface AppUserDTO {
   id: number;
   firstName: string;
   lastName: string;
-  editionId: number;
-  edition: string;
+  editionId: number | null;
+  edition: string | null;
   currentSemesterId: number | null;
   currentSemester: string | null;
 }
@@ -47,7 +47,8 @@ interface AnswerDTO {
   updatedAt: string | null;
 }
 
-interface PostWithAnswersDTO extends PostDTO {
+interface PostDetailsDTO {
+  post: PostDTO;
   answers: AnswerDTO[];
 }
 
@@ -131,15 +132,15 @@ export const dataSource = {
   },
 
   getPostById: async (postId: number): Promise<Post | null> => {
-    const dto = await httpRequest<PostWithAnswersDTO>(`/posts/${postId}`);
-    return mapPost(dto);
+    const dto = await httpRequest<PostDetailsDTO>(`/posts/${postId}`);
+    return mapPost(dto.post);
   },
 
   createPost: async (payload: CreatePostPayload): Promise<Post> => {
     const dto = await httpRequest<PostDTO>('/posts', {
       method: 'POST',
+      headers: { 'X-User-Id': String(payload.userId) },
       body: JSON.stringify({
-        userId: payload.userId,
         title: payload.title,
         body: payload.data,
         qualifierIds: payload.qualifierIds,
@@ -149,7 +150,7 @@ export const dataSource = {
   },
 
   getAnswersByPostId: async (postId: number): Promise<Answer[]> => {
-    const dto = await httpRequest<PostWithAnswersDTO>(`/posts/${postId}`);
+    const dto = await httpRequest<PostDetailsDTO>(`/posts/${postId}`);
     return (dto.answers ?? []).map((answer) => mapAnswer(answer, postId));
   },
 

@@ -1,8 +1,9 @@
 package com.koxy.peerlearning.post;
 
+
 import com.koxy.peerlearning.post.answer.Answer;
 import com.koxy.peerlearning.post.dto.PostDTO;
-import com.koxy.peerlearning.post.dto.PostWithAnswersDTO;
+import com.koxy.peerlearning.post.dto.PostDetailsDTO;
 import com.koxy.peerlearning.qualifier.Qualifier;
 import com.koxy.peerlearning.user.AppUser;
 import jakarta.persistence.*;
@@ -10,6 +11,7 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -26,7 +28,7 @@ public class Post {
     private AppUser user;
 
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL, mappedBy = "post")
-    private List<Answer> answers;
+    private List<Answer> answers = new ArrayList<>();
 
     @Column(nullable = false)
     private String title;
@@ -48,10 +50,17 @@ public class Post {
     @JoinTable(name = "post_qualifier",
     joinColumns = @JoinColumn(name = "post_id", referencedColumnName = "id", nullable = false),
     inverseJoinColumns = @JoinColumn(name = "qualifier_id", referencedColumnName = "id", nullable = false))
-    private List<Qualifier> qualifiers;
+    private List<Qualifier> qualifiers = new ArrayList<>();
 
 
     public Post() {}
+
+    public Post(String title, String body, AppUser user, List<Qualifier> qualifiers) {
+        this.title = title;
+        this.body = body;
+        this.user = user;
+        this.qualifiers = qualifiers;
+    }
 
     public AppUser getUser() {
         return user;
@@ -81,6 +90,14 @@ public class Post {
         return qualifiers;
     }
 
+    public void setQualifiers(List<Qualifier> qualifiers) {
+        this.qualifiers = qualifiers;
+    }
+
+    public void incrementAnswerCount() {
+        this.answerCount++;
+    }
+
     public long getId() {
         return id;
     }
@@ -93,18 +110,12 @@ public class Post {
           this.body,
           this.createdAt,
           this.updatedAt,
-          this.answerCount
+          this.answerCount,
+          this.qualifiers.stream().map(Qualifier::toDTO).toList()
         );
     }
 
-    public PostWithAnswersDTO toDTOWithAnswers() {
-        return new PostWithAnswersDTO(this.id,
-                this.user.toDTO(),
-                this.title,
-                this.body,
-                this.createdAt,
-                this.updatedAt,
-                this.answers.stream().map(Answer::toDTO).toList()
-        );
+    public PostDetailsDTO toDetailsDTO() {
+        return new PostDetailsDTO(this.toDTO(), this.answers.stream().map(Answer::toDTO).toList());
     }
 }

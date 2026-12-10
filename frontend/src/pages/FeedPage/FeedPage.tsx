@@ -57,7 +57,7 @@ export function FeedPage() {
     : activeSemesterName
       ? formatSemesterShort(activeSemesterName)
       : 'Wszystkie pytania';
-  const activeUserEdition = activeUser ? qualifierMap.get(activeUser.editionId)?.name : null;
+  const activeUserEdition = activeUser?.editionId ? qualifierMap.get(activeUser.editionId)?.name : null;
 
   return (
     <main className={layout.page}>

@@ -27,7 +27,9 @@ export function useNewPostForm() {
     setQualifierIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
   }, []);
 
-  const canSubmit = Boolean(activeUser && title.trim().length >= 5 && body.trim().length >= 10);
+  const canSubmit = Boolean(
+    activeUser && title.trim().length >= 5 && body.trim().length >= 10 && qualifierIds.length >= 1,
+  );
 
   const handleSubmit = useCallback(
     async (event: FormEvent) => {

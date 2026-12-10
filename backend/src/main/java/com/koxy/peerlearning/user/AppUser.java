@@ -38,7 +38,7 @@ public class AppUser {
     @JoinColumn(name = "current_semester_id")
     private Qualifier currentSemester;
 
-    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "edition_id")
     private Qualifier edition;
 
@@ -48,6 +48,13 @@ public class AppUser {
     public AppUser(String firstName, String lastName) {
         this.firstName = firstName;
         this.lastName = lastName;
+    }
+
+    public AppUser(String firstName, String lastName, Qualifier edition, Qualifier currentSemester) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.edition = edition;
+        this.currentSemester = currentSemester;
     }
 
     public String getName() {
@@ -83,7 +90,9 @@ public class AppUser {
                 this.id,
                 this.firstName,
                 this.lastName,
-                this.edition.getName(),
+                this.edition == null ? null : this.edition.getId(),
+                this.edition == null ? null : this.edition.getName(),
+                this.currentSemester == null ? null : this.currentSemester.getId(),
                 this.currentSemester == null ? null : this.currentSemester.getName()
         );
     }

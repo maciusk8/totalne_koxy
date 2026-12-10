@@ -1,6 +1,7 @@
 package com.koxy.peerlearning.qualifier;
 
 import com.koxy.peerlearning.post.Post;
+import com.koxy.peerlearning.qualifier.dto.QualifierDTO;
 import com.koxy.peerlearning.qualifier.type.QualifierType;
 import com.koxy.peerlearning.user.AppUser;
 import jakarta.persistence.*;
@@ -25,7 +26,7 @@ public class Qualifier {
     private List<AppUser> usersWithThisSemester;
 
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "edition")
-    private List<AppUser> usersWithThisEditon;
+    private List<AppUser> usersWithThisEdition;
 
     @ManyToMany(fetch = FetchType.LAZY, mappedBy = "qualifiers")
     private List<Post> postsWithThisQualifier;
@@ -53,11 +54,15 @@ public class Qualifier {
         return usersWithThisSemester;
     }
 
-    public List<AppUser> getUsersWithThisEditon() {
-        return usersWithThisEditon;
+    public List<AppUser> getUsersWithThisEdition() {
+        return usersWithThisEdition;
     }
 
     public List<Post> getPostsWithThisQualifier() {
         return postsWithThisQualifier;
+    }
+
+    public QualifierDTO toDTO() {
+        return new QualifierDTO(this.id, this.name, this.type.toDTO());
     }
 }
