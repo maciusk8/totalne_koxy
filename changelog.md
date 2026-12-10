@@ -32,3 +32,10 @@
 - Zmiana strategii generowania klucza głównego w `Answer` na `GenerationType.IDENTITY`.
 - Dodanie `AnswerController` (`POST /posts/{postId}/answer`), logiki zapisu w `AnswerService` (`@Transactional`, `404` przy braku posta/użytkownika) i konstruktora `Answer(AppUser, Post, String)`.
 - Dodanie `AnswerRq` (record) oraz walidacji żądań (`spring-boot-starter-validation`, `@Valid`, `@Positive`, `@NotBlank`).
+- Dopasowanie frontendu (`dataSource.ts`, `AnswerComposer`) do `POST /posts/{postId}/answer` i `AnswerDTO` bez `postId`, dodanie `trim()` oraz komunikatu błędu w formularzu odpowiedzi.
+
+**Backend — konfiguracja kategorii i kwalifikatorów (`feature/configuration`)**
+- Poprawienie `QualifierTypeRepository` (encje `QualifierType` zamiast `Post`) i dodanie `QualifierRepository` z metodami sprawdzania duplikatów (`existsByNameIgnoreCase`, `existsByNameIgnoreCaseAndType`).
+- Zmiana strategii ID w `Qualifier` na `GenerationType.IDENTITY`, inicjalizacja `qualifiers` i dodanie `addQualifier(...)` w `QualifierType`.
+- Zamiana `QualifierTypeDTO` na `record` z listą `QualifierItem(id, name)` oraz dodanie `AllQualifierTypesDTO`, `QualifierTypeRq` i `PostQualifierToQualifiersTypesRq` (`@NotBlank`).
+- Dodanie `QualifierTypeController` i `QualifierTypeService`: `GET /qualifier-types`, `GET /qualifier-types/{id}`, `POST /qualifier-types`, `POST /qualifier-types/{typeId}/qualifiers` z obsługą `404` i `409 Conflict`.

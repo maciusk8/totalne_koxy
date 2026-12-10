@@ -1,6 +1,9 @@
 # Student Overflow (`totalne_koxy`)
 
-Platforma Q&A do wzajemnej nauki dla studentów informatyki (**Spring Boot + PostgreSQL + React/TypeScript**), bez logowania (przełączanie aktywnego studenta w UI) i z elastycznym systemem kwalifikatorów (`SUBJECT`, `LECTURER`, `EDITION`, `SEMESTER`).
+Platforma Q&A do wzajemnej nauki dla społeczności studenckiej (**Spring Boot + PostgreSQL + React/TypeScript**).
+Cały backend to autorski kod kraftowy, frontend został wygenerowany przy pomocy Gemini Neon z zachowaniem dobrego gustu.
+
+[Changelog](changelog.md)
 
 ---
 

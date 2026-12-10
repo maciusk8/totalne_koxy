@@ -4,6 +4,7 @@ import com.koxy.peerlearning.qualifier.Qualifier;
 import com.koxy.peerlearning.qualifier.type.dto.QualifierTypeDTO;
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -17,9 +18,13 @@ public class QualifierType {
     private String name;
 
     @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL, mappedBy = "type")
-    private List<Qualifier> qualifiers;
+    private List<Qualifier> qualifiers = new ArrayList<>();
 
     public QualifierType() {}
+
+    public QualifierType(String name) {
+        this.name = name;
+    }
 
     public long getId() {
         return id;
@@ -34,6 +39,15 @@ public class QualifierType {
     }
 
     public QualifierTypeDTO toDTO() {
-        return new QualifierTypeDTO(this.id, this.name);
+        List<QualifierTypeDTO.QualifierItem> items = this.qualifiers == null
+                ? List.of()
+                : this.qualifiers.stream()
+                        .map(q -> new QualifierTypeDTO.QualifierItem(q.getId(), q.getName()))
+                        .toList();
+        return new QualifierTypeDTO(this.id, this.name, items);
+    }
+
+    public void addQualifier(Qualifier qualifier) {
+        this.qualifiers.add(qualifier);
     }
 }
