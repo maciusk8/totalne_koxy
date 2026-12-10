@@ -13,6 +13,7 @@ FROM (VALUES
   ('Adam Kowalczyk', 'LECTURER'),
   ('Ewa Mazur', 'LECTURER'),
   ('Tomasz Lewandowski', 'LECTURER'),
+  ('Michał Idzik', 'LECTURER'),
   ('2022', 'EDITION'),
   ('2023', 'EDITION'),
   ('2024', 'EDITION'),
@@ -26,6 +27,22 @@ FROM (VALUES
   ('Semestr 7', 'SEMESTER')
 ) AS v(name, type_name)
 JOIN qualifier_type t ON t.name = v.type_name;
+
+-- Powiązania zajęć (semestr, przedmiot, prowadzący, opcjonalnie edycja)
+INSERT INTO courses (semester_id, subject_id, lecturer_id, edition_id)
+SELECT sem.id, sub.id, lec.id, ed.id
+FROM (VALUES
+  ('Semestr 5', 'Technologie Obiektowe', 'Michał Idzik', '2023'),
+  ('Semestr 5', 'Technologie Obiektowe', 'Adam Kowalczyk', '2023'),
+  ('Semestr 5', 'Sieci komputerowe', 'Ewa Mazur', '2023'),
+  ('Semestr 3', 'Bazy danych', 'Ewa Mazur', '2024'),
+  ('Semestr 3', 'Bazy danych', 'Tomasz Lewandowski', '2024'),
+  ('Semestr 1', 'Algorytmy i struktury danych', 'Tomasz Lewandowski', '2025')
+) AS v(semester_name, subject_name, lecturer_name, edition_name)
+JOIN qualifier sem ON sem.name = v.semester_name AND sem.qualifier_type_id = (SELECT id FROM qualifier_type WHERE name = 'SEMESTER')
+JOIN qualifier sub ON sub.name = v.subject_name  AND sub.qualifier_type_id = (SELECT id FROM qualifier_type WHERE name = 'SUBJECT')
+JOIN qualifier lec ON lec.name = v.lecturer_name AND lec.qualifier_type_id = (SELECT id FROM qualifier_type WHERE name = 'LECTURER')
+LEFT JOIN qualifier ed ON ed.name = v.edition_name AND ed.qualifier_type_id = (SELECT id FROM qualifier_type WHERE name = 'EDITION');
 
 -- Użytkownicy
 INSERT INTO app_user (first_name, last_name, edition_id, current_semester_id)
