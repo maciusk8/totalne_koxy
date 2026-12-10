@@ -1,27 +1,20 @@
 package com.koxy.peerlearning.qualifier.type.dto;
 
-public class QualifierTypeDTO {
-    private long id;
-    private String name;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
 
-    public QualifierTypeDTO(long id, String name) {
-        this.id = id;
-        this.name = name;
-    }
+import java.util.List;
 
-    public long getId() {
-        return id;
-    }
-
-    public void setId(long id) {
-        this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
+public record QualifierTypeDTO(
+        @Positive
+        long id,
+        @NotBlank
+        String name,
+        List<QualifierItem> qualifiers
+) {
+    public record QualifierItem(
+            long id,
+            String name
+    ) {
     }
 }

@@ -11,7 +11,7 @@ import java.util.List;
 public class Qualifier {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
     @Column(nullable = false)
@@ -31,6 +31,11 @@ public class Qualifier {
     private List<Post> postsWithThisQualifier;
 
     public Qualifier() {}
+
+    public Qualifier(String name, QualifierType type) {
+        this.name = name;
+        this.type = type;
+    }
 
     public long getId() {
         return id;
