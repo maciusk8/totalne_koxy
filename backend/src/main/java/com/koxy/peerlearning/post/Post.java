@@ -2,6 +2,7 @@ package com.koxy.peerlearning.post;
 
 import com.koxy.peerlearning.post.answer.Answer;
 import com.koxy.peerlearning.post.dto.PostDTO;
+import com.koxy.peerlearning.post.dto.PostDetailsDTO;
 import com.koxy.peerlearning.post.dto.PostWithAnswersDTO;
 import com.koxy.peerlearning.qualifier.Qualifier;
 import com.koxy.peerlearning.user.AppUser;
@@ -53,6 +54,12 @@ public class Post {
 
     public Post() {}
 
+    public Post(String title, String body, AppUser user) {
+        this.title = title;
+        this.body = body;
+        this.user = user;
+    }
+
     public AppUser getUser() {
         return user;
     }
@@ -97,14 +104,7 @@ public class Post {
         );
     }
 
-    public PostWithAnswersDTO toDTOWithAnswers() {
-        return new PostWithAnswersDTO(this.id,
-                this.user.toDTO(),
-                this.title,
-                this.body,
-                this.createdAt,
-                this.updatedAt,
-                this.answers.stream().map(Answer::toDTO).toList()
-        );
+    public PostDetailsDTO toDetailsDTO() {
+        return new PostDetailsDTO(this.toDTO(), this.answers.stream().map(Answer::toDTO).toList());
     }
 }

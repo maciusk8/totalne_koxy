@@ -1,19 +1,22 @@
 package com.koxy.peerlearning.post;
 
+import com.koxy.peerlearning.post.dto.CreatePostRequest;
 import com.koxy.peerlearning.post.dto.PostDTO;
-import com.koxy.peerlearning.post.dto.PostWithAnswersDTO;
+import com.koxy.peerlearning.post.dto.PostDetailsDTO;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/posts")
 public class PostController {
+    private final PostService postService;
+
+    public PostController(PostService postService) {
+        this.postService = postService;
+    }
 
     @GetMapping
     public List<PostDTO> getAllPosts() {
@@ -21,18 +24,13 @@ public class PostController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<PostWithAnswersDTO> getPostById(@PathVariable long id) {
-        Optional<PostWithAnswersDTO> post = this.postService.findById(id).map(Post::toDTOWithAnswers);
-        return ResponseEntity.of(post);
+    public ResponseEntity<PostDetailsDTO> getPostById(@PathVariable long id) {
+        return ResponseEntity.of(postService.findById(id).map(Post::toDetailsDTO));
     }
 
-
-
-
-
-    private final PostService postService;
-
-    public PostController(PostService postService) {
-        this.postService = postService;
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public long addPost(@RequestBody CreatePostRequest request, @RequestHeader("X-User-Id") long userId) {
+        return postService.create(request, userId);
     }
 }
