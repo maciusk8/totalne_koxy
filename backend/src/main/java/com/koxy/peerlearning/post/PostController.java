@@ -62,7 +62,7 @@ public class PostController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deletePost(@PathVariable long id) {
-        postService.delete(id);
+    public void deletePost(@PathVariable long id, @RequestHeader("X-User-Id") long userId) {
+        postService.delete(id, userId);
     }
 }

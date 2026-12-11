@@ -32,7 +32,7 @@ public class AppUserController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public AppUserDTO loginOrCreate(@Valid @RequestBody CreateUserRequest request) {
+    public AppUserDTO loginOrCreate(@RequestBody CreateUserRequest request) {
         return this.appUserService.findOrCreate(request).toDTO();
     }
 }
