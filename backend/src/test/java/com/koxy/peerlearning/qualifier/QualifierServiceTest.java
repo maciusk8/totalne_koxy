@@ -26,9 +26,6 @@ class QualifierServiceTest {
     @Mock
     private QualifierRepository qualifierRepository;
 
-    @Mock
-    private QualifierTypeRepository qualifierTypeRepository;
-
     @InjectMocks
     private QualifierService qualifierService;
 
