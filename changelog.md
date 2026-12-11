@@ -39,3 +39,9 @@
 - Zmiana strategii ID w `Qualifier` na `GenerationType.IDENTITY`, inicjalizacja `qualifiers` i dodanie `addQualifier(...)` w `QualifierType`.
 - Zamiana `QualifierTypeDTO` na `record` z listą `QualifierItem(id, name)` oraz dodanie `AllQualifierTypesDTO`, `QualifierTypeRq` i `PostQualifierToQualifiersTypesRq` (`@NotBlank`).
 - Dodanie `QualifierTypeController` i `QualifierTypeService`: `GET /qualifier-types`, `GET /qualifier-types/{id}`, `POST /qualifier-types`, `POST /qualifier-types/{typeId}/qualifiers` z obsługą `404` i `409 Conflict`.
+
+- Dodanie i przełączanie studentów po imieniu i nazwisku (POST /users)
+- Dodawanie postów z przypisaniem jednej lub wielu kategorii 
+- Usuwanie postów z weryfikacją autora
+- Pobieranie i tworzenie kategorii
+- Dodanie unit testów 
