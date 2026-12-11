@@ -2,7 +2,9 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/totalne_koxy.iml" filepath="$PROJECT_DIR$/.idea/totalne_koxy.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/peerlearning.iml" filepath="$PROJECT_DIR$/.idea/modules/peerlearning.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/peerlearning.main.iml" filepath="$PROJECT_DIR$/.idea/modules/peerlearning.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/peerlearning.test.iml" filepath="$PROJECT_DIR$/.idea/modules/peerlearning.test.iml" />
     </modules>
   </component>
 </project>

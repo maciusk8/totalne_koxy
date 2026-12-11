@@ -14,10 +14,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -29,6 +27,7 @@ public class PostService {
 
     private static final String USER_NOT_FOUND_MESSAGE = "User %s not found";
     private static final String POST_NOT_FOUND_MESSAGE = "Post %s not found";
+    private static final String POST_FORBIDDEN_MESSAGE = "User %s cannot delete post %s";
     private static final String QUALIFIER_ERROR_MESSAGE = "One or more qualifiers not found";
 
     public enum SortMode {
@@ -91,21 +90,31 @@ public class PostService {
         AppUser currentUser = userRepository.findById(userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, USER_NOT_FOUND_MESSAGE.formatted(userId)));
 
-        List<Long> distinctIds = request.qualifierIds().stream().distinct().toList();
-        List<Qualifier> qualifiers = qualifierRepository.findAllById(distinctIds);
-        if (qualifiers.size() != new HashSet<>(distinctIds).size()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, QUALIFIER_ERROR_MESSAGE);
-        }
-
+        List<Qualifier> qualifiers = resolveQualifiers(request.qualifierIds());
         Post post = new Post(request.title().trim(), request.body().trim(), currentUser, qualifiers);
         return postRepository.save(post).toDTO();
     }
 
-    @Transactional
-    public void delete(long id) {
-        if (!postRepository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, POST_NOT_FOUND_MESSAGE.formatted(id));
+    private List<Qualifier> resolveQualifiers(List<Long> qualifierIds) {
+        if (qualifierIds == null || qualifierIds.isEmpty()) {
+            return List.of();
         }
-        postRepository.deleteById(id);
+
+        Set<Long> uniqueIds = new HashSet<>(qualifierIds);
+        List<Qualifier> qualifiers = qualifierRepository.findAllById(uniqueIds);
+        if (qualifiers.size() != uniqueIds.size()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, QUALIFIER_ERROR_MESSAGE);
+        }
+        return qualifiers;
+    }
+
+    @Transactional
+    public void delete(long id, long userId) {
+        Post post = postRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, POST_NOT_FOUND_MESSAGE.formatted(id)));
+        if (post.getUser().getId() != userId) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, POST_FORBIDDEN_MESSAGE.formatted(userId, id));
+        }
+        postRepository.delete(post);
     }
 }

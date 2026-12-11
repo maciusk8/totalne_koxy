@@ -1,0 +1,13 @@
+<component name="libraryTable">
+  <library name="Gradle: org.springframework.data:spring-data-commons:4.2.0" type="java-imported" external-system-id="GRADLE">
+    <properties groupId="org.springframework.data" artifactId="spring-data-commons" version="4.2.0" baseVersion="4.2.0" />
+    <CLASSES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/org.springframework.data/spring-data-commons/4.2.0/8a5252ad3e123933736893d9b2b980d8292d4f6/spring-data-commons-4.2.0.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/org.springframework.data/spring-data-commons/4.2.0/30962dbd9ab0d2689abd8cc2d75e11fa1eadba23/spring-data-commons-4.2.0-sources.jar!/" />
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/org.springframework.data/spring-data-commons/4.2.0/30962dbd9ab0d2689abd8cc2d75e11fa1eadba23/spring-data-commons-4.2.0-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>
