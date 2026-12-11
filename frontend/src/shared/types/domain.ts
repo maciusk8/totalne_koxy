@@ -70,3 +70,19 @@ export interface CreateQualifierPayload {
   name: string;
   type: QualifierTypeName;
 }
+
+export interface QualifierItem {
+  id: number;
+  name: string;
+}
+
+export interface QualifierTypeGroup {
+  id: number;
+  name: string;
+  qualifiers: QualifierItem[];
+}
+
+export interface AddQualifierToTypePayload {
+  typeId: number;
+  name: string;
+}

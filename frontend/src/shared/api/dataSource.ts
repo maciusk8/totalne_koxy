@@ -1,5 +1,6 @@
 import { httpRequest } from './httpClient';
 import type {
+  AddQualifierToTypePayload,
   Answer,
   AppUser,
   CreateAnswerPayload,
@@ -8,6 +9,7 @@ import type {
   CreateUserPayload,
   Post,
   Qualifier,
+  QualifierTypeGroup,
   QualifierTypeName,
 } from '@/shared/types/domain';
 
@@ -50,6 +52,21 @@ interface AnswerDTO {
 interface PostDetailsDTO {
   post: PostDTO;
   answers: AnswerDTO[];
+}
+
+interface QualifierTypeItemDTO {
+  id: number;
+  name: string;
+}
+
+interface QualifierTypeWithItemsDTO {
+  id: number;
+  name: string;
+  qualifiers: QualifierTypeItemDTO[];
+}
+
+interface AllQualifierTypesDTO {
+  types: QualifierTypeWithItemsDTO[];
 }
 
 function mapQualifier(dto: QualifierDTO): Qualifier {
@@ -103,6 +120,18 @@ export const dataSource = {
       body: JSON.stringify(payload),
     });
     return mapQualifier(dto);
+  },
+
+  getQualifierTypes: async (): Promise<QualifierTypeGroup[]> => {
+    const dto = await httpRequest<AllQualifierTypesDTO>('/qualifier-types');
+    return dto.types ?? [];
+  },
+
+  addQualifierToType: async (payload: AddQualifierToTypePayload): Promise<QualifierTypeGroup> => {
+    return httpRequest<QualifierTypeWithItemsDTO>(`/qualifier-types/${payload.typeId}/qualifiers`, {
+      method: 'POST',
+      body: JSON.stringify({ name: payload.name }),
+    });
   },
 
   getUsers: async (): Promise<AppUser[]> => {

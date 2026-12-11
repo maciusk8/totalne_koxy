@@ -54,6 +54,10 @@ export function TopBar() {
             />
           </form>
 
+          <Link to="/qualifier-type">
+            <Button variant="outline">Dodaj tag</Button>
+          </Link>
+
           <Link to="/ask">
             <Button variant="primary">Zadaj pytanie</Button>
           </Link>

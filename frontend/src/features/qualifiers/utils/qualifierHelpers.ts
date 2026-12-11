@@ -81,3 +81,35 @@ export function getSubjectsGroupedBySemester(
 
   return { groups, unassignedSubjects };
 }
+
+const QUALIFIER_TYPE_LABELS: Record<string, string> = {
+  SUBJECT: 'Przedmiot (SUBJECT)',
+  LECTURER: 'Prowadzący (LECTURER)',
+  EDITION: 'Edycja (EDITION)',
+  SEMESTER: 'Semestr (SEMESTER)',
+};
+
+const QUALIFIER_PLACEHOLDERS: Record<string, string> = {
+  SUBJECT: 'Np. Technologie Obiektowe',
+  LECTURER: 'Np. Michał Idzik',
+  EDITION: 'Np. 2026',
+  SEMESTER: 'Np. Semestr 8',
+};
+
+export function formatQualifierTypeLabel(typeName: string): string {
+  return QUALIFIER_TYPE_LABELS[typeName] ?? typeName;
+}
+
+export function getQualifierPlaceholder(typeName: string): string {
+  return QUALIFIER_PLACEHOLDERS[typeName] ?? 'Wpisz nazwę tagu…';
+}
+
+export function formatTagsCountLabel(count: number): string {
+  if (count === 1) return '1 tag';
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+    return `${count} tagi`;
+  }
+  return `${count} tagów`;
+}
