@@ -21,10 +21,4 @@ public class QualifierController {
     public List<QualifierDTO> getAll() {
         return qualifierService.getAll();
     }
-
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public QualifierDTO create(@Valid @RequestBody CreateQualifierRequest request) {
-        return qualifierService.create(request);
-    }
 }

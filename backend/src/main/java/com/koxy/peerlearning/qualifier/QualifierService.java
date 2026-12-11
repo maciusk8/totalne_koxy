@@ -26,18 +26,4 @@ public class QualifierService {
     public List<QualifierDTO> getAll() {
         return qualifierRepository.findAll().stream().map(Qualifier::toDTO).toList();
     }
-
-    @Transactional
-    public QualifierDTO create(CreateQualifierRequest request) {
-        QualifierType type = qualifierTypeRepository.findByName(request.type().trim().toUpperCase())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST,
-                        UNKNOWN_QUALIFIER_TYPE_MESSAGE.formatted(request.type())
-                ));
-
-        String name = request.name().trim();
-        return qualifierRepository.findByNameAndType(name, type)
-                .orElseGet(() -> qualifierRepository.save(new Qualifier(name, type)))
-                .toDTO();
-    }
 }
