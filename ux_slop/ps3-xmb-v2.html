@@ -1,0 +1,2383 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Overflow — PS3 XMB v2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "IBM Plex Mono", monospace;
+      --panel-width: min(38vw, 520px);
+      --cross-x: 205px;
+      --cross-y: 190px;
+      --cat-step: 102px;
+      --text-shadow: 0 1px 10px rgba(0, 0, 0, 0.52);
+    }
+
+    body.reader-open {
+      --panel-width: min(73vw, 1060px);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #040D24;
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    #xmb-wave {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      display: block;
+    }
+
+    /* Subtle Top-Left Brand + Active Context */
+    .xmb-brand {
+      position: fixed;
+      top: 28px;
+      left: 40px;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.56);
+      text-shadow: var(--text-shadow);
+    }
+
+    .xmb-brand strong {
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 500;
+    }
+
+    .brand-pill {
+      padding: 2px 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: none;
+      cursor: pointer;
+    }
+
+    /* Top-Right PS3 XMB HUD */
+    .xmb-hud {
+      position: fixed;
+      top: 24px;
+      right: 32px;
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 300;
+      color: rgba(255, 255, 255, 0.88);
+      text-shadow: var(--text-shadow);
+    }
+
+    .hud-btn {
+      height: 27px;
+      padding: 0 9px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: rgba(255, 255, 255, 0.86);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+
+    .hud-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.42);
+      color: #FFFFFF;
+    }
+
+    .hud-btn.active {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.72);
+      color: #FFFFFF;
+    }
+
+    .hud-user {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: transparent;
+      border: 0;
+      color: inherit;
+      font: inherit;
+      padding: 4px 6px;
+      cursor: pointer;
+    }
+
+    .hud-user:hover {
+      color: #FFFFFF;
+    }
+
+    .hud-dot-online {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #67E89B;
+      box-shadow: 0 0 8px rgba(103, 232, 155, 0.72);
+      flex-shrink: 0;
+    }
+
+    .hud-sep {
+      width: 1px;
+      height: 15px;
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .hud-clock {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .theme-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: 2px;
+    }
+
+    .theme-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      padding: 0;
+      cursor: pointer;
+      transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .theme-dot.active {
+      border-color: #FFFFFF;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.75);
+      transform: scale(1.16);
+    }
+
+    .theme-dot[data-theme="blue"] { background: #1449A8; }
+    .theme-dot[data-theme="obsidian"] { background: #1B202B; }
+    .theme-dot[data-theme="teal"] { background: #0E5E6E; }
+    .theme-dot[data-theme="crimson"] { background: #7A1835; }
+
+    /* Left/Center XMB Stage */
+    .xmb-stage {
+      position: fixed;
+      inset: 0 var(--panel-width) 0 0;
+      z-index: 10;
+      overflow: hidden;
+      transition: right 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Horizontal Axis */
+    .xmb-categories {
+      position: absolute;
+      top: var(--cross-y);
+      left: var(--cross-x);
+      display: flex;
+      align-items: flex-start;
+      transition:
+        transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 220ms ease;
+      will-change: transform, opacity;
+    }
+
+    body.in-folder .xmb-categories,
+    body.reader-open .xmb-categories {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .xmb-cat {
+      width: var(--cat-step);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      color: rgba(255, 255, 255, 0.46);
+      cursor: pointer;
+      transition: color 220ms ease, transform 220ms ease, opacity 220ms ease;
+      text-align: center;
+      transform: translateX(-50%);
+    }
+
+    .xmb-cat-icon {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), filter 240ms ease;
+    }
+
+    .xmb-cat-icon svg {
+      width: 38px;
+      height: 38px;
+      transition: width 240ms ease, height 240ms ease;
+    }
+
+    .xmb-cat-label {
+      margin-top: 6px;
+      font-size: 12.5px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateY(-3px);
+      transition: opacity 220ms ease, transform 220ms ease;
+      text-shadow: var(--text-shadow);
+    }
+
+    .xmb-cat-sub {
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: rgba(255, 255, 255, 0.62);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 220ms ease;
+    }
+
+    .xmb-cat:hover {
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .xmb-cat.active {
+      color: #FFFFFF;
+    }
+
+    .xmb-cat.active .xmb-cat-icon {
+      filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.5));
+      transform: scale(1.06);
+    }
+
+    .xmb-cat.active .xmb-cat-icon svg {
+      width: 48px;
+      height: 48px;
+    }
+
+    .xmb-cat.active .xmb-cat-label,
+    .xmb-cat.active .xmb-cat-sub {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .xmb-cat.active .xmb-cat-label {
+      font-weight: 500;
+    }
+
+    /* Ghosted Parent Folder Rail (Upgrade 2: Drill-Down) */
+    .xmb-parent-rail {
+      position: absolute;
+      top: 196px;
+      left: 38px;
+      width: 174px;
+      padding-right: 16px;
+      border-right: 1px solid rgba(255, 255, 255, 0.16);
+      opacity: 0;
+      transform: translateX(-14px);
+      pointer-events: none;
+      transition: opacity 220ms ease, transform 220ms ease;
+    }
+
+    body.in-folder:not(.reader-open) .xmb-parent-rail {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    .parent-back-btn {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      color: rgba(255, 255, 255, 0.82);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .parent-back-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.58);
+    }
+
+    .parent-back-card {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      opacity: 0.78;
+      transition: opacity 150ms ease;
+    }
+
+    .parent-back-btn:hover .parent-back-card {
+      opacity: 1;
+    }
+
+    .parent-back-title {
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.3;
+      color: rgba(255, 255, 255, 0.9);
+      text-shadow: var(--text-shadow);
+    }
+
+    /* Slim Reader Sibling Rail Header (Upgrade 4) */
+    .reader-rail-head {
+      position: absolute;
+      top: 86px;
+      left: 32px;
+      right: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease;
+    }
+
+    body.reader-open .reader-rail-head {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .rail-back-btn {
+      padding: 5px 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .rail-back-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .rail-context-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.56);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Vertical Axis Items Viewport */
+    .xmb-items-viewport {
+      position: absolute;
+      top: 0;
+      left: calc(var(--cross-x) - 25px);
+      right: 22px;
+      bottom: 52px;
+      pointer-events: none;
+      transition: left 260ms cubic-bezier(0.22, 1, 0.36, 1), right 260ms ease;
+    }
+
+    body.in-folder:not(.reader-open) .xmb-items-viewport {
+      left: 238px;
+      right: 24px;
+    }
+
+    body.reader-open .xmb-items-viewport {
+      left: 24px;
+      right: 16px;
+    }
+
+    .xmb-item {
+      position: absolute;
+      left: 0;
+      width: min(650px, 100%);
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 10px 6px;
+      background: transparent;
+      border: 0;
+      color: rgba(255, 255, 255, 0.62);
+      text-align: left;
+      cursor: pointer;
+      pointer-events: auto;
+      transition:
+        top 260ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 220ms ease,
+        color 180ms ease;
+    }
+
+    .xmb-item:hover {
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .xmb-emblem {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.05);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.85);
+      transition: border-color 200ms ease, background 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+    }
+
+    .xmb-emblem.action-emblem {
+      border-style: dashed;
+      border-color: rgba(255, 255, 255, 0.38);
+      font-size: 16px;
+    }
+
+    .xmb-item-text {
+      min-width: 0;
+      flex: 1;
+      padding-bottom: 6px;
+      position: relative;
+    }
+
+    .xmb-item-title {
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.32;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: var(--text-shadow);
+    }
+
+    .xmb-item-sub {
+      margin-top: 3px;
+      font-size: 12px;
+      font-weight: 300;
+      color: rgba(255, 255, 255, 0.44);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: var(--text-shadow);
+    }
+
+    body.reader-open .xmb-emblem {
+      width: 32px;
+      height: 32px;
+      font-size: 10px;
+    }
+
+    body.reader-open .xmb-item-title {
+      font-size: 13.5px;
+    }
+
+    body.reader-open .xmb-item.focused .xmb-item-title {
+      font-size: 14.5px;
+    }
+
+    .xmb-item.focused {
+      color: #FFFFFF;
+    }
+
+    .xmb-item.focused .xmb-emblem {
+      border-color: rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.28);
+      transform: scale(1.06);
+    }
+
+    .xmb-item.focused .xmb-item-title {
+      font-size: 16.5px;
+      font-weight: 500;
+      text-shadow: 0 0 16px rgba(255, 255, 255, 0.35), var(--text-shadow);
+    }
+
+    .xmb-item.focused .xmb-item-sub {
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .xmb-item.focused .xmb-item-text::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.18) 65%, transparent);
+    }
+
+    .xmb-item.above-bar {
+      opacity: 0.45;
+    }
+
+    .xmb-item.hidden-slot {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Right-Side Translucent Detail / Reader Panel (Upgrade 4) */
+    .xmb-detail-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: var(--panel-width);
+      z-index: 20;
+      background: rgba(3, 8, 20, 0.44);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border-left: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 84px 38px 34px 38px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1), padding 280ms ease;
+    }
+
+    body.reader-open .xmb-detail-panel {
+      padding: 74px 56px 28px 56px;
+      background: rgba(3, 8, 20, 0.56);
+    }
+
+    .reader-inner {
+      max-width: 78ch;
+      width: 100%;
+    }
+
+    .detail-kicker {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 10px;
+    }
+
+    .detail-title {
+      margin: 0 0 14px 0;
+      font-size: 20px;
+      font-weight: 500;
+      line-height: 1.32;
+      letter-spacing: -0.01em;
+      color: #FFFFFF;
+    }
+
+    body.reader-open .detail-title {
+      font-size: 23px;
+      margin-bottom: 12px;
+    }
+
+    .detail-body {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.65;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    body.reader-open .detail-body {
+      font-size: 15px;
+    }
+
+    code.inline {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      padding: 1px 5px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+    }
+
+    .detail-code {
+      margin-top: 16px;
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: var(--font-mono);
+      font-size: 12.2px;
+      line-height: 1.55;
+    }
+
+    .detail-code-head {
+      padding: 5px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.56);
+    }
+
+    .code-line {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+    }
+
+    .code-ln {
+      padding: 0 8px 0 6px;
+      text-align: right;
+      color: rgba(255, 255, 255, 0.34);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.02);
+      user-select: none;
+    }
+
+    .code-src {
+      padding: 0 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .detail-code-body {
+      padding: 8px 0;
+    }
+
+    .kw { color: #7DC3FF; }
+    .ty { color: #7EE3DF; }
+    .cm { color: #83D49D; }
+    .nu { color: #F5B87A; }
+
+    .detail-meta {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.62);
+    }
+
+    .detail-meta strong {
+      color: rgba(255, 255, 255, 0.92);
+      font-weight: 500;
+    }
+
+    .detail-divider {
+      margin: 22px 0 18px 0;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 0;
+    }
+
+    body.reader-open .detail-divider {
+      margin: 16px 0 12px 0;
+    }
+
+    .answers-heading {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.62);
+      margin: 0 0 12px 0;
+    }
+
+    .answer-row {
+      padding: 13px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .answer-row:last-child {
+      border-bottom: 0;
+    }
+
+    .answer-author {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #FFFFFF;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .answer-author span {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .answer-text {
+      margin: 0;
+      font-size: 13.8px;
+      font-weight: 300;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .empty-answers {
+      padding: 12px 0;
+      font-size: 13.5px;
+      font-weight: 300;
+      color: rgba(255, 255, 255, 0.64);
+    }
+
+    .detail-actions {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .xmb-action-btn {
+      padding: 8px 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 400;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+
+    .xmb-action-btn.primary {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.55);
+      font-weight: 500;
+    }
+
+    .xmb-action-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.65);
+    }
+
+    .composer-field {
+      width: 100%;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: rgba(0, 0, 0, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .composer-field:focus {
+      border-color: rgba(255, 255, 255, 0.65);
+    }
+
+    textarea.composer-field {
+      min-height: 112px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    /* PS3 Triangle Options / Composable Filters Drawer (Upgrade 3) */
+    .xmb-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 340px;
+      z-index: 45;
+      background: rgba(4, 10, 24, 0.82);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-left: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 78px 28px 28px 28px;
+      transform: translateX(100%);
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+    }
+
+    .xmb-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .drawer-title {
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
+    .drawer-group {
+      margin-bottom: 20px;
+    }
+
+    .drawer-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.56);
+      margin-bottom: 8px;
+    }
+
+    .drawer-option {
+      width: 100%;
+      padding: 8px 10px;
+      margin-bottom: 4px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid transparent;
+      color: rgba(255, 255, 255, 0.78);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .drawer-option:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+    }
+
+    .drawer-option.active {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.55);
+      color: #FFFFFF;
+      font-weight: 500;
+    }
+
+    /* Global Spotlight Search Modal (Upgrade 5) */
+    .xmb-spotlight-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 16, 0.64);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 110px;
+    }
+
+    .xmb-spotlight-backdrop.open {
+      display: flex;
+    }
+
+    .xmb-spotlight {
+      width: min(680px, 92vw);
+      background: rgba(6, 14, 34, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .spotlight-input-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .spotlight-input-row input {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      outline: 0;
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 400;
+    }
+
+    .spotlight-results {
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .spotlight-row {
+      width: 100%;
+      padding: 12px 18px;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.8);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .spotlight-row.selected,
+    .spotlight-row:hover {
+      background: rgba(255, 255, 255, 0.11);
+      color: #FFFFFF;
+    }
+
+    /* Bottom Controller Hints */
+    .xmb-hints {
+      position: fixed;
+      bottom: 20px;
+      left: 40px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.58);
+      text-shadow: var(--text-shadow);
+    }
+
+    body.reader-open .xmb-hints {
+      left: 26px;
+      max-width: calc(100vw - var(--panel-width) - 42px);
+      gap: 10px;
+    }
+
+    body.reader-open .hide-in-reader {
+      display: none;
+    }
+
+    .hint-key {
+      color: rgba(255, 255, 255, 0.92);
+      margin-right: 4px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="xmb-wave" aria-hidden="true"></canvas>
+
+  <!-- Top-Left Brand & Active Breadcrumb -->
+  <div class="xmb-brand">
+    <span><strong>Student Overflow</strong> · XMB v2</span>
+    <span id="brand-context-pill" class="brand-pill" style="display:none;"></span>
+  </div>
+
+  <!-- Top-Right PS3 XMB HUD -->
+  <header class="xmb-hud">
+    <button id="hud-search-btn" class="hud-btn" type="button" title="Globalne wyszukiwanie (/)">/ Szukaj</button>
+    <button id="hud-ask-btn" class="hud-btn" type="button" title="Nowe pytanie (N)">N + Zadaj</button>
+    <button id="hud-filters-btn" class="hud-btn" type="button" title="Opcje filtrowania (F)">△ Filtry</button>
+    <span class="hud-sep"></span>
+    <button id="hud-user-btn" class="hud-user" type="button" title="Przejdź do Profilu">
+      <span class="hud-dot-online"></span>
+      <span id="hud-user-name">Jan Kowalski · 2023</span>
+    </button>
+    <span class="hud-sep"></span>
+    <span id="hud-clock" class="hud-clock">04/12  10:09</span>
+    <div class="theme-dots" aria-label="Motyw tła PS3">
+      <button class="theme-dot active" data-theme="blue" title="Royal Blue"></button>
+      <button class="theme-dot" data-theme="obsidian" title="Piano Obsidian"></button>
+      <button class="theme-dot" data-theme="teal" title="XMB Teal"></button>
+      <button class="theme-dot" data-theme="crimson" title="Ruby Dark"></button>
+    </div>
+  </header>
+
+  <!-- Left / Center XrossMediaBar Stage -->
+  <main class="xmb-stage" id="xmb-stage">
+    <nav class="xmb-categories" id="xmb-categories" aria-label="Kategorie XMB"></nav>
+
+    <!-- Ghosted Parent Rail for 2-Level Folder Drill-Down -->
+    <div class="xmb-parent-rail" id="xmb-parent-rail">
+      <button id="parent-back-btn" class="parent-back-btn" type="button">
+        <span id="parent-back-kicker" class="parent-back-kicker">‹ Przedmioty (Esc)</span>
+        <span class="parent-back-card">
+          <span id="parent-back-emblem" class="xmb-emblem">TO</span>
+          <span id="parent-back-title" class="parent-back-title">Technologie Obiektowe</span>
+        </span>
+      </button>
+    </div>
+
+    <!-- Slim Rail Header for Reader Focus Mode -->
+    <div class="reader-rail-head">
+      <button id="reader-back-btn" class="rail-back-btn" type="button">‹ Wróć do XMB (Esc)</button>
+      <span id="rail-context-label" class="rail-context-label">5. semestr</span>
+    </div>
+
+    <!-- Vertical Axis Items -->
+    <div class="xmb-items-viewport" id="xmb-items-viewport">
+      <div id="xmb-items-list"></div>
+    </div>
+  </main>
+
+  <!-- Right-Side Detail / Reader Panel -->
+  <aside class="xmb-detail-panel" id="xmb-detail-panel" aria-live="polite"></aside>
+
+  <!-- PS3 Triangle Options / Composable Filter Drawer -->
+  <section class="xmb-drawer" id="xmb-drawer" aria-label="Filtry wielowymiarowe"></section>
+
+  <!-- Global Spotlight Search Modal -->
+  <div class="xmb-spotlight-backdrop" id="xmb-spotlight-backdrop" role="dialog" aria-modal="true" aria-label="Szybkie wyszukiwanie">
+    <div class="xmb-spotlight">
+      <div class="spotlight-input-row">
+        <span style="font-family: var(--font-mono); color: rgba(255,255,255,0.65);">/</span>
+        <input id="spotlight-input" type="text" placeholder="Szukaj po tytule, kodzie, przedmiocie lub prowadzącym…" />
+        <span style="font-family: var(--font-mono); font-size: 11px; color: rgba(255,255,255,0.5);">Esc</span>
+      </div>
+      <div class="spotlight-results" id="spotlight-results"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Controller Hints -->
+  <footer class="xmb-hints" id="xmb-hints">
+    <span class="hide-in-reader"><span class="hint-key">← →</span>Kategoria</span>
+    <span><span class="hint-key">↑ ↓</span>Lista</span>
+    <span class="hide-in-reader"><span class="hint-key">Enter</span>Otwórz</span>
+    <span><span class="hint-key">Esc</span>Wstecz</span>
+    <span><span class="hint-key">F</span>△ Filtry</span>
+    <span class="hide-in-reader"><span class="hint-key">/</span>Szukaj</span>
+    <span class="hide-in-reader"><span class="hint-key">N</span>Zadaj</span>
+    <span><span class="hint-key">C</span>Fala</span>
+  </footer>
+
+  <script>
+    (() => {
+      const THEMES = {
+        blue: {
+          stops: ["#020818", "#08204E", "#0B3270", "#04112B"],
+          ribbons: [
+            { top: "rgba(180, 218, 255, 0.23)", bot: "rgba(18, 66, 150, 0.02)", crest: "rgba(218, 238, 255, 0.58)", amp: 92, freq: 0.0028, speed: 0.55, y: 0.57, phase: 0.5 },
+            { top: "rgba(130, 190, 255, 0.16)", bot: "rgba(10, 42, 108, 0.01)", crest: "rgba(170, 215, 255, 0.36)", amp: 70, freq: 0.0033, speed: -0.42, y: 0.64, phase: 2.3 },
+            { top: "rgba(235, 246, 255, 0.14)", bot: "rgba(30, 90, 185, 0.01)", crest: "rgba(255, 255, 255, 0.34)", amp: 56, freq: 0.0022, speed: 0.32, y: 0.51, phase: 4.1 }
+          ]
+        },
+        obsidian: {
+          stops: ["#050608", "#11141B", "#181D26", "#07090D"],
+          ribbons: [
+            { top: "rgba(220, 228, 242, 0.19)", bot: "rgba(24, 30, 42, 0.02)", crest: "rgba(242, 246, 255, 0.50)", amp: 90, freq: 0.0028, speed: 0.5, y: 0.57, phase: 0.7 },
+            { top: "rgba(165, 178, 200, 0.14)", bot: "rgba(18, 22, 30, 0.01)", crest: "rgba(205, 215, 232, 0.32)", amp: 68, freq: 0.0033, speed: -0.38, y: 0.64, phase: 2.5 },
+            { top: "rgba(255, 255, 255, 0.11)", bot: "rgba(255, 255, 255, 0.01)", crest: "rgba(255, 255, 255, 0.26)", amp: 54, freq: 0.0022, speed: 0.28, y: 0.51, phase: 4.3 }
+          ]
+        },
+        teal: {
+          stops: ["#021318", "#07313C", "#0A4A57", "#03181F"],
+          ribbons: [
+            { top: "rgba(160, 242, 248, 0.21)", bot: "rgba(12, 82, 96, 0.02)", crest: "rgba(210, 252, 255, 0.54)", amp: 90, freq: 0.0028, speed: 0.52, y: 0.57, phase: 0.5 },
+            { top: "rgba(110, 212, 224, 0.15)", bot: "rgba(8, 56, 68, 0.01)", crest: "rgba(170, 236, 242, 0.35)", amp: 68, freq: 0.0033, speed: -0.4, y: 0.64, phase: 2.3 },
+            { top: "rgba(225, 255, 255, 0.12)", bot: "rgba(20, 110, 128, 0.01)", crest: "rgba(255, 255, 255, 0.30)", amp: 54, freq: 0.0022, speed: 0.3, y: 0.51, phase: 4.1 }
+          ]
+        },
+        crimson: {
+          stops: ["#140409", "#360B19", "#521226", "#1A050B"],
+          ribbons: [
+            { top: "rgba(255, 195, 215, 0.20)", bot: "rgba(110, 20, 48, 0.02)", crest: "rgba(255, 224, 235, 0.52)", amp: 90, freq: 0.0028, speed: 0.52, y: 0.57, phase: 0.5 },
+            { top: "rgba(240, 150, 180, 0.14)", bot: "rgba(80, 12, 34, 0.01)", crest: "rgba(250, 185, 210, 0.34)", amp: 68, freq: 0.0033, speed: -0.4, y: 0.64, phase: 2.3 },
+            { top: "rgba(255, 240, 245, 0.12)", bot: "rgba(140, 32, 66, 0.01)", crest: "rgba(255, 255, 255, 0.28)", amp: 54, freq: 0.0022, speed: 0.3, y: 0.51, phase: 4.1 }
+          ]
+        }
+      };
+
+      const USERS = [
+        { id: 1, name: "Jan Kowalski", edition: "2023", semester: "5. semestr" },
+        { id: 2, name: "Anna Nowak", edition: "2023", semester: "5. semestr" },
+        { id: 3, name: "Piotr Wiśniewski", edition: "2022", semester: "5. semestr" },
+        { id: 4, name: "Katarzyna Zielińska", edition: "2024", semester: "3. semestr" },
+        { id: 5, name: "Michał Kaczmarek", edition: "2023", semester: "5. semestr" }
+      ];
+
+      const QUESTIONS = [
+        {
+          id: 6,
+          badge: "SO",
+          subject: "Systemy operacyjne",
+          code: "SO-2023",
+          edition: "2023",
+          semester: "5. semestr",
+          lecturer: "dr Ewa Mazur",
+          author: "Jan Kowalski",
+          when: "8 min temu",
+          title: "Proces zombie po fork() i exec() w C mimo poprawnego exit(0) dziecka",
+          excerpt: "W zadaniu z powłoki na Linuxie proces potomny kończy wykonanie natychmiast, ale w <code class=\"inline\">ps aux</code> nadal wisi ze statusem <code class=\"inline\">Z+</code>. Czy sam handler <code class=\"inline\">SIGCHLD</code> bez pętli <code class=\"inline\">waitpid(-1, ..., WNOHANG)</code> wystarczy przy kilku dzieciach?",
+          codeHeader: "reap_children.c",
+          codeLang: "C11 · POSIX",
+          codeLines: [
+            `<span class="kw">void</span> sigchld_handler(<span class="kw">int</span> sig) {`,
+            `  <span class="kw">while</span> (waitpid(<span class="nu">-1</span>, <span class="ty">NULL</span>, WNOHANG) &gt; <span class="nu">0</span>) {`,
+            `    <span class="cm">/* zbierz wszystkie zakończone dzieci, bo sygnały się nie kolejkują */</span>`,
+            `  }`,
+            `}`
+          ],
+          answers: []
+        },
+        {
+          id: 5,
+          badge: "TO",
+          subject: "Technologie Obiektowe",
+          code: "TO-2023",
+          edition: "2023",
+          semester: "5. semestr",
+          lecturer: "dr hab. Adam Kowalczyk",
+          author: "Jan Kowalski",
+          when: "14 min temu",
+          title: "Wzorzec Strategy zamiast rozbudowanego switch w kalkulatorze rabatów",
+          excerpt: "Na laboratorium z <code class=\"inline\">Technologie Obiektowe</code> mam przekazać kontekst zamówienia do <code class=\"inline\">DiscountStrategy</code>. Czy lepiej wstrzykiwać mapę implementacji w Springu, czy użyć enuma z metodą abstrakcyjną?",
+          codeHeader: "DiscountStrategy.java",
+          codeLang: "Java 21 · UTF-8",
+          codeLines: [
+            `<span class="kw">public sealed interface</span> <span class="ty">DiscountStrategy</span>`,
+            `    <span class="kw">permits</span> <span class="ty">StudentDiscount</span>, <span class="ty">SeasonalDiscount</span> {`,
+            `  <span class="cm">// bez rozgałęzień switch po typie klienta</span>`,
+            `  <span class="ty">BigDecimal</span> apply(<span class="ty">OrderContext</span> ctx);`,
+            `}`
+          ],
+          answers: [
+            {
+              author: "Michał Kaczmarek · 2023",
+              when: "9 min temu",
+              text: "Jeśli strategie potrzebują serwisów lub repozytoriów Springa (np. historii zamówień), lepiej zadeklarować je jako @Component i wstrzyknąć Map<String, DiscountStrategy> albo List<DiscountStrategy>."
+            },
+            {
+              author: "Anna Nowak · 2023",
+              when: "4 min temu",
+              text: "Enum z metodą abstrakcyjną sprawdza się wtedy, gdy logika jest czystą funkcją bez zależności zewnętrznych i nie planujesz dodawać nowych wariantów w runtime."
+            }
+          ]
+        },
+        {
+          id: 4,
+          badge: "SK",
+          subject: "Sieci komputerowe",
+          code: "SK-2023",
+          edition: "2023",
+          semester: "5. semestr",
+          lecturer: "dr Ewa Mazur",
+          author: "Anna Nowak",
+          when: "2 godz. temu",
+          title: "Podział podsieci 192.168.10.0/26 — dlaczego adres rozgłoszeniowy to .63?",
+          excerpt: "W zadaniu z maską <code class=\"inline\">255.255.255.192</code> mam wyznaczyć zakres hostów dla pierwszej podsieci. Rozumiem blok 64 adresów, ale dlaczego <code class=\"inline\">.0</code> i <code class=\"inline\">.63</code> odpadają z puli?",
+          codeHeader: "subnet-calc.txt",
+          codeLang: "IPv4 /26",
+          codeLines: [
+            `Sieć bazowa : <span class="nu">192.168.10.0/26</span> (6 bitów hosta = 64 adresy)`,
+            `Adres sieci : <span class="ty">192.168.10.0</span>   <span class="cm">// bity hosta = 000000</span>`,
+            `Hosty       : <span class="nu">.1</span> – <span class="nu">.62</span>         <span class="cm">// 62 użyteczne adresy</span>`,
+            `Broadcast   : <span class="ty">192.168.10.63</span>  <span class="cm">// bity hosta = 111111</span>`
+          ],
+          answers: [
+            {
+              author: "Piotr Wiśniewski · 2022",
+              when: "1 godz. temu",
+              text: "Pierwszy adres w bloku ma wszystkie bity części hosta równe 0 i identyfikuje całą podsieć w tablicy routingu, a ostatni ma wszystkie bity równe 1 i służy do rozgłaszania w warstwie L3."
+            }
+          ]
+        },
+        {
+          id: 3,
+          badge: "TO",
+          subject: "Technologie Obiektowe",
+          code: "TO-2022",
+          edition: "2022",
+          semester: "5. semestr",
+          lecturer: "dr hab. Adam Kowalczyk",
+          author: "Piotr Wiśniewski",
+          when: "wczoraj",
+          title: "Różnica między klasą abstrakcyjną a interfejsem w Java 21",
+          excerpt: "Skoro interfejsy mają metody <code class=\"inline\">default</code> i <code class=\"inline\">private</code>, kiedy na projekcie nadal warto zadeklarować abstrakcyjną klasę bazową?",
+          codeHeader: "Shape.java",
+          codeLang: "Java 21 · UTF-8",
+          codeLines: [
+            `<span class="kw">public sealed abstract class</span> <span class="ty">Shape</span> <span class="kw">permits</span> <span class="ty">Circle</span>, <span class="ty">Rect</span> {`,
+            `  <span class="kw">protected final</span> <span class="ty">String</span> color; <span class="cm">// wspólny stan potomków</span>`,
+            `  <span class="kw">public abstract double</span> area();`,
+            `}`
+          ],
+          answers: []
+        },
+        {
+          id: 2,
+          badge: "BD",
+          subject: "Bazy danych",
+          code: "BD-2023",
+          edition: "2023",
+          semester: "3. semestr",
+          lecturer: "dr inż. Tomasz Lewandowski",
+          author: "Michał Kaczmarek",
+          when: "2 dni temu",
+          title: "Indeksy B-Tree vs GIN w PostgreSQL przy wyszukiwaniu po tagach",
+          excerpt: "W tabeli <code class=\"inline\">post_qualifier</code> trzymamy relację N:M. Czy lepiej zostać przy złożonym indeksie B-Tree na <code class=\"inline\">(qualifier_id, post_id)</code>, czy denormalizować do tablicy i dać <code class=\"inline\">GIN</code>?",
+          codeHeader: "indexes.sql",
+          codeLang: "PostgreSQL 16",
+          codeLines: [
+            `<span class="kw">CREATE INDEX</span> idx_pq_qualifier_post`,
+            `  <span class="kw">ON</span> post_qualifier (qualifier_id, post_id);`,
+            `<span class="cm">-- pokrywa szybkie przecięcia bez tablicy int[]</span>`
+          ],
+          answers: [
+            {
+              author: "Jan Kowalski · 2023",
+              when: "1 dzień temu",
+              text: "Przy znormalizowanej tabeli łączącej post_qualifier zwykły indeks kompozytowy B-Tree wystarcza z zapasem i nie psuje kluczy obcych."
+            }
+          ]
+        },
+        {
+          id: 1,
+          badge: "ASD",
+          subject: "Algorytmy i Struktury Danych",
+          code: "ASD-2024",
+          edition: "2024",
+          semester: "3. semestr",
+          lecturer: "dr hab. Adam Kowalczyk",
+          author: "Katarzyna Zielińska",
+          when: "4 dni temu",
+          title: "Złożoność zamortyzowana tablicy dynamicznej przy podwajaniu rozmiaru",
+          excerpt: "Dlaczego przy powiększaniu bufora o stały czynnik <code class=\"inline\">2x</code> koszt pojedynczego <code class=\"inline\">push_back</code> to zamortyzowane <code class=\"inline\">O(1)</code>, a przy dokładaniu +10 elementów spada do <code class=\"inline\">O(n)</code>?",
+          codeHeader: "potential.txt",
+          codeLang: "Analiza",
+          codeLines: [
+            `Σ koszt realokacji (1 + 2 + 4 + ... + n) = <span class="nu">2n - 1</span> = <span class="ty">O(n)</span>`,
+            `Koszt na 1 operację: O(n) / n = <span class="ty">O(1) zamortyzowane</span>`
+          ],
+          answers: [
+            {
+              author: "Anna Nowak · 2023",
+              when: "3 dni temu",
+              text: "Bo rozmiar rośnie geometrycznie — między realokacjami przybywa tyle nowych wywołań O(1), że zamortyzowany budżet (metoda potencjału) dokładnie pokrywa następne kopiowanie."
+            }
+          ]
+        }
+      ];
+
+      const SUBJECTS = [
+        { badge: "TO", title: "Technologie Obiektowe", sub: "dr hab. Adam Kowalczyk · 5. semestr", value: "Technologie Obiektowe" },
+        { badge: "SK", title: "Sieci komputerowe", sub: "dr Ewa Mazur · 5. semestr", value: "Sieci komputerowe" },
+        { badge: "SO", title: "Systemy operacyjne", sub: "dr Ewa Mazur · 5. semestr", value: "Systemy operacyjne" },
+        { badge: "BD", title: "Bazy danych", sub: "dr inż. Tomasz Lewandowski · 3. semestr", value: "Bazy danych" },
+        { badge: "ASD", title: "Algorytmy i Struktury Danych", sub: "dr hab. Adam Kowalczyk · 3. semestr", value: "Algorytmy i Struktury Danych" }
+      ];
+
+      const SEMESTERS = [
+        { badge: "S5", title: "5. semestr", sub: "Technologie Obiektowe · Sieci · Systemy operacyjne", value: "5. semestr" },
+        { badge: "S3", title: "3. semestr", sub: "Bazy danych · Algorytmy i Struktury Danych", value: "3. semestr" },
+        { badge: "S1", title: "1. semestr", sub: "Wstęp do programowania · Logika", value: "1. semestr" },
+        { badge: "S6", title: "6. semestr", sub: "Inżynieria oprogramowania", value: "6. semestr" }
+      ];
+
+      const LECTURERS = [
+        { badge: "AK", title: "dr hab. Adam Kowalczyk", sub: "Technologie Obiektowe · ASD", value: "dr hab. Adam Kowalczyk" },
+        { badge: "EM", title: "dr Ewa Mazur", sub: "Sieci komputerowe · Systemy operacyjne", value: "dr Ewa Mazur" },
+        { badge: "TL", title: "dr inż. Tomasz Lewandowski", sub: "Bazy danych · Systemy rozproszone", value: "dr inż. Tomasz Lewandowski" }
+      ];
+
+      const EDITIONS = [
+        { badge: "25", title: "Edycja 2025", sub: "Najnowszy rocznik", value: "2025" },
+        { badge: "24", title: "Edycja 2024", sub: "Rocznik 2024", value: "2024" },
+        { badge: "23", title: "Edycja 2023", sub: "Rocznik Jana i Anny", value: "2023" },
+        { badge: "22", title: "Edycja 2022", sub: "Archiwum pytań z poprzednich edycji", value: "2022" }
+      ];
+
+      const CATEGORIES = [
+        {
+          id: "profile",
+          label: "Profil",
+          icon: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="17" r="6"/><path d="M9 36c0-6 5-9.5 11-9.5s11 3.5 11 9.5"/><circle cx="33.5" cy="19.5" r="4"/><path d="M32 27.5c4.2.7 7 3.2 7 7.5"/></svg>`
+        },
+        {
+          id: "my_semester",
+          label: "Mój semestr",
+          icon: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="24 7 39 15 39 33 24 41 9 33 9 15"/><path d="M9 15l15 8 15-8M24 23v18"/></svg>`
+        },
+        {
+          id: "all",
+          label: "Wszystkie",
+          icon: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12h30v20H21l-7 6v-6H9z"/><path d="M16 19h16M16 25h11"/></svg>`
+        },
+        {
+          id: "subjects",
+          label: "Przedmioty",
+          icon: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="10" width="34" height="28" rx="1.5"/><path d="M15 20l5 4-5 4M23 28h10"/></svg>`
+        },
+        {
+          id: "semesters",
+          label: "Semestry",
+          icon: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14h12l3 4h17v18H8z"/><path d="M8 21h32"/></svg>`
+        },
+        {
+          id: "lecturers",
+          label: "Prowadzący",
+          icon: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19l18-8 18 8-18 8z"/><path d="M13 22v10c0 3 5 5.5 11 5.5s11-2.5 11-5.5V22"/></svg>`
+        },
+        {
+          id: "editions",
+          label: "Edycje",
+          icon: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="11" width="30" height="28" rx="1.5"/><path d="M9 19h30M17 7v7M31 7v7M17 26h14"/></svg>`
+        }
+      ];
+
+      const state = {
+        theme: "blue",
+        activeCat: 1, // Mój semestr
+        focusByKey: { profile: 0, my_semester: 1, all: 1, subjects: 0, semesters: 0, lecturers: 0, editions: 0 },
+        activeUserId: 1,
+        folder: null, // { catId, type, value, title, badge }
+        readerOpen: false,
+        drawerOpen: false,
+        spotlightOpen: false,
+        spotlightQuery: "",
+        spotlightIdx: 0,
+        composingQuestion: false,
+        composingReplyFor: null,
+        filters: {
+          edition: null,
+          lecturer: null,
+          unansweredOnly: false,
+          sort: "newest"
+        }
+      };
+
+      // Parse URL parameters for deterministic view states
+      const params = new URLSearchParams(window.location.search);
+      const urlTheme = params.get("theme");
+      if (urlTheme && THEMES[urlTheme]) state.theme = urlTheme;
+      const urlView = params.get("view");
+      if (urlView === "folder") {
+        state.activeCat = 3; // Przedmioty
+        state.folder = { catId: "subjects", type: "subject", value: "Technologie Obiektowe", title: "Technologie Obiektowe", badge: "TO" };
+        state.focusByKey["folder:subjects:Technologie Obiektowe"] = 1; // focus first thread below action or 0
+      } else if (urlView === "reader") {
+        state.activeCat = 1;
+        state.focusByKey.my_semester = 1; // #005 Strategy
+        state.readerOpen = true;
+      } else if (urlView === "filters") {
+        state.drawerOpen = true;
+      }
+
+      // Elements
+      const canvas = document.getElementById("xmb-wave");
+      const ctx = canvas.getContext("2d");
+      const categoriesEl = document.getElementById("xmb-categories");
+      const itemsListEl = document.getElementById("xmb-items-list");
+      const detailPanelEl = document.getElementById("xmb-detail-panel");
+      const drawerEl = document.getElementById("xmb-drawer");
+      const spotlightBackdropEl = document.getElementById("xmb-spotlight-backdrop");
+      const spotlightInputEl = document.getElementById("spotlight-input");
+      const spotlightResultsEl = document.getElementById("spotlight-results");
+      const hudUserName = document.getElementById("hud-user-name");
+      const hudClock = document.getElementById("hud-clock");
+      const hudFiltersBtn = document.getElementById("hud-filters-btn");
+      const brandContextPill = document.getElementById("brand-context-pill");
+      const parentBackKicker = document.getElementById("parent-back-kicker");
+      const parentBackEmblem = document.getElementById("parent-back-emblem");
+      const parentBackTitle = document.getElementById("parent-back-title");
+      const railContextLabel = document.getElementById("rail-context-label");
+
+      // Background canvas wave
+      const motes = Array.from({ length: 42 }, (_, i) => ({
+        x: ((i * 97) % 1000) / 1000,
+        y: 0.28 + ((i * 53) % 500) / 1000,
+        r: 0.7 + (i % 3) * 0.45,
+        a: 0.14 + (i % 4) * 0.08,
+        vx: 0.000018 + (i % 5) * 0.000007,
+        phase: i * 0.8
+      }));
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawWaveFrame(t) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const theme = THEMES[state.theme];
+
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, theme.stops[0]);
+        bg.addColorStop(0.45, theme.stops[1]);
+        bg.addColorStop(0.75, theme.stops[2]);
+        bg.addColorStop(1, theme.stops[3]);
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        const glow = ctx.createRadialGradient(w * 0.25, h * 0.46, 20, w * 0.35, h * 0.5, w * 0.65);
+        glow.addColorStop(0, "rgba(255, 255, 255, 0.08)");
+        glow.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, w, h);
+
+        const step = 18;
+        theme.ribbons.forEach((rb) => {
+          const baseY = h * rb.y;
+          const pts = [];
+          for (let x = -step; x <= w + step; x += step) {
+            const y =
+              baseY +
+              Math.sin(x * rb.freq + t * rb.speed + rb.phase) * rb.amp +
+              Math.cos(x * rb.freq * 0.55 - t * rb.speed * 0.6 + rb.phase) * (rb.amp * 0.48);
+            pts.push([x, y]);
+          }
+          ctx.beginPath();
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) {
+            const [px, py] = pts[i - 1];
+            const [cx, cy] = pts[i];
+            ctx.quadraticCurveTo(px, py, (px + cx) * 0.5, (py + cy) * 0.5);
+          }
+          ctx.lineTo(w + step, h);
+          ctx.lineTo(-step, h);
+          ctx.closePath();
+
+          const fillGrad = ctx.createLinearGradient(0, baseY - rb.amp * 1.4, 0, h * 0.96);
+          fillGrad.addColorStop(0, rb.top);
+          fillGrad.addColorStop(0.48, rb.bot);
+          fillGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = fillGrad;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) {
+            const [px, py] = pts[i - 1];
+            const [cx, cy] = pts[i];
+            ctx.quadraticCurveTo(px, py, (px + cx) * 0.5, (py + cy) * 0.5);
+          }
+          ctx.strokeStyle = rb.crest;
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+        });
+
+        motes.forEach((m) => {
+          const mx = ((m.x + t * m.vx * 18) % 1) * w;
+          const my = m.y * h + Math.sin(t * 0.5 + m.phase) * 14;
+          const pulse = 0.6 + 0.4 * Math.sin(t * 0.9 + m.phase);
+          ctx.beginPath();
+          ctx.arc(mx, my, m.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${(m.a * pulse).toFixed(3)})`;
+          ctx.fill();
+        });
+      }
+
+      function animate(ms) {
+        drawWaveFrame(ms * 0.00075);
+        requestAnimationFrame(animate);
+      }
+
+      function getActiveUser() {
+        return USERS.find((u) => u.id === state.activeUserId);
+      }
+
+      function getFilterCount() {
+        let c = 0;
+        if (state.filters.edition) c++;
+        if (state.filters.lecturer) c++;
+        if (state.filters.unansweredOnly) c++;
+        if (state.filters.sort !== "newest") c++;
+        return c;
+      }
+
+      function applyComposableFilters(list) {
+        let out = list.slice();
+        if (state.filters.edition) out = out.filter((q) => q.edition === state.filters.edition);
+        if (state.filters.lecturer) out = out.filter((q) => q.lecturer === state.filters.lecturer);
+        if (state.filters.unansweredOnly) out = out.filter((q) => q.answers.length === 0);
+        if (state.filters.sort === "answers") {
+          out.sort((a, b) => b.answers.length - a.answers.length || b.id - a.id);
+        } else if (state.filters.sort === "unanswered") {
+          out.sort((a, b) => a.answers.length - b.answers.length || b.id - a.id);
+        } else {
+          out.sort((a, b) => b.id - a.id);
+        }
+        return out;
+      }
+
+      function getFocusKey() {
+        if (state.folder) return `folder:${state.folder.catId}:${state.folder.value}`;
+        return CATEGORIES[state.activeCat].id;
+      }
+
+      function getCurrentItems() {
+        const user = getActiveUser();
+
+        if (state.folder) {
+          let qs = QUESTIONS.slice();
+          if (state.folder.type === "subject") qs = qs.filter((q) => q.subject === state.folder.value);
+          if (state.folder.type === "semester") qs = qs.filter((q) => q.semester === state.folder.value);
+          if (state.folder.type === "lecturer") qs = qs.filter((q) => q.lecturer === state.folder.value);
+          if (state.folder.type === "edition") qs = qs.filter((q) => q.edition === state.folder.value);
+          if (state.folder.type === "unanswered") qs = qs.filter((q) => q.answers.length === 0);
+          qs = applyComposableFilters(qs);
+
+          const items = qs.map((q) => ({
+            kind: "question",
+            badge: q.badge,
+            title: q.title,
+            sub: `${q.subject} · ${q.code} · ${q.answers.length} odp. · ${q.author} · ${q.when}`,
+            data: q
+          }));
+
+          items.push({
+            kind: "compose",
+            badge: "+",
+            actionEmblem: true,
+            title: `Zadaj pytanie w: ${state.folder.title}`,
+            sub: "Kontekst zostanie automatycznie wypełniony",
+            data: state.folder
+          });
+          return items;
+        }
+
+        const catId = CATEGORIES[state.activeCat].id;
+
+        if (catId === "profile") {
+          return USERS.map((u) => ({
+            kind: "user",
+            badge: u.name.split(" ").map((p) => p[0]).join(""),
+            title: u.name,
+            sub: `Rocznik ${u.edition} · ${u.semester}${u.id === state.activeUserId ? " · aktywny student" : ""}`,
+            data: u
+          }));
+        }
+
+        if (catId === "my_semester") {
+          const qs = applyComposableFilters(QUESTIONS.filter((q) => q.semester === user.semester));
+          if (!qs.length) {
+            return [{ kind: "empty", badge: "—", title: "Brak pasujących pytań", sub: "Zmień lub wyczyść filtry (F)", data: null }];
+          }
+          return qs.map((q) => ({
+            kind: "question",
+            badge: q.badge,
+            title: q.title,
+            sub: `${q.subject} · ${q.code} · ${q.answers.length} odp. · ${q.author} · ${q.when}`,
+            data: q
+          }));
+        }
+
+        if (catId === "all") {
+          const unansweredCount = QUESTIONS.filter((q) => q.answers.length === 0).length;
+          const items = [
+            {
+              kind: "folder",
+              badge: "0+",
+              title: `Czekają na odpowiedź (${unansweredCount})`,
+              sub: "Smart folder · wątki bez odpowiedzi studentów",
+              data: { catId: "all", type: "unanswered", value: "unanswered", title: "Czekają na odpowiedź", badge: "0+" }
+            }
+          ];
+          applyComposableFilters(QUESTIONS).forEach((q) => {
+            items.push({
+              kind: "question",
+              badge: q.badge,
+              title: q.title,
+              sub: `${q.subject} · ${q.code} · ${q.answers.length} odp. · ${q.author} · ${q.when}`,
+              data: q
+            });
+          });
+          return items;
+        }
+
+        if (catId === "subjects") {
+          return SUBJECTS.map((s) => {
+            const cnt = QUESTIONS.filter((q) => q.subject === s.value).length;
+            return {
+              kind: "folder",
+              badge: s.badge,
+              title: s.title,
+              sub: `${s.sub} · ${cnt} ${cnt === 1 ? "wątek" : cnt < 5 && cnt > 1 ? "wątki" : "wątków"}`,
+              data: { catId: "subjects", type: "subject", value: s.value, title: s.title, badge: s.badge }
+            };
+          });
+        }
+
+        if (catId === "semesters") {
+          return SEMESTERS.map((s) => {
+            const cnt = QUESTIONS.filter((q) => q.semester === s.value).length;
+            return {
+              kind: "folder",
+              badge: s.badge,
+              title: s.title,
+              sub: `${s.sub} · ${cnt} wątków`,
+              data: { catId: "semesters", type: "semester", value: s.value, title: s.title, badge: s.badge }
+            };
+          });
+        }
+
+        if (catId === "lecturers") {
+          return LECTURERS.map((l) => {
+            const cnt = QUESTIONS.filter((q) => q.lecturer === l.value).length;
+            return {
+              kind: "folder",
+              badge: l.badge,
+              title: l.title,
+              sub: `${l.sub} · ${cnt} wątków`,
+              data: { catId: "lecturers", type: "lecturer", value: l.value, title: l.title, badge: l.badge }
+            };
+          });
+        }
+
+        if (catId === "editions") {
+          return EDITIONS.map((ed) => {
+            const cnt = QUESTIONS.filter((q) => q.edition === ed.value).length;
+            return {
+              kind: "folder",
+              badge: ed.badge,
+              title: ed.title,
+              sub: `${ed.sub} · ${cnt} wątków`,
+              data: { catId: "editions", type: "edition", value: ed.value, title: ed.title, badge: ed.badge }
+            };
+          });
+        }
+
+        return [];
+      }
+
+      function renderCategories() {
+        const user = getActiveUser();
+        const fCount = getFilterCount();
+        categoriesEl.innerHTML = CATEGORIES.map((cat, i) => {
+          let sub = "";
+          if (cat.id === "my_semester") sub = `${user.semester}${fCount ? ` · filtry (${fCount})` : ""}`;
+          else if (fCount && cat.id === "all") sub = `filtry (${fCount})`;
+          return `
+            <button type="button" class="xmb-cat ${i === state.activeCat ? "active" : ""}" data-cat="${i}">
+              <span class="xmb-cat-icon">${cat.icon}</span>
+              <span class="xmb-cat-label">${cat.label}</span>
+              ${sub ? `<span class="xmb-cat-sub">${sub}</span>` : ""}
+            </button>`;
+        }).join("");
+
+        const step = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cat-step")) || 102;
+        categoriesEl.style.transform = `translateX(${-state.activeCat * step}px)`;
+      }
+
+      function renderItems() {
+        const key = getFocusKey();
+        const items = getCurrentItems();
+        let focus = state.focusByKey[key] ?? 0;
+        if (focus >= items.length) focus = Math.max(0, items.length - 1);
+        state.focusByKey[key] = focus;
+
+        const baseTop = state.folder || state.readerOpen ? 196 : 302;
+        const aboveTop = state.folder || state.readerOpen ? 124 : 108;
+        const pitch = state.readerOpen ? 68 : 72;
+
+        itemsListEl.innerHTML = items
+          .map((item, idx) => {
+            const rel = idx - focus;
+            let top = baseTop + rel * pitch;
+            let cls = "";
+            if (rel === 0) cls = "focused";
+            else if (rel === -1) {
+              top = aboveTop;
+              cls = "above-bar";
+            } else if (rel < -1 || rel > 6) {
+              cls = "hidden-slot";
+            }
+            return `
+              <button type="button" class="xmb-item ${cls}" data-idx="${idx}" style="top:${top}px;">
+                <span class="xmb-emblem ${item.actionEmblem ? "action-emblem" : ""}">${item.badge}</span>
+                <span class="xmb-item-text">
+                  <div class="xmb-item-title">${item.title}</div>
+                  <div class="xmb-item-sub">${item.sub}</div>
+                </span>
+              </button>`;
+          })
+          .join("");
+
+        renderDetail(items[focus]);
+      }
+
+      function renderCodeBlock(q) {
+        if (!q.codeLines || !q.codeLines.length) return "";
+        const linesHtml = q.codeLines
+          .map(
+            (ln, i) => `
+          <div class="code-line">
+            <span class="code-ln">${String(i + 1).padStart(2, "0")}</span>
+            <span class="code-src">${ln}</span>
+          </div>`
+          )
+          .join("");
+        return `
+          <div class="detail-code">
+            <div class="detail-code-head">
+              <span>${q.codeHeader}</span>
+              <span>${q.codeLang}</span>
+            </div>
+            <div class="detail-code-body">${linesHtml}</div>
+          </div>`;
+      }
+
+      function renderDetail(item) {
+        if (state.composingQuestion) {
+          const user = getActiveUser();
+          const defaultSubj = state.folder?.type === "subject" ? state.folder.value : "Technologie Obiektowe";
+          detailPanelEl.innerHTML = `
+            <div class="reader-inner">
+              <div class="detail-kicker">Nowy wątek · ${user.name} · Edycja ${user.edition} · ${user.semester}</div>
+              <h1 class="detail-title">Zadaj pytanie kontekstowe</h1>
+              <input id="ask-title" class="composer-field" type="text" placeholder="Krótki, techniczny tytuł pytania…" />
+              <input id="ask-subject" class="composer-field" type="text" value="${defaultSubj}" placeholder="Przedmiot…" />
+              <textarea id="ask-body" class="composer-field" placeholder="Opisz problem, oczekiwane zachowanie i wklej fragment kodu…"></textarea>
+              <div class="detail-actions">
+                <button type="button" class="xmb-action-btn primary" id="publish-q-btn">Opublikuj pytanie</button>
+                <button type="button" class="xmb-action-btn" id="cancel-q-btn">Anuluj (Esc)</button>
+              </div>
+            </div>`;
+          document.getElementById("cancel-q-btn")?.addEventListener("click", () => {
+            state.composingQuestion = false;
+            renderItems();
+          });
+          document.getElementById("publish-q-btn")?.addEventListener("click", () => {
+            const title = document.getElementById("ask-title")?.value.trim();
+            const subject = document.getElementById("ask-subject")?.value.trim() || "Technologie Obiektowe";
+            const body = document.getElementById("ask-body")?.value.trim();
+            if (!title || !body) return;
+            const nextId = Math.max(...QUESTIONS.map((q) => q.id)) + 1;
+            QUESTIONS.unshift({
+              id: nextId,
+              badge: subject.split(" ").map((w) => w[0]).join("").slice(0, 3).toUpperCase(),
+              subject,
+              code: `${subject.slice(0, 2).toUpperCase()}-${user.edition}`,
+              edition: user.edition,
+              semester: user.semester,
+              lecturer: "dr hab. Adam Kowalczyk",
+              author: user.name,
+              when: "przed chwilą",
+              title,
+              excerpt: body,
+              codeHeader: "",
+              codeLang: "",
+              codeLines: [],
+              answers: []
+            });
+            state.composingQuestion = false;
+            state.focusByKey[getFocusKey()] = 0;
+            state.readerOpen = true;
+            renderAll();
+          });
+          return;
+        }
+
+        if (!item) return;
+
+        if (item.kind === "question") {
+          const q = item.data;
+          const visibleAnswers = state.readerOpen ? q.answers : q.answers.slice(0, 1);
+          const answersHtml = q.answers.length
+            ? visibleAnswers
+                .map(
+                  (a) => `
+              <div class="answer-row">
+                <div class="answer-author">${a.author}<span>${a.when}</span></div>
+                <p class="answer-text">${a.text}</p>
+              </div>`
+                )
+                .join("")
+            : `<div class="empty-answers">Brak odpowiedzi — wątek czeka na pierwsze rozwiązanie.</div>`;
+
+          const replyForm =
+            state.readerOpen || state.composingReplyFor === q.id
+              ? `
+              <div style="margin-top: 12px;">
+                <textarea id="reply-textarea" class="composer-field" style="min-height: 66px; margin-bottom: 8px;" placeholder="Dodaj swoją odpowiedź lub kontrargument…"></textarea>
+                <div style="display:flex; gap:10px;">
+                  <button type="button" class="xmb-action-btn primary" id="submit-reply-btn">Wyślij odpowiedź</button>
+                </div>
+              </div>`
+              : "";
+
+          const alreadyInSubject = state.folder?.type === "subject" && state.folder?.value === q.subject;
+
+          detailPanelEl.innerHTML = `
+            <div class="reader-inner">
+              <div class="detail-kicker">#00${q.id} · ${q.subject} · ${q.code} · Edycja ${q.edition} · ${q.semester}</div>
+              <h1 class="detail-title">${q.title}</h1>
+              <p class="detail-body">${q.excerpt}</p>
+              ${renderCodeBlock(q)}
+              <div class="detail-meta">
+                <span>Autor: <strong>${q.author}</strong></span>
+                <span>Prowadzący: <strong>${q.lecturer}</strong></span>
+                <span>${q.when}</span>
+              </div>
+              <hr class="detail-divider" />
+              <h2 class="answers-heading">Odpowiedzi (${q.answers.length})</h2>
+              <div>${answersHtml}</div>
+              ${!state.readerOpen && q.answers.length > 1 ? `<div style="margin-top:8px; font-family:var(--font-mono); font-size:11.5px; color:rgba(255,255,255,0.56);">+ ${q.answers.length - 1} kolejna odpowiedź w pełnym trybie czytania</div>` : ""}
+              ${replyForm}
+              <div class="detail-actions">
+                ${
+                  state.readerOpen
+                    ? `<button type="button" class="xmb-action-btn" id="close-reader-btn">‹ Wróć do widoku XMB (Esc)</button>`
+                    : `<button type="button" class="xmb-action-btn primary" id="open-reader-btn">Enter · Otwórz pełny wątek</button>`
+                }
+                ${alreadyInSubject ? "" : `<button type="button" class="xmb-action-btn" id="drill-subject-btn">Folder: ${q.subject}</button>`}
+              </div>
+            </div>`;
+
+          document.getElementById("open-reader-btn")?.addEventListener("click", () => {
+            state.readerOpen = true;
+            renderAll();
+          });
+          document.getElementById("close-reader-btn")?.addEventListener("click", () => {
+            state.readerOpen = false;
+            renderAll();
+          });
+          document.getElementById("drill-subject-btn")?.addEventListener("click", () => {
+            state.readerOpen = false;
+            state.activeCat = 3;
+            state.folder = { catId: "subjects", type: "subject", value: q.subject, title: q.subject, badge: q.badge };
+            state.focusByKey[getFocusKey()] = 0;
+            renderAll();
+          });
+          document.getElementById("submit-reply-btn")?.addEventListener("click", () => {
+            const val = document.getElementById("reply-textarea")?.value.trim();
+            if (!val) return;
+            const u = getActiveUser();
+            q.answers.push({ author: `${u.name} · ${u.edition}`, when: "przed chwilą", text: val });
+            renderItems();
+          });
+          return;
+        }
+
+        if (item.kind === "folder") {
+          const folderQs = QUESTIONS.filter((q) => {
+            if (item.data.type === "subject") return q.subject === item.data.value;
+            if (item.data.type === "semester") return q.semester === item.data.value;
+            if (item.data.type === "lecturer") return q.lecturer === item.data.value;
+            if (item.data.type === "edition") return q.edition === item.data.value;
+            if (item.data.type === "unanswered") return q.answers.length === 0;
+            return false;
+          });
+          const previewList = folderQs
+            .slice(0, 3)
+            .map(
+              (q) => `
+              <div class="answer-row">
+                <div class="answer-author">${q.title}<span>${q.answers.length} odp.</span></div>
+                <p class="answer-text">${q.author} · ${q.code}</p>
+              </div>`
+            )
+            .join("");
+
+          detailPanelEl.innerHTML = `
+            <div class="reader-inner">
+              <div class="detail-kicker">Folder XMB · ${CATEGORIES[state.activeCat].label}</div>
+              <h1 class="detail-title">${item.title}</h1>
+              <p class="detail-body">${item.sub}</p>
+              <hr class="detail-divider" />
+              <h2 class="answers-heading">Podgląd wątków (${folderQs.length})</h2>
+              ${previewList || `<div class="empty-answers">Brak wątków w tym folderze.</div>`}
+              <div class="detail-actions">
+                <button type="button" class="xmb-action-btn primary" id="enter-folder-btn">Enter · Wejdź do folderu</button>
+              </div>
+            </div>`;
+          document.getElementById("enter-folder-btn")?.addEventListener("click", () => activateFocusedItem());
+          return;
+        }
+
+        if (item.kind === "user") {
+          const u = item.data;
+          const isCur = u.id === state.activeUserId;
+          detailPanelEl.innerHTML = `
+            <div class="reader-inner">
+              <div class="detail-kicker">Profil studenta · Rocznik ${u.edition}</div>
+              <h1 class="detail-title">${u.name}</h1>
+              <p class="detail-body">
+                Przełączenie studenta od razu aktualizuje zakres kategorii <code class="inline">Mój semestr</code> oraz podpis przy nowych pytaniach i odpowiedziach.
+              </p>
+              <div class="detail-meta">
+                <span>Edycja: <strong>${u.edition} (stała)</strong></span>
+                <span>Bieżący semestr: <strong>${u.semester}</strong></span>
+              </div>
+              <div class="detail-actions">
+                <button type="button" class="xmb-action-btn primary" id="switch-u-btn">
+                  ${isCur ? "Aktywny student" : "Przełącz na tego studenta"}
+                </button>
+              </div>
+            </div>`;
+          document.getElementById("switch-u-btn")?.addEventListener("click", () => activateFocusedItem());
+          return;
+        }
+
+        if (item.kind === "compose") {
+          detailPanelEl.innerHTML = `
+            <div class="reader-inner">
+              <div class="detail-kicker">Kontekstowe tworzenie</div>
+              <h1 class="detail-title">${item.title}</h1>
+              <p class="detail-body">${item.sub}</p>
+              <div class="detail-actions">
+                <button type="button" class="xmb-action-btn primary" id="open-compose-btn">Enter · Utwórz pytanie</button>
+              </div>
+            </div>`;
+          document.getElementById("open-compose-btn")?.addEventListener("click", () => {
+            state.composingQuestion = true;
+            renderDetail(item);
+          });
+          return;
+        }
+
+        detailPanelEl.innerHTML = `<div class="reader-inner"><h1 class="detail-title">${item.title}</h1><p class="detail-body">${item.sub}</p></div>`;
+      }
+
+      function renderDrawer() {
+        drawerEl.classList.toggle("open", state.drawerOpen);
+        hudFiltersBtn.classList.toggle("active", state.drawerOpen || getFilterCount() > 0);
+        const fCount = getFilterCount();
+        hudFiltersBtn.textContent = fCount ? `△ Filtry (${fCount})` : "△ Filtry";
+
+        const editions = [null, "2024", "2023", "2022"];
+        const lecturers = [null, "dr hab. Adam Kowalczyk", "dr Ewa Mazur", "dr inż. Tomasz Lewandowski"];
+        const sorts = [
+          { id: "newest", label: "Najnowsze wątki" },
+          { id: "answers", label: "Najwięcej odpowiedzi" },
+          { id: "unanswered", label: "Bez odpowiedzi najpierw" }
+        ];
+
+        drawerEl.innerHTML = `
+          <div class="drawer-head">
+            <span class="drawer-title">△ Opcje i filtry XMB</span>
+            <button type="button" class="xmb-action-btn" id="close-drawer-btn" style="padding:4px 9px; font-size:11.5px;">Esc</button>
+          </div>
+          <div class="drawer-group">
+            <div class="drawer-label">Edycja (EDITION)</div>
+            ${editions
+              .map(
+                (ed) => `
+              <button type="button" class="drawer-option ${state.filters.edition === ed ? "active" : ""}" data-filter-ed="${ed ?? ""}">
+                <span>${ed ? `Rocznik ${ed}` : "Wszystkie roczniki"}</span>
+                <span>${state.filters.edition === ed ? "●" : ""}</span>
+              </button>`
+              )
+              .join("")}
+          </div>
+          <div class="drawer-group">
+            <div class="drawer-label">Prowadzący (LECTURER)</div>
+            ${lecturers
+              .map(
+                (lc) => `
+              <button type="button" class="drawer-option ${state.filters.lecturer === lc ? "active" : ""}" data-filter-lc="${lc ?? ""}">
+                <span>${lc || "Wszyscy prowadzący"}</span>
+                <span>${state.filters.lecturer === lc ? "●" : ""}</span>
+              </button>`
+              )
+              .join("")}
+          </div>
+          <div class="drawer-group">
+            <div class="drawer-label">Status odpowiedzi</div>
+            <button type="button" class="drawer-option ${state.filters.unansweredOnly ? "active" : ""}" id="toggle-unanswered-opt">
+              <span>Tylko czekające na odpowiedź</span>
+              <span>${state.filters.unansweredOnly ? "●" : ""}</span>
+            </button>
+          </div>
+          <div class="drawer-group">
+            <div class="drawer-label">Sortowanie</div>
+            ${sorts
+              .map(
+                (s) => `
+              <button type="button" class="drawer-option ${state.filters.sort === s.id ? "active" : ""}" data-sort="${s.id}">
+                <span>${s.label}</span>
+                <span>${state.filters.sort === s.id ? "●" : ""}</span>
+              </button>`
+              )
+              .join("")}
+          </div>
+          <button type="button" class="xmb-action-btn" id="clear-filters-btn" style="width:100%;">Wyczyść wszystkie filtry</button>`;
+
+        document.getElementById("close-drawer-btn")?.addEventListener("click", () => {
+          state.drawerOpen = false;
+          renderDrawer();
+        });
+        drawerEl.querySelectorAll("[data-filter-ed]").forEach((btn) =>
+          btn.addEventListener("click", () => {
+            state.filters.edition = btn.dataset.filterEd || null;
+            renderAll();
+          })
+        );
+        drawerEl.querySelectorAll("[data-filter-lc]").forEach((btn) =>
+          btn.addEventListener("click", () => {
+            state.filters.lecturer = btn.dataset.filterLc || null;
+            renderAll();
+          })
+        );
+        document.getElementById("toggle-unanswered-opt")?.addEventListener("click", () => {
+          state.filters.unansweredOnly = !state.filters.unansweredOnly;
+          renderAll();
+        });
+        drawerEl.querySelectorAll("[data-sort]").forEach((btn) =>
+          btn.addEventListener("click", () => {
+            state.filters.sort = btn.dataset.sort;
+            renderAll();
+          })
+        );
+        document.getElementById("clear-filters-btn")?.addEventListener("click", () => {
+          state.filters = { edition: null, lecturer: null, unansweredOnly: false, sort: "newest" };
+          renderAll();
+        });
+      }
+
+      function renderSpotlight() {
+        spotlightBackdropEl.classList.toggle("open", state.spotlightOpen);
+        if (!state.spotlightOpen) return;
+        const q = state.spotlightQuery.trim().toLowerCase();
+        const matches = QUESTIONS.filter(
+          (item) =>
+            !q ||
+            item.title.toLowerCase().includes(q) ||
+            item.subject.toLowerCase().includes(q) ||
+            item.code.toLowerCase().includes(q) ||
+            item.lecturer.toLowerCase().includes(q)
+        );
+        if (state.spotlightIdx >= matches.length) state.spotlightIdx = Math.max(0, matches.length - 1);
+
+        spotlightResultsEl.innerHTML = matches.length
+          ? matches
+              .map(
+                (m, i) => `
+              <button type="button" class="spotlight-row ${i === state.spotlightIdx ? "selected" : ""}" data-qid="${m.id}">
+                <div style="min-width:0;">
+                  <div style="font-size:14px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${m.title}</div>
+                  <div style="font-size:11.5px; color:rgba(255,255,255,0.56); margin-top:2px;">${m.subject} · ${m.code} · ${m.lecturer}</div>
+                </div>
+                <span style="font-family:var(--font-mono); font-size:11.5px; color:rgba(255,255,255,0.62); flex-shrink:0;">${m.answers.length} odp.</span>
+              </button>`
+              )
+              .join("")
+          : `<div style="padding:18px; color:rgba(255,255,255,0.6);">Brak wyników dla „${state.spotlightQuery}”.</div>`;
+
+        spotlightResultsEl.querySelectorAll(".spotlight-row").forEach((row) =>
+          row.addEventListener("click", () => openQuestionById(Number(row.dataset.qid)))
+        );
+      }
+
+      function openQuestionById(qid) {
+        state.spotlightOpen = false;
+        state.activeCat = 2; // Wszystkie
+        state.folder = null;
+        state.filters = { edition: null, lecturer: null, unansweredOnly: false, sort: "newest" };
+        const items = getCurrentItems();
+        const idx = items.findIndex((it) => it.kind === "question" && it.data.id === qid);
+        state.focusByKey.all = idx >= 0 ? idx : 1;
+        state.readerOpen = true;
+        renderAll();
+      }
+
+      function activateFocusedItem() {
+        const items = getCurrentItems();
+        const item = items[state.focusByKey[getFocusKey()] ?? 0];
+        if (!item) return;
+
+        if (item.kind === "folder") {
+          state.folder = item.data;
+          state.focusByKey[getFocusKey()] = 0;
+          state.readerOpen = false;
+          renderAll();
+        } else if (item.kind === "question") {
+          state.readerOpen = true;
+          renderAll();
+        } else if (item.kind === "user") {
+          state.activeUserId = item.data.id;
+          state.activeCat = 1; // jump right to Mój semestr for new user
+          state.folder = null;
+          state.focusByKey.my_semester = 0;
+          renderAll();
+        } else if (item.kind === "compose") {
+          state.composingQuestion = true;
+          renderDetail(item);
+        }
+      }
+
+      function updateShellAndHud() {
+        document.body.classList.toggle("in-folder", Boolean(state.folder));
+        document.body.classList.toggle("reader-open", state.readerOpen);
+
+        const user = getActiveUser();
+        hudUserName.textContent = `${user.name} · ${user.edition}`;
+
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, "0");
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const hh = String(now.getHours()).padStart(2, "0");
+        const min = String(now.getMinutes()).padStart(2, "0");
+        hudClock.textContent = `${dd}/${mm}  ${hh}:${min}`;
+
+        document.querySelectorAll(".theme-dot").forEach((dot) => {
+          dot.classList.toggle("active", dot.dataset.theme === state.theme);
+        });
+
+        if (state.folder) {
+          const parentCat = CATEGORIES.find((c) => c.id === state.folder.catId)?.label || "Katalog";
+          parentBackKicker.textContent = `‹ ${parentCat} (Esc)`;
+          parentBackEmblem.textContent = state.folder.badge;
+          parentBackTitle.textContent = state.folder.title;
+          railContextLabel.textContent = state.folder.title;
+        } else {
+          railContextLabel.textContent = CATEGORIES[state.activeCat].label;
+        }
+
+        const fCount = getFilterCount();
+        if (state.folder || fCount > 0) {
+          brandContextPill.style.display = "inline-flex";
+          brandContextPill.textContent = state.folder
+            ? `${state.folder.title}${fCount ? ` · filtry (${fCount})` : ""}`
+            : `Filtry (${fCount}) ×`;
+        } else {
+          brandContextPill.style.display = "none";
+        }
+      }
+
+      function renderAll() {
+        updateShellAndHud();
+        renderCategories();
+        renderItems();
+        renderDrawer();
+        renderSpotlight();
+      }
+
+      // Event wiring
+      categoriesEl.addEventListener("click", (e) => {
+        const btn = e.target.closest(".xmb-cat");
+        if (!btn) return;
+        state.activeCat = Number(btn.dataset.cat);
+        state.folder = null;
+        state.readerOpen = false;
+        state.composingQuestion = false;
+        renderAll();
+      });
+
+      itemsListEl.addEventListener("click", (e) => {
+        const btn = e.target.closest(".xmb-item");
+        if (!btn) return;
+        const key = getFocusKey();
+        const idx = Number(btn.dataset.idx);
+        if ((state.focusByKey[key] ?? 0) === idx) {
+          activateFocusedItem();
+        } else {
+          state.focusByKey[key] = idx;
+          state.composingQuestion = false;
+          renderItems();
+        }
+      });
+
+      document.getElementById("parent-back-btn").addEventListener("click", () => {
+        state.folder = null;
+        state.composingQuestion = false;
+        renderAll();
+      });
+
+      document.getElementById("reader-back-btn").addEventListener("click", () => {
+        state.readerOpen = false;
+        renderAll();
+      });
+
+      document.getElementById("hud-filters-btn").addEventListener("click", () => {
+        state.drawerOpen = !state.drawerOpen;
+        renderDrawer();
+      });
+
+      document.getElementById("hud-search-btn").addEventListener("click", () => {
+        state.spotlightOpen = true;
+        renderSpotlight();
+        setTimeout(() => spotlightInputEl.focus(), 40);
+      });
+
+      document.getElementById("hud-ask-btn").addEventListener("click", () => {
+        state.composingQuestion = true;
+        renderDetail(null);
+      });
+
+      document.getElementById("hud-user-btn").addEventListener("click", () => {
+        state.folder = null;
+        state.readerOpen = false;
+        state.activeCat = 0;
+        renderAll();
+      });
+
+      brandContextPill.addEventListener("click", () => {
+        if (state.folder) state.folder = null;
+        else state.filters = { edition: null, lecturer: null, unansweredOnly: false, sort: "newest" };
+        renderAll();
+      });
+
+      document.querySelectorAll(".theme-dot").forEach((dot) => {
+        dot.addEventListener("click", () => {
+          state.theme = dot.dataset.theme;
+          updateShellAndHud();
+        });
+      });
+
+      spotlightBackdropEl.addEventListener("click", (e) => {
+        if (e.target === spotlightBackdropEl) {
+          state.spotlightOpen = false;
+          renderSpotlight();
+        }
+      });
+
+      spotlightInputEl.addEventListener("input", () => {
+        state.spotlightQuery = spotlightInputEl.value;
+        state.spotlightIdx = 0;
+        renderSpotlight();
+      });
+
+      window.addEventListener("keydown", (e) => {
+        const tag = document.activeElement?.tagName;
+        const editingText = tag === "INPUT" || tag === "TEXTAREA";
+
+        if (state.spotlightOpen) {
+          const q = state.spotlightQuery.trim().toLowerCase();
+          const matches = QUESTIONS.filter(
+            (item) => !q || item.title.toLowerCase().includes(q) || item.subject.toLowerCase().includes(q) || item.code.toLowerCase().includes(q)
+          );
+          if (e.key === "Escape") {
+            state.spotlightOpen = false;
+            renderSpotlight();
+          } else if (e.key === "ArrowDown") {
+            e.preventDefault();
+            state.spotlightIdx = Math.min(matches.length - 1, state.spotlightIdx + 1);
+            renderSpotlight();
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            state.spotlightIdx = Math.max(0, state.spotlightIdx - 1);
+            renderSpotlight();
+          } else if (e.key === "Enter" && matches[state.spotlightIdx]) {
+            e.preventDefault();
+            openQuestionById(matches[state.spotlightIdx].id);
+          }
+          return;
+        }
+
+        if (e.key === "/" && !editingText) {
+          e.preventDefault();
+          state.spotlightOpen = true;
+          renderSpotlight();
+          setTimeout(() => spotlightInputEl.focus(), 40);
+          return;
+        }
+
+        if (e.key === "Escape") {
+          if (editingText) {
+            document.activeElement.blur();
+            return;
+          }
+          if (state.drawerOpen) {
+            state.drawerOpen = false;
+            renderDrawer();
+          } else if (state.composingQuestion) {
+            state.composingQuestion = false;
+            renderItems();
+          } else if (state.readerOpen) {
+            state.readerOpen = false;
+            renderAll();
+          } else if (state.folder) {
+            state.folder = null;
+            renderAll();
+          }
+          return;
+        }
+
+        if (editingText) return;
+
+        const key = getFocusKey();
+        const items = getCurrentItems();
+
+        if (e.key === "ArrowLeft") {
+          if (state.folder && !state.readerOpen) {
+            state.folder = null;
+            renderAll();
+          } else if (!state.readerOpen) {
+            e.preventDefault();
+            state.activeCat = (state.activeCat - 1 + CATEGORIES.length) % CATEGORIES.length;
+            renderAll();
+          }
+        } else if (e.key === "ArrowRight") {
+          if (!state.folder && !state.readerOpen) {
+            e.preventDefault();
+            state.activeCat = (state.activeCat + 1) % CATEGORIES.length;
+            renderAll();
+          }
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          state.focusByKey[key] = Math.max(0, (state.focusByKey[key] ?? 0) - 1);
+          renderItems();
+        } else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          state.focusByKey[key] = Math.min(items.length - 1, (state.focusByKey[key] ?? 0) + 1);
+          renderItems();
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          activateFocusedItem();
+        } else if (e.key === "Backspace" && state.folder && !state.readerOpen) {
+          e.preventDefault();
+          state.folder = null;
+          renderAll();
+        } else if (e.key.toLowerCase() === "f") {
+          e.preventDefault();
+          state.drawerOpen = !state.drawerOpen;
+          renderDrawer();
+        } else if (e.key.toLowerCase() === "n") {
+          e.preventDefault();
+          state.composingQuestion = true;
+          renderDetail(null);
+        } else if (e.key.toLowerCase() === "c") {
+          const keys = Object.keys(THEMES);
+          state.theme = keys[(keys.indexOf(state.theme) + 1) % keys.length];
+          updateShellAndHud();
+        }
+      });
+
+      document.getElementById("xmb-stage").addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          const key = getFocusKey();
+          const items = getCurrentItems();
+          if (Math.abs(e.deltaY) > 6) {
+            const dir = e.deltaY > 0 ? 1 : -1;
+            const next = Math.max(0, Math.min(items.length - 1, (state.focusByKey[key] ?? 0) + dir));
+            if (next !== (state.focusByKey[key] ?? 0)) {
+              state.focusByKey[key] = next;
+              renderItems();
+            }
+          }
+        },
+        { passive: false }
+      );
+
+      window.addEventListener("resize", () => {
+        resizeCanvas();
+        drawWaveFrame(0);
+      });
+
+      resizeCanvas();
+      drawWaveFrame(0);
+      renderAll();
+      setInterval(updateShellAndHud, 15000);
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>

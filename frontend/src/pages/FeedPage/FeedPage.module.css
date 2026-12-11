@@ -1,0 +1,21 @@
+.head {
+  margin-bottom: 28px;
+}
+
+.title {
+  font-family: var(--font-serif);
+  font-size: 36px;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.lede {
+  margin-top: var(--space-2);
+  font-size: 16px;
+  color: var(--ink-3);
+}
+
+.list {
+  list-style: none;
+}

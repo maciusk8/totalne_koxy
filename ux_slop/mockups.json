@@ -1,0 +1,74 @@
+[
+  {
+    "id": "liquid-glass",
+    "label": "Liquid Glass",
+    "sub": "White & Night · Optical",
+    "url": "./liquid-glass.html"
+  },
+  {
+    "id": "xmb-v2",
+    "label": "PS3 XMB v2",
+    "sub": "Drill-down · Reader · △ Filtry",
+    "url": "./ps3-xmb-v2.html?theme=blue"
+  },
+  {
+    "id": "xmb-v1",
+    "label": "PS3 XMB v1",
+    "sub": "Silk wave cross bar",
+    "url": "./ps3-xmb.html?theme=blue"
+  },
+  {
+    "id": "win98",
+    "label": "Win98 / .NET",
+    "sub": "Classic Platinum / IDE",
+    "url": "./win98-light.html"
+  },
+  {
+    "id": "modern-2026",
+    "label": "Modern 2026",
+    "sub": "3-pane Linear / Zed",
+    "url": "./modern-2026.html"
+  },
+  {
+    "id": "aero",
+    "label": "Frutiger Aero",
+    "sub": "Pierwotna wersja z kulkami",
+    "url": "./feed.html"
+  },
+  {
+    "id": "slop-1",
+    "label": "slop-1",
+    "sub": "Neo-Brutalist CS Zine",
+    "url": "./slop-1.html"
+  },
+  {
+    "id": "slop-2",
+    "label": "slop-2",
+    "sub": "Phosphor TUI / tmux-vim",
+    "url": "./slop-2.html"
+  },
+  {
+    "id": "slop-3",
+    "label": "slop-3",
+    "sub": "Industrial Hardware Lab",
+    "url": "./slop-3.html"
+  },
+  {
+    "id": "slop-4",
+    "label": "slop-4",
+    "sub": "Spatial Knowledge Canvas",
+    "url": "./slop-4.html"
+  },
+  {
+    "id": "slop-5",
+    "label": "slop-5",
+    "sub": "4-Col Miller Columns",
+    "url": "./slop-5.html"
+  },
+  {
+    "id": "slop-6",
+    "label": "slop-6",
+    "sub": "Group-By Study Board",
+    "url": "./slop-6.html"
+  }
+]

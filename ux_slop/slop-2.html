@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Overflow — slop-2 (Phosphor TUI / tmux)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080C0A;
+      --bg-pane: #0B110E;
+      --bg-sel: #12241B;
+      --border: #1E3E2E;
+      --border-hi: #33E885;
+      --fg: #D3F7E2;
+      --fg-dim: #6C9B82;
+      --accent: #33E885;
+      --warn: #FBBF24;
+      --code-bg: #060908;
+    }
+
+    body[data-phosphor="amber"] {
+      --bg: #0D0A06;
+      --bg-pane: #120E08;
+      --bg-sel: #261B0D;
+      --border: #4A3316;
+      --border-hi: #FFB000;
+      --fg: #FFE4AD;
+      --fg-dim: #A67E38;
+      --accent: #FFB000;
+      --warn: #FF6B4A;
+      --code-bg: #080604;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(0, 0, 0, 0.16) 3px
+      );
+      z-index: 50;
+    }
+
+    .tmux-shell {
+      max-width: 1260px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Top tmux window bar */
+    .tmux-top {
+      background: var(--bg-pane);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .win-list {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .win-tab {
+      padding: 2px 8px;
+      color: var(--fg-dim);
+      border: 1px solid transparent;
+    }
+
+    .win-tab.active {
+      background: var(--accent);
+      color: #060908;
+      font-weight: 700;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tui-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 3px 9px;
+      cursor: pointer;
+    }
+
+    .tui-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tui-btn.primary {
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Split TUI Workspace */
+    .panes {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .pane {
+      background: var(--bg-pane);
+      border: 1px solid var(--border);
+      position: relative;
+    }
+
+    .pane-head {
+      padding: 6px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .pane-head span.dim {
+      color: var(--fg-dim);
+      font-weight: 400;
+    }
+
+    .filter-strip {
+      padding: 8px 12px;
+      border-bottom: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--fg-dim);
+    }
+
+    .flag-on {
+      color: var(--accent);
+      border: 1px solid var(--border);
+      background: var(--bg-sel);
+      padding: 1px 7px;
+    }
+
+    .q-row {
+      padding: 16px 14px;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 118px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .q-row:last-child {
+      border-bottom: 0;
+    }
+
+    .q-row.selected {
+      background: var(--bg-sel);
+      border-left: 3px solid var(--accent);
+      padding-left: 11px;
+    }
+
+    .q-kicker {
+      font-size: 11.5px;
+      color: var(--fg-dim);
+      margin-bottom: 4px;
+    }
+
+    .q-kicker b {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .q-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--fg);
+      margin-bottom: 6px;
+    }
+
+    .q-text {
+      font-size: 12.5px;
+      color: var(--fg-dim);
+      line-height: 1.55;
+    }
+
+    .q-text code {
+      color: var(--accent);
+      background: var(--code-bg);
+      padding: 0 4px;
+      border: 1px solid var(--border);
+    }
+
+    .tui-code {
+      margin-top: 10px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+
+    .q-by {
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: var(--fg-dim);
+    }
+
+    .stat-col {
+      text-align: right;
+      font-size: 12px;
+    }
+
+    .stat-num {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--fg);
+      line-height: 1.1;
+    }
+
+    .stat-wait {
+      display: inline-block;
+      margin-top: 4px;
+      color: var(--warn);
+      border: 1px solid var(--warn);
+      padding: 1px 6px;
+      font-size: 10.5px;
+    }
+
+    /* ASCII Tree Sidebar */
+    .tree-body {
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+
+    .tree-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 6px;
+    }
+
+    .tree-line.active {
+      background: var(--accent);
+      color: #060908;
+      font-weight: 700;
+    }
+
+    .tree-line.dim {
+      color: var(--fg-dim);
+    }
+
+    .tags-body {
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tui-tag {
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      font-size: 11.5px;
+      color: var(--fg-dim);
+    }
+
+    /* Vim/tmux bottom status line */
+    .statusline {
+      background: var(--bg-pane);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .mode-badge {
+      background: var(--accent);
+      color: #060908;
+      font-weight: 700;
+      padding: 4px 10px;
+    }
+
+    .status-mid {
+      padding: 4px 12px;
+      color: var(--fg-dim);
+      flex: 1;
+    }
+
+    .status-right {
+      padding: 4px 12px;
+      color: var(--fg);
+      border-left: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="tmux-shell">
+    <header class="tmux-top">
+      <div class="win-list">
+        <span class="win-tab">[0:student-overflow]</span>
+        <span class="win-tab active">[1:pytania*]</span>
+        <span class="win-tab">[2:studenci]</span>
+        <span class="win-tab">[/:szukaj]</span>
+      </div>
+      <div class="top-actions">
+        <button id="phosphor-toggle" class="tui-btn" type="button">[CRT: GREEN]</button>
+        <button class="tui-btn primary" type="button">:new-question</button>
+        <span style="color: var(--fg-dim);">user: <b style="color:var(--fg);">jan.kowalski@2023</b></span>
+      </div>
+    </header>
+
+    <div class="panes">
+      <section class="pane">
+        <div class="pane-head">
+          <span>~/semestr-5 — Pytania i odpowiedzi</span>
+          <span class="dim">rows: 3/12 · sort: latest</span>
+        </div>
+
+        <div class="filter-strip">
+          <div>
+            <span>--lecturer=all</span> ·
+            <span class="flag-on">--edition=2023 [x]</span> ·
+            <span>--semester=5</span>
+          </div>
+          <span>j/k:move · Enter:open</span>
+        </div>
+
+        <article class="q-row selected">
+          <div>
+            <div class="q-kicker">[#005] <b>Technologie Obiektowe</b> :: TO-2023</div>
+            <h2 class="q-title">&gt; Wzorzec Strategy – przykład użycia w projekcie z zajęć</h2>
+            <p class="q-text">Zastanawiam się, kiedy lepiej użyć interfejsu funkcyjnego i lambdy zamiast osobnych klas implementujących <code>DiscountStrategy</code>.</p>
+            <div class="q-by">@jan_kowalski · 4h temu · prowadzący: Adam Kowalczyk</div>
+          </div>
+          <div class="stat-col">
+            <div class="stat-num">0</div>
+            <span class="stat-wait">[WAIT_REPLY]</span>
+          </div>
+        </article>
+
+        <article class="q-row">
+          <div>
+            <div class="q-kicker">[#004] <b>Sieci komputerowe</b> :: SK-2023</div>
+            <h2 class="q-title">Jak policzyć zakres hostów dla 192.168.10.0/26?</h2>
+            <p class="q-text">Potrzebuję krok po kroku wyznaczyć adres sieci, broadcast i pulę hostów dla maski <code>255.255.255.192</code>. Na kolokwium zawsze się gubię.</p>
+            <div class="q-by">@anna_nowak · 3d temu · prowadzący: Ewa Mazur</div>
+          </div>
+          <div class="stat-col">
+            <div class="stat-num">1</div>
+            <div style="color:var(--fg-dim);">odpowiedź</div>
+          </div>
+        </article>
+
+        <article class="q-row">
+          <div>
+            <div class="q-kicker">[#003] <b>Technologie Obiektowe</b> :: TO-2022</div>
+            <h2 class="q-title">Różnica między klasą abstrakcyjną a interfejsem w Java 21</h2>
+            <p class="q-text">Odkąd interfejsy wspierają metody <code>default</code>, granica między kontraktem a bazą trochę mi się zaciera:</p>
+            <pre class="tui-code">01 | public abstract class Shape {
+02 |   protected final String color; // czy lepiej interface?
+03 | }</pre>
+            <div class="q-by">@michal_k · 4d temu · prowadzący: Adam Kowalczyk</div>
+          </div>
+          <div class="stat-col">
+            <div class="stat-num">2</div>
+            <div style="color:var(--fg-dim);">odpowiedzi</div>
+          </div>
+        </article>
+      </section>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <aside class="pane">
+          <div class="pane-head">
+            <span>NERDTree // Semestry</span>
+            <span class="dim">v2</span>
+          </div>
+          <div class="tree-body">
+            <div class="tree-line dim"><span>├── wszystkie</span><span>[12]</span></div>
+            <div class="tree-line dim"><span>├── 1. semestr</span><span>[02]</span></div>
+            <div class="tree-line dim"><span>├── 3. semestr</span><span>[02]</span></div>
+            <div class="tree-line active"><span>▾ 5. semestr</span><span>[03]</span></div>
+            <div class="tree-line"><span>│  ├─ Technologie Obiektowe</span><span>[02]</span></div>
+            <div class="tree-line dim"><span>│  └─ Sieci komputerowe</span><span>[01]</span></div>
+            <div class="tree-line dim"><span>└── 6. semestr</span><span>[01]</span></div>
+          </div>
+        </aside>
+
+        <aside class="pane">
+          <div class="pane-head">
+            <span>$ grep -i popular_tags</span>
+          </div>
+          <div class="tags-body">
+            <span class="tui-tag">#java21</span>
+            <span class="tui-tag">#cpp20</span>
+            <span class="tui-tag">#postgresql</span>
+            <span class="tui-tag">#tcp-ip</span>
+            <span class="tui-tag">#aisd</span>
+            <span class="tui-tag">#spring</span>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <footer class="statusline">
+      <span class="mode-badge">NORMAL</span>
+      <span class="status-mid">~/semestr-5/wszystkie [RO] · PostgreSQL 16 · UTF-8</span>
+      <span class="status-right">Ln 1, Col 1 · 100%</span>
+    </footer>
+  </div>
+
+  <script>
+    const btn = document.getElementById("phosphor-toggle");
+    btn.addEventListener("click", () => {
+      const amber = document.body.dataset.phosphor === "amber";
+      document.body.dataset.phosphor = amber ? "" : "amber";
+      btn.textContent = amber ? "[CRT: GREEN]" : "[CRT: AMBER]";
+    });
+  </script>
+</body>
+</html>
