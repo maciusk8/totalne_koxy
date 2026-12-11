@@ -6,14 +6,20 @@ import com.koxy.peerlearning.qualifier.Qualifier;
 import com.koxy.peerlearning.qualifier.QualifierRepository;
 import com.koxy.peerlearning.user.AppUser;
 import com.koxy.peerlearning.user.AppUserRepository;
+import org.jspecify.annotations.Nullable;
+import org.springframework.data.core.TypedPropertyPath;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 @Service
 public class PostService {
@@ -25,10 +31,51 @@ public class PostService {
     private static final String POST_NOT_FOUND_MESSAGE = "Post %s not found";
     private static final String QUALIFIER_ERROR_MESSAGE = "One or more qualifiers not found";
 
+    public enum SortMode {
+        BY_CREATION_DATE,
+        BY_UPDATE_DATE,
+        BY_ANSWERS,
+    }
+
     public PostService(PostRepository postRepository, AppUserRepository userRepository, QualifierRepository qualifierRepository) {
         this.postRepository = postRepository;
         this.userRepository = userRepository;
         this.qualifierRepository = qualifierRepository;
+    }
+
+    private Sort getSort(SortMode sortMode, boolean ascending) {
+        Sort s = Sort.by(
+                switch (sortMode) {
+                    case BY_CREATION_DATE -> "createdAt";
+                    case BY_UPDATE_DATE -> "updatedAt";
+                    case BY_ANSWERS -> "answerCount";
+                }
+        );
+        if (ascending) {
+            return s.ascending();
+        }
+        return s.descending();
+    }
+
+    public List<Post> findAllSorted(SortMode sortMode, boolean ascending) {
+        return this.postRepository.findAll(getSort(sortMode, ascending));
+    }
+
+    // TODO
+    // Can it be performed on the database?
+    public List<Post> findFilteredAndSorted(int @Nullable [] subjectQids, int @Nullable [] lecturerQids, int @Nullable [] editionQids, SortMode sortMode, boolean ascending) {
+        return this.findAllSorted(sortMode, ascending).stream().filter(post -> {
+            if (subjectQids != null && !post.hasQualifierWithAnyId(subjectQids)) {
+                return false;
+            }
+            if (lecturerQids != null && !post.hasQualifierWithAnyId(lecturerQids)) {
+                return false;
+            }
+            if (editionQids != null && !post.hasQualifierWithAnyId(editionQids)) {
+                return false;
+            }
+            return true;
+        }).toList();
     }
 
     public List<Post> findAll() {

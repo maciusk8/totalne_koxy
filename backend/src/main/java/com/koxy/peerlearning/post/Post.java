@@ -102,6 +102,17 @@ public class Post {
         return id;
     }
 
+    public boolean hasQualifierWithAnyId(int[] ids) {
+        for (Qualifier qualifier : qualifiers) {
+            for (int id : ids) {
+                if (qualifier.getId() == id) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     public PostDTO toDTO() {
         return new PostDTO(
           this.id,
