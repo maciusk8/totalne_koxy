@@ -7,16 +7,17 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Arrays;
 import java.util.List;
 
 @RestController
 @RequestMapping("/posts")
 public class PostController {
     private final PostService postService;
+    private final PostMapper postMapper;
 
-    public PostController(PostService postService) {
+    public PostController(PostService postService, PostMapper postMapper) {
         this.postService = postService;
+        this.postMapper = postMapper;
     }
 
     @GetMapping
@@ -46,12 +47,12 @@ public class PostController {
             result = this.postService.findFilteredAndSorted(subjectQids, lecturerQids, editionQids, sortMode, ascending);
         }
 
-        return result.stream().map(Post::toDTO).toList();
+        return result.stream().map(postMapper::toDTO).toList();
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<PostDetailsDTO> getPostById(@PathVariable long id) {
-        return ResponseEntity.of(postService.findById(id).map(Post::toDetailsDTO));
+        return ResponseEntity.of(postService.findById(id).map(postMapper::toDetailsDTO));
     }
 
     @PostMapping

@@ -16,15 +16,18 @@ public class AnswerService {
     private final AnswerRepository answerRepository;
     private final PostRepository postRepository;
     private final AppUserRepository appUserRepository;
+    private final AnswerMapper answerMapper;
 
     public AnswerService(
             AnswerRepository answerRepository,
             PostRepository postRepository,
-            AppUserRepository appUserRepository
+            AppUserRepository appUserRepository,
+            AnswerMapper answerMapper
     ) {
         this.answerRepository = answerRepository;
         this.postRepository = postRepository;
         this.appUserRepository = appUserRepository;
+        this.answerMapper = answerMapper;
     }
 
     @Transactional
@@ -38,7 +41,7 @@ public class AnswerService {
         post.incrementAnswerCount();
         Answer saved = answerRepository.save(new Answer(user, post, rq.data()));
 
-        return saved.toDTO();
+        return answerMapper.toDTO(saved);
     }
 }
 

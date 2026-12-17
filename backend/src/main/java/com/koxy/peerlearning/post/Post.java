@@ -2,8 +2,6 @@ package com.koxy.peerlearning.post;
 
 
 import com.koxy.peerlearning.post.answer.Answer;
-import com.koxy.peerlearning.post.dto.PostDTO;
-import com.koxy.peerlearning.post.dto.PostDetailsDTO;
 import com.koxy.peerlearning.qualifier.Qualifier;
 import com.koxy.peerlearning.user.AppUser;
 import jakarta.persistence.*;
@@ -12,7 +10,7 @@ import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.OffsetDateTime;
 import java.util.List;
 
 @Entity
@@ -37,10 +35,10 @@ public class Post {
     private String body;
 
     @CreatedDate
-    private Date createdAt;
+    private OffsetDateTime createdAt;
 
     @LastModifiedDate
-    private Date updatedAt;
+    private OffsetDateTime updatedAt;
 
     // TODO
     @Column(nullable = false)
@@ -78,16 +76,20 @@ public class Post {
         return answerCount;
     }
 
-    public Date getCreationDate() {
+    public OffsetDateTime getCreationDate() {
         return createdAt;
     }
 
-    public Date getUpdateDate() {
+    public OffsetDateTime getUpdateDate() {
         return updatedAt;
     }
 
     public List<Qualifier> getQualifiers() {
         return qualifiers;
+    }
+
+    public List<Answer> getAnswers() {
+        return answers;
     }
 
     public void setQualifiers(List<Qualifier> qualifiers) {
@@ -111,22 +113,5 @@ public class Post {
             }
         }
         return false;
-    }
-
-    public PostDTO toDTO() {
-        return new PostDTO(
-          this.id,
-          this.user.toDTO(),
-          this.title,
-          this.body,
-          this.createdAt,
-          this.updatedAt,
-          this.answerCount,
-          this.qualifiers.stream().map(Qualifier::toDTO).toList()
-        );
-    }
-
-    public PostDetailsDTO toDetailsDTO() {
-        return new PostDetailsDTO(this.toDTO(), this.answers.stream().map(Answer::toDTO).toList());
     }
 }

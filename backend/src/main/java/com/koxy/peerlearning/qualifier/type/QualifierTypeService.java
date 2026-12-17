@@ -17,10 +17,14 @@ public class QualifierTypeService {
 
     private final QualifierRepository qualifierRepository;
 
+    private final QualifierTypeMapper qualifierTypeMapper;
+
     public QualifierTypeService(QualifierTypeRepository qualifierTypeRepository,
-                                QualifierRepository qualifierRepository) {
+                                QualifierRepository qualifierRepository,
+                                QualifierTypeMapper qualifierTypeMapper) {
         this.qualifierTypeRepository = qualifierTypeRepository;
         this.qualifierRepository = qualifierRepository;
+        this.qualifierTypeMapper = qualifierTypeMapper;
     }
 
     @Transactional
@@ -28,16 +32,14 @@ public class QualifierTypeService {
         if (qualifierTypeRepository.existsByNameIgnoreCase(rq.name())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "QualifierType already exists");
         }
-        return qualifierTypeRepository
-                .save(new QualifierType(rq.name()))
-                .toDTO();
+        return qualifierTypeMapper.toDTO(qualifierTypeRepository.save(new QualifierType(rq.name())));
     }
 
     @Transactional(readOnly = true)
     public QualifierTypeDTO get(long id) {
         return qualifierTypeRepository
                 .findById(id)
-                .map(QualifierType::toDTO)
+                .map(qualifierTypeMapper::toDTO)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "QualifierType not found"));
     }
 
@@ -47,7 +49,7 @@ public class QualifierTypeService {
                 qualifierTypeRepository
                         .findAll()
                         .stream()
-                        .map(QualifierType::toDTO)
+                        .map(qualifierTypeMapper::toDTO)
                         .toList()
         );
     }
@@ -65,6 +67,6 @@ public class QualifierTypeService {
 
         type.addQualifier(saved);
 
-        return type.toDTO();
+        return qualifierTypeMapper.toDTO(type);
     }
 }

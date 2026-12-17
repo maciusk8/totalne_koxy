@@ -1,14 +1,13 @@
 package com.koxy.peerlearning.post.answer;
 
 import com.koxy.peerlearning.post.Post;
-import com.koxy.peerlearning.post.answer.dto.AnswerDTO;
 import com.koxy.peerlearning.user.AppUser;
 import jakarta.persistence.*;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.util.Date;
+import java.time.OffsetDateTime;
 
 @Entity
 @EntityListeners(AuditingEntityListener.class)
@@ -27,20 +26,20 @@ public class Answer {
     private Post post;
 
     @Column(columnDefinition="TEXT", nullable = false)
-    private String data;
+    private String content;
 
     @CreatedDate
-    private Date createdAt;
+    private OffsetDateTime createdAt;
 
     @LastModifiedDate
-    private Date updatedAt;
+    private OffsetDateTime updatedAt;
 
     public Answer() {}
 
-    public Answer(AppUser user, Post post, String data) {
+    public Answer(AppUser user, Post post, String content) {
         this.user = user;
         this.post = post;
-        this.data = data;
+        this.content = content;
     }
 
     public long getId() {
@@ -55,19 +54,15 @@ public class Answer {
         return post;
     }
 
-    public String getData() {
-        return data;
+    public String getContent() {
+        return content;
     }
 
-    public Date getCreationDate() {
+    public OffsetDateTime getCreationDate() {
         return createdAt;
     }
 
-    public Date getUpdateDate() {
+    public OffsetDateTime getUpdateDate() {
         return updatedAt;
-    }
-
-    public AnswerDTO toDTO() {
-        return new AnswerDTO(this.id, this.user.getId(), this.data, this.createdAt, this.updatedAt);
     }
 }

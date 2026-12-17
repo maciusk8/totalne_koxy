@@ -1,7 +1,6 @@
 package com.koxy.peerlearning.qualifier.type;
 
 import com.koxy.peerlearning.qualifier.Qualifier;
-import com.koxy.peerlearning.qualifier.type.dto.QualifierTypeDTO;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -36,15 +35,6 @@ public class QualifierType {
 
     public List<Qualifier> getQualifiers() {
         return qualifiers;
-    }
-
-    public QualifierTypeDTO toDTO() {
-        List<QualifierTypeDTO.QualifierItem> items = this.qualifiers == null
-                ? List.of()
-                : this.qualifiers.stream()
-                        .map(q -> new QualifierTypeDTO.QualifierItem(q.getId(), q.getName()))
-                        .toList();
-        return new QualifierTypeDTO(this.id, this.name, items);
     }
 
     public void addQualifier(Qualifier qualifier) {

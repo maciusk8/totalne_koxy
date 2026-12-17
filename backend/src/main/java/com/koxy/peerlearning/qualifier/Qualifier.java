@@ -1,7 +1,6 @@
 package com.koxy.peerlearning.qualifier;
 
 import com.koxy.peerlearning.post.Post;
-import com.koxy.peerlearning.qualifier.dto.QualifierDTO;
 import com.koxy.peerlearning.qualifier.type.QualifierType;
 import com.koxy.peerlearning.user.AppUser;
 import jakarta.persistence.*;
@@ -60,9 +59,5 @@ public class Qualifier {
 
     public List<Post> getPostsWithThisQualifier() {
         return postsWithThisQualifier;
-    }
-
-    public QualifierDTO toDTO() {
-        return new QualifierDTO(this.id, this.name, this.type.toDTO());
     }
 }

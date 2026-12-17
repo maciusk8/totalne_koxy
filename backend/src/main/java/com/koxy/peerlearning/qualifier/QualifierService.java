@@ -1,13 +1,8 @@
 package com.koxy.peerlearning.qualifier;
 
-import com.koxy.peerlearning.qualifier.dto.CreateQualifierRequest;
 import com.koxy.peerlearning.qualifier.dto.QualifierDTO;
-import com.koxy.peerlearning.qualifier.type.QualifierType;
 import com.koxy.peerlearning.qualifier.type.QualifierTypeRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -17,13 +12,19 @@ public class QualifierService {
 
     private final QualifierRepository qualifierRepository;
     private final QualifierTypeRepository qualifierTypeRepository;
+    private final QualifierMapper qualifierMapper;
 
-    public QualifierService(QualifierRepository qualifierRepository, QualifierTypeRepository qualifierTypeRepository) {
+    public QualifierService(
+            QualifierRepository qualifierRepository,
+            QualifierTypeRepository qualifierTypeRepository,
+            QualifierMapper qualifierMapper
+    ) {
         this.qualifierRepository = qualifierRepository;
         this.qualifierTypeRepository = qualifierTypeRepository;
+        this.qualifierMapper = qualifierMapper;
     }
 
     public List<QualifierDTO> getAll() {
-        return qualifierRepository.findAll().stream().map(Qualifier::toDTO).toList();
+        return qualifierRepository.findAll().stream().map(qualifierMapper::toDTO).toList();
     }
 }

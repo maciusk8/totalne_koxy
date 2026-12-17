@@ -187,7 +187,7 @@ export const dataSource = {
     httpRequest<Answer[]>(`/users/${userId}/answers`),
 
   createAnswer: async (payload: CreateAnswerPayload): Promise<Answer> => {
-    const dto = await httpRequest<AnswerDTO>(`/posts/${payload.postId}/answer`, {
+    const dto = await httpRequest<AnswerDTO>(`/posts/${payload.postId}/answers`, {
       method: 'POST',
       body: JSON.stringify({ userId: payload.userId, data: payload.data }),
     });

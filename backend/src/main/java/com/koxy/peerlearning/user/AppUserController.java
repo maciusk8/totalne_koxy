@@ -14,25 +14,27 @@ import java.util.Optional;
 @RequestMapping("/users")
 public class AppUserController {
     private final AppUserService appUserService;
+    private final AppUserMapper appUserMapper;
 
-    public AppUserController(AppUserService appUserService) {
+    public AppUserController(AppUserService appUserService, AppUserMapper appUserMapper) {
         this.appUserService = appUserService;
+        this.appUserMapper = appUserMapper;
     }
 
     @GetMapping
     public List<AppUserDTO> getUsers() {
-        return this.appUserService.getAllUsers().stream().map(AppUser::toDTO).toList();
+        return this.appUserService.getAllUsers().stream().map(appUserMapper::toDTO).toList();
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<AppUserDTO> getUser(@PathVariable("id") long id) {
-        Optional<AppUserDTO> user = this.appUserService.getUserById(id).map(AppUser::toDTO);
+        Optional<AppUserDTO> user = this.appUserService.getUserById(id).map(appUserMapper::toDTO);
         return ResponseEntity.of(user);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public AppUserDTO loginOrCreate(@RequestBody CreateUserRequest request) {
-        return this.appUserService.findOrCreate(request).toDTO();
+        return appUserMapper.toDTO(this.appUserService.findOrCreate(request));
     }
 }

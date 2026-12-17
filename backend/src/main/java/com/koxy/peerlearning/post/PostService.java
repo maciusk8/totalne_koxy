@@ -3,11 +3,11 @@ package com.koxy.peerlearning.post;
 import com.koxy.peerlearning.post.dto.CreatePostRequest;
 import com.koxy.peerlearning.post.dto.PostDTO;
 import com.koxy.peerlearning.qualifier.Qualifier;
+import com.koxy.peerlearning.qualifier.QualifierMapper;
 import com.koxy.peerlearning.qualifier.QualifierRepository;
 import com.koxy.peerlearning.user.AppUser;
 import com.koxy.peerlearning.user.AppUserRepository;
 import org.jspecify.annotations.Nullable;
-import org.springframework.data.core.TypedPropertyPath;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -15,15 +15,14 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.*;
-import java.util.stream.Collectors;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
+
 
 @Service
 public class PostService {
     private final PostRepository postRepository;
     private final AppUserRepository userRepository;
     private final QualifierRepository qualifierRepository;
+    private final QualifierMapper qualifierMapper;
 
     private static final String USER_NOT_FOUND_MESSAGE = "User %s not found";
     private static final String POST_NOT_FOUND_MESSAGE = "Post %s not found";
@@ -36,10 +35,11 @@ public class PostService {
         BY_ANSWERS,
     }
 
-    public PostService(PostRepository postRepository, AppUserRepository userRepository, QualifierRepository qualifierRepository) {
+    public PostService(PostRepository postRepository, AppUserRepository userRepository, QualifierRepository qualifierRepository, QualifierMapper qualifierMapper) {
         this.postRepository = postRepository;
         this.userRepository = userRepository;
         this.qualifierRepository = qualifierRepository;
+        this.qualifierMapper = qualifierMapper;
     }
 
     private Sort getSort(SortMode sortMode, boolean ascending) {
@@ -92,7 +92,7 @@ public class PostService {
 
         List<Qualifier> qualifiers = resolveQualifiers(request.qualifierIds());
         Post post = new Post(request.title().trim(), request.body().trim(), currentUser, qualifiers);
-        return postRepository.save(post).toDTO();
+        return postRepository.save(post).toDTO(qualifierMapper);
     }
 
     private List<Qualifier> resolveQualifiers(List<Long> qualifierIds) {

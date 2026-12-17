@@ -1,18 +1,21 @@
 package com.koxy.peerlearning.post;
 
+import com.koxy.peerlearning.post.answer.AnswerMapper;
 import com.koxy.peerlearning.post.dto.CreatePostRequest;
 import com.koxy.peerlearning.post.dto.PostDTO;
 import com.koxy.peerlearning.qualifier.Qualifier;
+import com.koxy.peerlearning.qualifier.QualifierMapper;
 import com.koxy.peerlearning.qualifier.QualifierRepository;
-import com.koxy.peerlearning.qualifier.dto.QualifierDTO;
-import com.koxy.peerlearning.qualifier.type.dto.QualifierTypeDTO;
+import com.koxy.peerlearning.qualifier.type.QualifierType;
+import com.koxy.peerlearning.qualifier.type.QualifierTypeMapper;
 import com.koxy.peerlearning.user.AppUser;
+import com.koxy.peerlearning.user.AppUserMapper;
 import com.koxy.peerlearning.user.AppUserRepository;
-import com.koxy.peerlearning.user.dto.AppUserDTO;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -37,18 +40,21 @@ class PostServiceTest {
     @Mock
     private QualifierRepository qualifierRepository;
 
+    @Spy
+    private PostMapper postMapper = new PostMapper(
+            new AppUserMapper(),
+            new QualifierMapper(new QualifierTypeMapper()),
+            new AnswerMapper()
+    );
+
     @InjectMocks
     private PostService postService;
 
     @Test
     void create_savesPostWithQualifiersAndReturnsDto() {
         // given
-        AppUser user = mock(AppUser.class);
-        when(user.toDTO()).thenReturn(new AppUserDTO(1L, "Jan", "Kowalski", null, null, null, null));
-
-        Qualifier qualifier = mock(Qualifier.class);
-        QualifierDTO qualifierDTO = new QualifierDTO(10L, "Technologie Obiektowe", new QualifierTypeDTO(1L, "SUBJECT", List.of()));
-        when(qualifier.toDTO()).thenReturn(qualifierDTO);
+        AppUser user = new AppUser("Jan", "Kowalski");
+        Qualifier qualifier = new Qualifier("Technologie Obiektowe", new QualifierType("SUBJECT"));
 
         CreatePostRequest request = new CreatePostRequest("  Pytanie  ", "  Treść pytania  ", List.of(10L, 10L));
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));

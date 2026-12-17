@@ -16,7 +16,7 @@ public class AnswerController {
         this.answerService = answerService;
     }
 
-    @PostMapping("/{postId}/answer")
+    @PostMapping("/{postId}/answers")
     public ResponseEntity<AnswerDTO> answerPost(@PathVariable long postId, @Valid @RequestBody AnswerRq answerRq) {
         return ResponseEntity
                 .status(HttpStatus.CREATED)

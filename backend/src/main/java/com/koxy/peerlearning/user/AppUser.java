@@ -3,12 +3,11 @@ package com.koxy.peerlearning.user;
 import com.koxy.peerlearning.post.Post;
 import com.koxy.peerlearning.post.answer.Answer;
 import com.koxy.peerlearning.qualifier.Qualifier;
-import com.koxy.peerlearning.user.dto.AppUserDTO;
 import jakarta.persistence.*;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.util.Date;
+import java.time.OffsetDateTime;
 import java.util.List;
 
 @Entity
@@ -32,7 +31,7 @@ public class AppUser {
     private List<Answer> answers;
 
     @CreatedDate
-    private Date createdAt;
+    private OffsetDateTime createdAt;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "current_semester_id")
@@ -61,6 +60,14 @@ public class AppUser {
         return firstName + " " + lastName;
     }
 
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
     public List<Post> getPosts() {
         return posts;
     }
@@ -69,7 +76,7 @@ public class AppUser {
         return answers;
     }
 
-    public Date getJoinDate() {
+    public OffsetDateTime getJoinDate() {
         return createdAt;
     }
 
@@ -83,17 +90,5 @@ public class AppUser {
 
     public Qualifier getEdition() {
         return edition;
-    }
-
-    public AppUserDTO toDTO() {
-        return new AppUserDTO(
-                this.id,
-                this.firstName,
-                this.lastName,
-                this.edition == null ? null : this.edition.getId(),
-                this.edition == null ? null : this.edition.getName(),
-                this.currentSemester == null ? null : this.currentSemester.getId(),
-                this.currentSemester == null ? null : this.currentSemester.getName()
-        );
     }
 }

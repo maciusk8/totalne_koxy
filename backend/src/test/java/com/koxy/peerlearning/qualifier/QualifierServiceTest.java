@@ -1,23 +1,18 @@
 package com.koxy.peerlearning.qualifier;
 
-import com.koxy.peerlearning.qualifier.dto.CreateQualifierRequest;
 import com.koxy.peerlearning.qualifier.dto.QualifierDTO;
 import com.koxy.peerlearning.qualifier.type.QualifierType;
-import com.koxy.peerlearning.qualifier.type.QualifierTypeRepository;
 import com.koxy.peerlearning.qualifier.type.dto.QualifierTypeDTO;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -25,6 +20,9 @@ class QualifierServiceTest {
 
     @Mock
     private QualifierRepository qualifierRepository;
+
+    @Spy
+    private QualifierMapper qualifierMapper = new QualifierMapper();
 
     @InjectMocks
     private QualifierService qualifierService;
