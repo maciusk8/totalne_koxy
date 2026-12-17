@@ -6,10 +6,9 @@ import com.koxy.peerlearning.post.answer.dto.AnswerDTO;
 import com.koxy.peerlearning.post.answer.dto.AnswerRq;
 import com.koxy.peerlearning.user.AppUser;
 import com.koxy.peerlearning.user.AppUserRepository;
-import org.springframework.http.HttpStatus;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class AnswerService {
@@ -33,10 +32,10 @@ public class AnswerService {
     @Transactional
     public AnswerDTO save(long postId, AnswerRq rq) {
         Post post = postRepository.findById(postId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Post not found"));
+                .orElseThrow(() -> new EntityNotFoundException("Post not found"));
 
         AppUser user = appUserRepository.findById(rq.userId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
 
         post.incrementAnswerCount();
         Answer saved = answerRepository.save(new Answer(user, post, rq.data()));

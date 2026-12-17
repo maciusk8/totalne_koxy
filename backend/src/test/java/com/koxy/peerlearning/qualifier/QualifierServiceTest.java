@@ -2,7 +2,7 @@ package com.koxy.peerlearning.qualifier;
 
 import com.koxy.peerlearning.qualifier.dto.QualifierDTO;
 import com.koxy.peerlearning.qualifier.type.QualifierType;
-import com.koxy.peerlearning.qualifier.type.dto.QualifierTypeDTO;
+import com.koxy.peerlearning.qualifier.type.QualifierTypeMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -22,7 +22,7 @@ class QualifierServiceTest {
     private QualifierRepository qualifierRepository;
 
     @Spy
-    private QualifierMapper qualifierMapper = new QualifierMapper();
+    private QualifierMapper qualifierMapper = new QualifierMapper(new QualifierTypeMapper());
 
     @InjectMocks
     private QualifierService qualifierService;
@@ -30,8 +30,7 @@ class QualifierServiceTest {
     @Test
     void getAll_returnsMappedDtos() {
         // given
-        QualifierType type = mock(QualifierType.class);
-        when(type.toDTO()).thenReturn(new QualifierTypeDTO(2L, "LECTURER", List.of()));
+        QualifierType type = new QualifierType("LECTURER");
         Qualifier qualifier = new Qualifier("Adam Kowalczyk", type);
         when(qualifierRepository.findAll()).thenReturn(List.of(qualifier));
 

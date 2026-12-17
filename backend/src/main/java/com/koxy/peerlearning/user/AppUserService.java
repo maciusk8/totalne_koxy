@@ -3,10 +3,8 @@ package com.koxy.peerlearning.user;
 import com.koxy.peerlearning.qualifier.Qualifier;
 import com.koxy.peerlearning.qualifier.QualifierRepository;
 import com.koxy.peerlearning.user.dto.CreateUserRequest;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -46,6 +44,6 @@ public class AppUserService {
     private Qualifier resolveQualifier(Long id) {
         if (id == null) return null;
         return qualifierRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, QUALIFIER_NOT_FOUND_MESSAGE.formatted(id)));
+                .orElseThrow(() -> new IllegalArgumentException(QUALIFIER_NOT_FOUND_MESSAGE.formatted(id)));
     }
 }

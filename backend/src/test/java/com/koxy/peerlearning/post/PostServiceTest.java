@@ -1,5 +1,6 @@
 package com.koxy.peerlearning.post;
 
+import com.koxy.peerlearning.exception.ForbiddenActionException;
 import com.koxy.peerlearning.post.answer.AnswerMapper;
 import com.koxy.peerlearning.post.dto.CreatePostRequest;
 import com.koxy.peerlearning.post.dto.PostDTO;
@@ -11,14 +12,13 @@ import com.koxy.peerlearning.qualifier.type.QualifierTypeMapper;
 import com.koxy.peerlearning.user.AppUser;
 import com.koxy.peerlearning.user.AppUserMapper;
 import com.koxy.peerlearning.user.AppUserRepository;
+import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -79,8 +79,7 @@ class PostServiceTest {
         CreatePostRequest request = new CreatePostRequest("Tytuł", "Treść", List.of(1L));
 
         // when & then
-        ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> postService.create(request, 99L));
-        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        assertThrows(EntityNotFoundException.class, () -> postService.create(request, 99L));
     }
 
     @Test
@@ -93,8 +92,7 @@ class PostServiceTest {
         CreatePostRequest request = new CreatePostRequest("Tytuł", "Treść", List.of(1L, 2L));
 
         // when & then
-        ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> postService.create(request, 1L));
-        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+        assertThrows(IllegalArgumentException.class, () -> postService.create(request, 1L));
         verify(postRepository, never()).save(any());
     }
 
@@ -122,8 +120,7 @@ class PostServiceTest {
         when(postRepository.findById(5L)).thenReturn(Optional.of(post));
 
         // when & then
-        ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> postService.delete(5L, 2L));
-        assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+        assertThrows(ForbiddenActionException.class, () -> postService.delete(5L, 2L));
         verify(postRepository, never()).delete(any());
     }
 
@@ -133,7 +130,6 @@ class PostServiceTest {
         when(postRepository.findById(99L)).thenReturn(Optional.empty());
 
         // when & then
-        ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> postService.delete(99L, 1L));
-        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        assertThrows(EntityNotFoundException.class, () -> postService.delete(99L, 1L));
     }
 }

@@ -1,5 +1,6 @@
 package com.koxy.peerlearning.qualifier.type;
 
+import com.koxy.peerlearning.exception.EntityAlreadyExistsException;
 import com.koxy.peerlearning.qualifier.Qualifier;
 import com.koxy.peerlearning.qualifier.QualifierRepository;
 import com.koxy.peerlearning.qualifier.type.dto.AllQualifierTypesDTO;
@@ -7,6 +8,7 @@ import com.koxy.peerlearning.qualifier.type.dto.PostQualifierToQualifiersTypesRq
 import com.koxy.peerlearning.qualifier.type.dto.QualifierTypeDTO;
 import com.koxy.peerlearning.qualifier.type.dto.QualifierTypeDTO.QualifierItem;
 import com.koxy.peerlearning.qualifier.type.dto.QualifierTypeRq;
+import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -14,9 +16,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
 import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -72,10 +72,9 @@ class QualifierTypeServiceTest {
         given(qualifierTypeRepository.existsByNameIgnoreCase("SUBJECT")).willReturn(true);
 
         // when & then
-        assertThatExceptionOfType(ResponseStatusException.class)
+        assertThatExceptionOfType(EntityAlreadyExistsException.class)
                 .isThrownBy(() -> qualifierTypeService.save(new QualifierTypeRq("SUBJECT")))
-                .returns(HttpStatus.CONFLICT, ResponseStatusException::getStatusCode)
-                .returns("QualifierType already exists", ResponseStatusException::getReason);
+                .withMessage("QualifierType already exists");
 
         then(qualifierTypeRepository).should(never()).save(any());
     }
@@ -109,10 +108,9 @@ class QualifierTypeServiceTest {
         given(qualifierTypeRepository.findById(99L)).willReturn(Optional.empty());
 
         // when & then
-        assertThatExceptionOfType(ResponseStatusException.class)
+        assertThatExceptionOfType(EntityNotFoundException.class)
                 .isThrownBy(() -> qualifierTypeService.get(99L))
-                .returns(HttpStatus.NOT_FOUND, ResponseStatusException::getStatusCode)
-                .returns("QualifierType not found", ResponseStatusException::getReason);
+                .withMessage("QualifierType not found");
     }
 
     @Test
@@ -190,13 +188,12 @@ class QualifierTypeServiceTest {
         given(qualifierTypeRepository.findById(99L)).willReturn(Optional.empty());
 
         // when & then
-        assertThatExceptionOfType(ResponseStatusException.class)
+        assertThatExceptionOfType(EntityNotFoundException.class)
                 .isThrownBy(() -> qualifierTypeService.saveQualifier(
                         99L,
                         new PostQualifierToQualifiersTypesRq("Technologie Obiektowe")
                 ))
-                .returns(HttpStatus.NOT_FOUND, ResponseStatusException::getStatusCode)
-                .returns("QualifierType not found", ResponseStatusException::getReason);
+                .withMessage("QualifierType not found");
 
         then(qualifierRepository).shouldHaveNoInteractions();
     }
@@ -210,13 +207,12 @@ class QualifierTypeServiceTest {
                 .willReturn(true);
 
         // when & then
-        assertThatExceptionOfType(ResponseStatusException.class)
+        assertThatExceptionOfType(EntityAlreadyExistsException.class)
                 .isThrownBy(() -> qualifierTypeService.saveQualifier(
                         1L,
                         new PostQualifierToQualifiersTypesRq("Technologie Obiektowe")
                 ))
-                .returns(HttpStatus.CONFLICT, ResponseStatusException::getStatusCode)
-                .returns("Qualifier already exists for this type", ResponseStatusException::getReason);
+                .withMessage("Qualifier already exists for this type");
 
         then(qualifierRepository).should(never()).save(any());
     }
