@@ -95,8 +95,8 @@ JOIN post p ON p.title = v.post_title
 JOIN qualifier q ON q.name = v.qualifier_name;
 
 -- Odpowiedzi
-INSERT INTO answer (post_id, user_id, data, created_at)
-SELECT p.id, u.id, v.data, now() - v.age
+INSERT INTO answer (post_id, user_id, content, created_at)
+SELECT p.id, u.id, v.content, now() - v.age
 FROM (VALUES
   ('Różnica między klasą abstrakcyjną a interfejsem', 'Nowak',
    'Interfejs opisuje kontrakt, a klasa abstrakcyjna może dodatkowo trzymać stan i wspólną implementację.', interval '4 days'),
@@ -108,7 +108,7 @@ FROM (VALUES
    'Indeksuj kolumny używane w WHERE i JOIN. Każdy indeks spowalnia zapisy, więc nie dodawaj ich wszędzie.', interval '1 day'),
   ('Złożoność quicksort w najgorszym przypadku', 'Kowalski',
    'Dzieje się tak przy złym wyborze pivota (np. dane już posortowane). Losowy pivot lub mediana z trzech to rozwiązują.', interval '20 hours')
-) AS v(post_title, last_name, data, age)
+) AS v(post_title, last_name, content, age)
 JOIN post p ON p.title = v.post_title
 JOIN app_user u ON u.last_name = v.last_name;
 
