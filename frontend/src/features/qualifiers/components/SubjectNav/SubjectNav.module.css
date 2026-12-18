@@ -1,0 +1,94 @@
+.title {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: var(--space-3);
+}
+
+.list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.item {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 7px 0;
+  font-size: 15px;
+  color: var(--ink-2);
+  text-align: left;
+  transition: color 0.12s ease;
+}
+
+.item:hover {
+  color: var(--ink);
+}
+
+.active {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.active::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+.count {
+  color: var(--ink-3);
+  font-weight: 400;
+  font-size: 14px;
+}
+
+.subList {
+  list-style: none;
+  margin: 2px 0 8px 12px;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+}
+
+.subItem {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 4px 0;
+  font-size: 14px;
+  color: var(--ink-3);
+  text-align: left;
+}
+
+.subItem:hover {
+  color: var(--ink-2);
+}
+
+.subActive {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.otherGroup {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.otherLabel {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-3);
+  margin-bottom: 4px;
+}

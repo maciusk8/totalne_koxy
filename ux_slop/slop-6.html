@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Overflow — slop-6 (Group-By Study Board)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --stone: #EDEAE2;
+      --lane: #F7F5F0;
+      --card: #FFFFFF;
+      --border: #D8D3C8;
+      --ink: #17191C;
+      --ink-sec: #52565E;
+      --ink-muted: #7F848E;
+      --cobalt: #2563EB;
+      --terracotta: #C2410C;
+      --emerald: #0F766E;
+      --ochre: #B45309;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--stone);
+      color: var(--ink);
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 13.5px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    .topbar {
+      height: 56px;
+      padding: 0 24px;
+      background: #FAF9F6;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      padding: 2px 7px;
+      background: var(--stone);
+      border: 1px solid var(--border);
+      color: var(--ink-sec);
+    }
+
+    .group-switch {
+      display: inline-flex;
+      padding: 3px;
+      background: var(--stone);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      gap: 3px;
+    }
+
+    .g-btn {
+      padding: 5px 12px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--ink-sec);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .g-btn.active {
+      background: #FFFFFF;
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cta {
+      height: 32px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 5px;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Kanban Lanes */
+    .board {
+      flex: 1;
+      min-height: 0;
+      padding: 20px 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 16px;
+      overflow-y: auto;
+      align-items: start;
+    }
+
+    .lane {
+      background: var(--lane);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--cobalt);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lane-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .lane-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .lane-cnt {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .b-card {
+      width: 100%;
+      padding: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      text-align: left;
+      color: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 120ms ease, border-color 120ms ease;
+    }
+
+    .b-card:hover {
+      border-color: #9CA3AF;
+      transform: translateY(-1px);
+    }
+
+    .b-top {
+      display: flex;
+      justify-content: space-between;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .b-title {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+    }
+
+    .b-mini-code {
+      background: #17191C;
+      color: #E5E7EB;
+      padding: 7px 9px;
+      border-radius: 4px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .b-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--ink-muted);
+      padding-top: 4px;
+      border-top: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .badge-wait {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--terracotta);
+    }
+
+    /* Slide-out Drawer */
+    .drawer-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(23, 25, 28, 0.35);
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .drawer-bg.open {
+      display: flex;
+    }
+
+    .drawer {
+      width: min(490px, 94vw);
+      height: 100%;
+      background: #FFFFFF;
+      border-left: 1px solid var(--border);
+      padding: 24px 28px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span>Student Overflow</span>
+        <span class="brand-tag">STUDY BOARD // S5</span>
+      </div>
+
+      <div class="group-switch" role="tablist" aria-label="Grupowanie">
+        <button type="button" class="g-btn active" data-group="subject">Wg przedmiotu</button>
+        <button type="button" class="g-btn" data-group="status">Wg statusu</button>
+        <button type="button" class="g-btn" data-group="edition">Wg rocznika</button>
+      </div>
+
+      <div class="top-right">
+        <span style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink-sec);">Jan Kowalski · 2023</span>
+        <button type="button" class="cta">+ Nowe pytanie</button>
+      </div>
+    </header>
+
+    <main class="board" id="board"></main>
+  </div>
+
+  <div class="drawer-bg" id="drawer-bg">
+    <aside class="drawer" id="drawer"></aside>
+  </div>
+
+  <script>
+    (() => {
+      const QUESTIONS = [
+        {
+          id: 5, subject: "Technologie Obiektowe", code: "TO-2023", edition: "2023", lecturer: "dr hab. Adam Kowalczyk",
+          author: "Jan Kowalski", when: "14m", title: "Wzorzec Strategy zamiast rozbudowanego switch w kalkulatorze rabatów",
+          excerpt: "Lepiej wstrzykiwać mapę implementacji w Springu czy użyć enuma z metodą abstrakcyjną?",
+          miniCode: "sealed interface DiscountStrategy\n  permits StudentDiscount, Seasonal...",
+          answers: [
+            { author: "Michał Kaczmarek · 2023", when: "9m", text: "Przy zależnościach Springowych wstrzyknij Map<String, DiscountStrategy>." },
+            { author: "Anna Nowak · 2023", when: "4m", text: "Enum ma sens przy czystych funkcjach." }
+          ]
+        },
+        {
+          id: 3, subject: "Technologie Obiektowe", code: "TO-2022", edition: "2022", lecturer: "dr hab. Adam Kowalczyk",
+          author: "Piotr Wiśniewski", when: "1d", title: "Różnica między klasą abstrakcyjną a interfejsem w Java 21",
+          excerpt: "Skoro interfejsy mają metody default, kiedy warto deklarować abstrakcyjną klasę bazową?",
+          miniCode: "public sealed abstract class Shape {\n  protected final String color;\n}",
+          answers: []
+        },
+        {
+          id: 4, subject: "Sieci komputerowe", code: "SK-2023", edition: "2023", lecturer: "dr Ewa Mazur",
+          author: "Anna Nowak", when: "2h", title: "Podział podsieci 192.168.10.0/26 — dlaczego broadcast to .63?",
+          excerpt: "Dla maski 255.255.255.192 rozumiem blok 64 adresów, ale dlaczego .0 i .63 odpadają?",
+          miniCode: "Net: .0 | Hosts: .1-.62 | Bcast: .63",
+          answers: [{ author: "Piotr Wiśniewski · 2022", when: "1h", text: "Zera identyfikują sieć, jedynki służą do rozgłaszania L3." }]
+        },
+        {
+          id: 6, subject: "Systemy operacyjne", code: "SO-2023", edition: "2023", lecturer: "dr Ewa Mazur",
+          author: "Jan Kowalski", when: "8m", title: "Proces zombie po fork() i exec() mimo exit(0) dziecka",
+          excerpt: "Czy handler SIGCHLD bez pętli waitpid(-1, NULL, WNOHANG) gubi sygnały przy kilku dzieciach?",
+          miniCode: "while (waitpid(-1, NULL, WNOHANG) > 0)",
+          answers: []
+        },
+        {
+          id: 2, subject: "Bazy danych & AiSD", code: "BD-2023", edition: "2023", lecturer: "dr T. Lewandowski",
+          author: "Michał Kaczmarek", when: "2d", title: "Indeksy B-Tree vs GIN w PostgreSQL przy tagach N:M",
+          excerpt: "Czy w tabeli post_qualifier wystarczy złożony B-Tree na (qualifier_id, post_id)?",
+          miniCode: "CREATE INDEX idx_pq ON post_qualifier(qualifier_id, post_id);",
+          answers: [{ author: "Jan Kowalski · 2023", when: "1d", text: "Przy tabeli znormalizowanej B-Tree wystarcza z zapasem." }]
+        },
+        {
+          id: 1, subject: "Bazy danych & AiSD", code: "ASD-2024", edition: "2024", lecturer: "dr hab. Adam Kowalczyk",
+          author: "Katarzyna Zielińska", when: "4d", title: "Złożoność zamortyzowana tablicy dynamicznej przy 2x",
+          excerpt: "Dlaczego push_back ma O(1) zamortyzowane przy podwajaniu, a przy +10 spada do O(n)?",
+          miniCode: "sum(1 + 2 + ... + n) = 2n - 1 => O(1)",
+          answers: [{ author: "Anna Nowak · 2023", when: "3d", text: "Wzrost geometryczny pokrywa budżet realokacji." }]
+        }
+      ];
+
+      let groupMode = "subject";
+      let openQId = null;
+
+      function getLanes() {
+        if (groupMode === "subject") {
+          return [
+            { title: "Technologie Obiektowe", color: "var(--cobalt)", items: QUESTIONS.filter((q) => q.subject === "Technologie Obiektowe") },
+            { title: "Sieci komputerowe", color: "var(--emerald)", items: QUESTIONS.filter((q) => q.subject === "Sieci komputerowe") },
+            { title: "Systemy operacyjne", color: "var(--terracotta)", items: QUESTIONS.filter((q) => q.subject === "Systemy operacyjne") },
+            { title: "Bazy danych & AiSD", color: "var(--ochre)", items: QUESTIONS.filter((q) => q.subject === "Bazy danych & AiSD") }
+          ];
+        }
+        if (groupMode === "status") {
+          return [
+            { title: "Czekają na odpowiedź", color: "var(--terracotta)", items: QUESTIONS.filter((q) => q.answers.length === 0) },
+            { title: "W toku (1 odp.)", color: "var(--ochre)", items: QUESTIONS.filter((q) => q.answers.length === 1) },
+            { title: "Rozwiązane (2+)", color: "var(--emerald)", items: QUESTIONS.filter((q) => q.answers.length >= 2) }
+          ];
+        }
+        return [
+          { title: "Edycja 2024", color: "var(--emerald)", items: QUESTIONS.filter((q) => q.edition === "2024") },
+          { title: "Edycja 2023", color: "var(--cobalt)", items: QUESTIONS.filter((q) => q.edition === "2023") },
+          { title: "Edycja 2022", color: "var(--ochre)", items: QUESTIONS.filter((q) => q.edition === "2022") }
+        ];
+      }
+
+      function renderBoard() {
+        const lanes = getLanes();
+        document.getElementById("board").innerHTML = lanes
+          .map(
+            (lane) => `
+          <section class="lane" style="border-top-color:${lane.color};">
+            <div class="lane-head">
+              <h2 class="lane-title">${lane.title}</h2>
+              <span class="lane-cnt">${lane.items.length}</span>
+            </div>
+            ${lane.items
+              .map(
+                (q) => `
+              <button type="button" class="b-card" data-qid="${q.id}">
+                <div class="b-top"><span>${q.code}</span><span>#00${q.id} · ${q.when}</span></div>
+                <div class="b-title">${q.title}</div>
+                <pre class="b-mini-code">${q.miniCode}</pre>
+                <div class="b-foot">
+                  <span>${q.author}</span>
+                  ${q.answers.length ? `<span>${q.answers.length} odp.</span>` : `<span class="badge-wait">● czeka</span>`}
+                </div>
+              </button>`
+              )
+              .join("")}
+          </section>`
+          )
+          .join("");
+      }
+
+      function renderDrawer() {
+        const bg = document.getElementById("drawer-bg");
+        const dr = document.getElementById("drawer");
+        const q = QUESTIONS.find((x) => x.id === openQId);
+        bg.classList.toggle("open", Boolean(q));
+        if (!q) return;
+
+        dr.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--border);">
+            <span style="font-family:'JetBrains Mono', monospace; font-size:11.5px; color:var(--ink-muted);">${q.subject} · ${q.code}</span>
+            <button type="button" class="g-btn" id="close-dr" style="border:1px solid var(--border);">Zamknij</button>
+          </div>
+          <h2 style="font-size:20px; line-height:1.25;">${q.title}</h2>
+          <p style="font-size:14px; line-height:1.6; color:var(--ink-sec);">${q.excerpt}</p>
+          <pre class="b-mini-code" style="padding:12px;">${q.miniCode}</pre>
+          <div style="font-family:'JetBrains Mono', monospace; font-size:11.5px; color:var(--ink-muted);">${q.author} · ${q.lecturer}</div>
+          <hr style="border:0; height:1px; background:var(--border);" />
+          <div style="font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--ink-muted);">ODPOWIEDZI (${q.answers.length})</div>
+          ${
+            q.answers.length
+              ? q.answers.map((a) => `<div style="padding:8px 0; border-bottom:1px solid var(--border);"><div style="font-size:12px; font-weight:600; margin-bottom:3px;">${a.author}</div><div style="font-size:13px; color:var(--ink-sec);">${a.text}</div></div>`).join("")
+              : `<div style="color:var(--ink-muted);">Brak odpowiedzi.</div>`
+          }`;
+
+        document.getElementById("close-dr").addEventListener("click", () => {
+          openQId = null;
+          renderDrawer();
+        });
+      }
+
+      document.querySelectorAll("[data-group]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          groupMode = btn.dataset.group;
+          document.querySelectorAll("[data-group]").forEach((b) => b.classList.toggle("active", b === btn));
+          renderBoard();
+        })
+      );
+
+      document.getElementById("board").addEventListener("click", (e) => {
+        const card = e.target.closest("[data-qid]");
+        if (!card) return;
+        openQId = Number(card.dataset.qid);
+        renderDrawer();
+      });
+
+      document.getElementById("drawer-bg").addEventListener("click", (e) => {
+        if (e.target.id === "drawer-bg") {
+          openQId = null;
+          renderDrawer();
+        }
+      });
+
+      renderBoard();
+    })();
+  </script>
+</body>
+</html>

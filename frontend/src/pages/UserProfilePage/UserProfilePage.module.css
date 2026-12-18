@@ -1,0 +1,104 @@
+.tabs {
+  display: flex;
+  gap: 28px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tab {
+  padding: 0 0 var(--space-3);
+  font-size: 16px;
+  color: var(--ink-3);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.tab span {
+  color: var(--ink-3);
+  font-weight: 400;
+  margin-left: 4px;
+}
+
+.tabActive {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+  font-weight: 600;
+}
+
+.list {
+  list-style: none;
+}
+
+.answersList {
+  display: flex;
+  flex-direction: column;
+}
+
+.answerRow {
+  padding: var(--space-6) 0;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.answerMeta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.answerPostTitle {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.answerPostTitle:hover {
+  color: var(--accent);
+}
+
+.studentList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.studentItem {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 7px 0;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.studentItem:hover {
+  color: var(--ink);
+}
+
+.studentActive {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.studentActive::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+.studentMeta {
+  color: var(--ink-3);
+  font-weight: 400;
+  font-size: 14px;
+}

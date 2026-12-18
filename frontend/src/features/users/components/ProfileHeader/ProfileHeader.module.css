@@ -1,0 +1,51 @@
+.header {
+  display: flex;
+  gap: var(--space-6);
+  align-items: center;
+  margin-bottom: var(--space-10);
+}
+
+.name {
+  font-family: var(--font-serif);
+  font-size: 38px;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.meta {
+  margin-top: var(--space-2);
+  font-size: 16px;
+  color: var(--ink-2);
+}
+
+.editLink {
+  color: var(--ink-3);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line-strong);
+}
+
+.editLink:hover {
+  color: var(--ink);
+}
+
+.select {
+  background: var(--bg-raised);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  padding: 2px 8px;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.stats {
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--ink-3);
+}
+
+.stats b {
+  color: var(--ink);
+  font-weight: 600;
+}

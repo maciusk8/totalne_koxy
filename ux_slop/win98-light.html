@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Overflow — Classic Platinum (.NET / Win98)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --desktop-bg: #2F5D66;
+      --chrome: #E5E2DA;
+      --chrome-soft: #ECE9E1;
+      --chrome-hover: #F2EFE8;
+      --surface: #FFFFFF;
+      --surface-alt: #F9F8F5;
+      --code-bg: #FAF9F6;
+      --gutter-bg: #F0EDE6;
+
+      --bevel-hi: #FFFFFF;
+      --bevel-lo: #8E8B82;
+      --bevel-deep: #52504A;
+      --hairline: #D4D0C7;
+      --hairline-soft: #E8E5DC;
+
+      --ink: #16181D;
+      --ink-sec: #434955;
+      --ink-muted: #666D7A;
+
+      --link: #0A3D91;
+      --link-hover: #062863;
+      --title-start: #0A246A;
+      --title-end: #3A6EA5;
+      --selection: #0A246A;
+      --selection-ink: #FFFFFF;
+
+      --accent-border: #1C4A94;
+      --accent-bg: #0A246A;
+      --accent-hi: #4E78BA;
+
+      --tag-subj-bg: #EEF3FB;
+      --tag-subj-bd: #B6C7E2;
+      --tag-subj-ink: #173E7A;
+
+      --tag-ed-bg: #F3F1EA;
+      --tag-ed-bd: #C9C3B4;
+      --tag-ed-ink: #46433B;
+
+      --tag-wait-bg: #FFF7E6;
+      --tag-wait-bd: #D9BC7A;
+      --tag-wait-ink: #7A540C;
+
+      --syn-kw: #0000FF;
+      --syn-type: #2B91AF;
+      --syn-cm: #008000;
+      --syn-str: #A31515;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--desktop-bg);
+      color: var(--ink);
+      font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .desktop {
+      min-height: 100vh;
+      padding: 24px 28px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    .window {
+      width: 100%;
+      max-width: 1200px;
+      background: var(--chrome);
+      border: 1px solid var(--bevel-deep);
+      box-shadow:
+        inset 1px 1px 0 var(--bevel-hi),
+        inset -1px -1px 0 var(--bevel-lo),
+        0 14px 36px rgba(10, 20, 24, 0.38);
+      border-radius: 1px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Title bar */
+    .titlebar {
+      height: 32px;
+      margin: 3px 3px 0 3px;
+      padding: 0 6px 0 9px;
+      background: linear-gradient(90deg, var(--title-start) 0%, var(--title-end) 100%);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .titlebar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .titlebar-text {
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .titlebar-sub {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      opacity: 0.78;
+      font-weight: 400;
+    }
+
+    .titlebar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .theme-switch {
+      display: inline-flex;
+      background: var(--chrome);
+      padding: 1px;
+      border: 1px solid var(--bevel-deep);
+      box-shadow: inset 1px 1px 0 var(--bevel-lo);
+    }
+
+    .theme-link {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      line-height: 1;
+      padding: 4px 8px;
+      text-decoration: none;
+      color: var(--ink-sec);
+      border-radius: 0;
+    }
+
+    .theme-link.active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow:
+        inset 1px 1px 0 var(--bevel-hi),
+        inset -1px -1px 0 var(--bevel-lo);
+    }
+
+    .theme-link:not(.active):hover {
+      background: var(--chrome-hover);
+      color: var(--ink);
+    }
+
+    .win-controls {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .win-btn {
+      width: 20px;
+      height: 19px;
+      background: var(--chrome);
+      color: var(--ink);
+      border: 1px solid var(--bevel-deep);
+      box-shadow:
+        inset 1px 1px 0 var(--bevel-hi),
+        inset -1px -1px 0 var(--bevel-lo);
+      display: grid;
+      place-items: center;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1;
+      padding: 0;
+      cursor: default;
+    }
+
+    /* Command Toolbar */
+    .toolbar {
+      min-height: 46px;
+      margin: 0 3px;
+      padding: 6px 10px;
+      background: var(--chrome);
+      border-bottom: 1px solid var(--bevel-lo);
+      box-shadow: inset 0 -1px 0 var(--bevel-hi);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding-right: 10px;
+      margin-right: 4px;
+      border-right: 1px solid var(--bevel-lo);
+      box-shadow: 1px 0 0 var(--bevel-hi);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .nav-btn {
+      height: 30px;
+      padding: 0 12px;
+      background: var(--chrome);
+      color: var(--ink);
+      border: 1px solid var(--bevel-lo);
+      box-shadow:
+        inset 1px 1px 0 var(--bevel-hi),
+        inset -1px -1px 0 var(--bevel-lo);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: var(--surface);
+      font-weight: 600;
+      border-color: var(--bevel-deep);
+      box-shadow:
+        inset 1px 1px 0 var(--bevel-lo),
+        inset -1px -1px 0 var(--bevel-hi);
+    }
+
+    .nav-btn:not(.active):hover {
+      background: var(--chrome-hover);
+    }
+
+    .search-box {
+      flex: 1 1 260px;
+      max-width: 390px;
+      height: 30px;
+      background: var(--surface);
+      border: 1px solid var(--bevel-deep);
+      box-shadow:
+        inset 1px 1px 0 var(--bevel-lo),
+        inset -1px -1px 0 var(--bevel-hi);
+      display: flex;
+      align-items: center;
+      padding: 0 9px;
+      gap: 7px;
+    }
+
+    .search-box input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    .search-box input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .kbd-hint {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+      background: var(--chrome-soft);
+      border: 1px solid var(--hairline);
+      padding: 1px 5px;
+    }
+
+    .btn-primary {
+      height: 30px;
+      padding: 0 13px;
+      background: var(--accent-bg);
+      color: #FFFFFF;
+      border: 1px solid var(--bevel-deep);
+      box-shadow:
+        inset 1px 1px 0 var(--accent-hi),
+        inset -1px -1px 0 #051642;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: #0D2F85;
+    }
+
+    .user-select {
+      height: 30px;
+      padding: 0 10px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--bevel-lo);
+      box-shadow:
+        inset 1px 1px 0 var(--bevel-lo),
+        inset -1px -1px 0 var(--bevel-hi);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+
+    /* Main Split Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 272px;
+      gap: 10px;
+      padding: 10px 10px 10px 10px;
+      align-items: start;
+    }
+
+    /* Main Content Pane */
+    .main-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .pane-header {
+      background: var(--chrome-soft);
+      border: 1px solid var(--hairline);
+      box-shadow: inset 1px 1px 0 var(--bevel-hi);
+      padding: 14px 18px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .breadcrumb {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .breadcrumb span {
+      color: var(--ink-sec);
+      font-weight: 500;
+    }
+
+    .pane-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .pane-subtitle {
+      margin: 4px 0 0 0;
+      font-size: 13px;
+      color: var(--ink-sec);
+    }
+
+    /* Filter Bar */
+    .filter-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 6px 8px;
+      background: var(--chrome);
+      border: 1px solid var(--bevel-lo);
+      box-shadow:
+        inset 1px 1px 0 var(--bevel-hi),
+        inset -1px -1px 0 var(--bevel-lo);
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      height: 27px;
+      padding: 0 10px;
+      background: var(--chrome-soft);
+      color: var(--ink);
+      border: 1px solid var(--bevel-lo);
+      box-shadow:
+        inset 1px 1px 0 var(--bevel-hi),
+        inset -1px -1px 0 var(--bevel-lo);
+      font-family: inherit;
+      font-size: 12.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .filter-btn.pressed {
+      background: var(--surface);
+      border-color: var(--bevel-deep);
+      box-shadow:
+        inset 1px 1px 0 var(--bevel-lo),
+        inset -1px -1px 0 var(--bevel-hi);
+      font-weight: 600;
+      color: var(--link);
+    }
+
+    .filter-btn .mono-val {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11.5px;
+    }
+
+    /* Sunken ListView Feed */
+    .listview {
+      background: var(--surface);
+      border: 1px solid var(--bevel-deep);
+      box-shadow:
+        inset 1px 1px 0 var(--bevel-lo),
+        inset -1px -1px 0 var(--bevel-hi);
+    }
+
+    .listview-head {
+      height: 28px;
+      background: var(--chrome);
+      border-bottom: 1px solid var(--bevel-lo);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 118px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-sec);
+    }
+
+    .lv-col {
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      border-right: 1px solid var(--bevel-lo);
+      box-shadow:
+        inset 1px 1px 0 var(--bevel-hi),
+        inset -1px 0 0 var(--bevel-hi);
+    }
+
+    .lv-col:last-child {
+      border-right: 0;
+      justify-content: flex-end;
+      padding-right: 20px;
+    }
+
+    .thread-row {
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--hairline-soft);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 118px;
+      gap: 20px;
+      align-items: start;
+      transition: background 120ms ease;
+    }
+
+    .thread-row:last-child {
+      border-bottom: 0;
+    }
+
+    .thread-row:hover {
+      background: var(--surface-alt);
+    }
+
+    .thread-meta-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 7px;
+      font-size: 12px;
+    }
+
+    .thread-id {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .tag-subj {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 1px 7px;
+      background: var(--tag-subj-bg);
+      border: 1px solid var(--tag-subj-bd);
+      color: var(--tag-subj-ink);
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 1px;
+    }
+
+    .tag-ed {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      background: var(--tag-ed-bg);
+      border: 1px solid var(--tag-ed-bd);
+      color: var(--tag-ed-ink);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11.5px;
+      border-radius: 1px;
+    }
+
+    .thread-title {
+      margin: 0 0 7px 0;
+      font-size: 17.5px;
+      font-weight: 600;
+      line-height: 1.32;
+      letter-spacing: -0.01em;
+    }
+
+    .thread-title a {
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    .thread-title a:hover {
+      color: var(--link-hover);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .thread-excerpt {
+      margin: 0;
+      color: var(--ink-sec);
+      font-size: 13.75px;
+      line-height: 1.55;
+      max-width: 72ch;
+    }
+
+    code.inline {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12.2px;
+      padding: 1px 5px;
+      background: var(--chrome-soft);
+      border: 1px solid var(--hairline);
+      color: var(--ink);
+    }
+
+    /* Visual Studio .NET 2003 Code Preview */
+    .vs-code {
+      margin-top: 12px;
+      background: var(--code-bg);
+      border: 1px solid var(--hairline);
+      box-shadow: inset 1px 1px 0 var(--hairline-soft);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12.2px;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+
+    .vs-code-bar {
+      padding: 3px 10px;
+      background: var(--chrome-soft);
+      border-bottom: 1px solid var(--hairline);
+      font-size: 11px;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .vs-code-lines {
+      padding: 7px 0;
+    }
+
+    .vs-line {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      padding-right: 12px;
+    }
+
+    .vs-ln {
+      text-align: right;
+      padding-right: 10px;
+      margin-right: 10px;
+      background: var(--gutter-bg);
+      border-right: 1px solid var(--hairline);
+      color: var(--ink-muted);
+      user-select: none;
+    }
+
+    .kw { color: var(--syn-kw); font-weight: 500; }
+    .ty { color: var(--syn-type); }
+    .cm { color: var(--syn-cm); }
+    .st { color: var(--syn-str); }
+
+    .thread-meta-bottom {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12.2px;
+      color: var(--ink-muted);
+    }
+
+    .author-strong {
+      color: var(--ink-sec);
+      font-weight: 500;
+    }
+
+    .mono-meta {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11.5px;
+    }
+
+    .reply-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: right;
+      padding-top: 2px;
+    }
+
+    .reply-count {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .reply-label {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .reply-waiting {
+      margin-top: 6px;
+      padding: 2px 6px;
+      background: var(--tag-wait-bg);
+      border: 1px solid var(--tag-wait-bd);
+      color: var(--tag-wait-ink);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel {
+      background: var(--chrome);
+      border: 1px solid var(--bevel-lo);
+      box-shadow:
+        inset 1px 1px 0 var(--bevel-hi),
+        inset -1px -1px 0 var(--bevel-lo);
+      padding: 8px;
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      padding: 2px 2px 7px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .treeview {
+      background: var(--surface);
+      border: 1px solid var(--bevel-deep);
+      box-shadow:
+        inset 1px 1px 0 var(--bevel-lo),
+        inset -1px -1px 0 var(--bevel-hi);
+      padding: 8px 6px;
+      font-size: 13px;
+    }
+
+    .tree-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px;
+      gap: 6px;
+      color: var(--ink);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .tree-item:hover {
+      background: var(--surface-alt);
+    }
+
+    .tree-item.selected {
+      background: var(--selection);
+      color: var(--selection-ink);
+    }
+
+    .tree-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .tree-box {
+      width: 12px;
+      height: 12px;
+      border: 1px solid var(--bevel-lo);
+      background: var(--surface);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .tree-item.selected .tree-box {
+      color: var(--ink);
+      border-color: #FFFFFF;
+    }
+
+    .tree-count {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .tree-item.selected .tree-count {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .tree-children {
+      margin-left: 11px;
+      padding-left: 11px;
+      border-left: 1px dotted var(--bevel-lo);
+      margin-top: 2px;
+      margin-bottom: 4px;
+    }
+
+    .tree-leaf {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--ink-sec);
+      text-decoration: none;
+    }
+
+    .tree-leaf::before {
+      content: "";
+      position: absolute;
+      left: -11px;
+      top: 50%;
+      width: 9px;
+      border-top: 1px dotted var(--bevel-lo);
+    }
+
+    .tree-leaf:hover {
+      background: var(--surface-alt);
+      color: var(--link);
+    }
+
+    .groupbox {
+      margin: 2px 0 0 0;
+      padding: 9px 10px 10px 10px;
+      border: 1px solid var(--bevel-lo);
+      box-shadow: inset 1px 1px 0 var(--bevel-hi);
+    }
+
+    .groupbox legend {
+      padding: 0 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 3px 0;
+      font-size: 12.5px;
+      border-bottom: 1px dotted var(--hairline);
+    }
+
+    .kv-row:last-child {
+      border-bottom: 0;
+    }
+
+    .kv-k {
+      color: var(--ink-muted);
+    }
+
+    .kv-v {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 2px;
+    }
+
+    .topic-link {
+      padding: 3px 8px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      font-size: 12px;
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    .topic-link:hover {
+      border-color: var(--link);
+      background: var(--tag-subj-bg);
+    }
+
+    /* Classic Recessed Status Bar */
+    .statusbar {
+      margin: 0 3px 3px 3px;
+      padding: 2px 0 0 0;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 1.2fr;
+      gap: 3px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11.5px;
+      color: var(--ink-sec);
+    }
+
+    .status-cell {
+      height: 24px;
+      padding: 0 9px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--chrome-soft);
+      box-shadow:
+        inset 1px 1px 0 var(--bevel-lo),
+        inset -1px -1px 0 var(--bevel-hi);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      background: #1C7C54;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .statusbar {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="desktop">
+    <div class="window">
+      <!-- Slim Win98 / Early .NET Title Bar -->
+      <header class="titlebar">
+        <div class="titlebar-left">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="1" y="2" width="14" height="12" fill="#E5E2DA" stroke="#081845"/>
+            <rect x="2" y="3" width="12" height="3" fill="#0A246A"/>
+            <path d="M4 9.5L6.5 11.5L4 13M7.5 12.5H11.5" stroke="#0A246A" stroke-width="1.3" stroke-linecap="square"/>
+          </svg>
+          <span class="titlebar-text">Student Overflow — Forum studentów informatyki</span>
+          <span class="titlebar-sub">[v1.0 · .NET Classic]</span>
+        </div>
+        <div class="titlebar-right">
+          <nav class="theme-switch" aria-label="Wariant kolorystyczny">
+            <a class="theme-link active" href="./win98-light.html">Jasny</a>
+            <a class="theme-link" href="./win98-dark.html">Ciemny</a>
+          </nav>
+          <div class="win-controls" aria-hidden="true">
+            <span class="win-btn">_</span>
+            <span class="win-btn">□</span>
+            <span class="win-btn">×</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Platinum Command Toolbar -->
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <div class="brand-mark">
+            <span>SO://</span>
+          </div>
+          <a href="#pytania" class="nav-btn active">Pytania</a>
+          <a href="#studenci" class="nav-btn">Studenci</a>
+          <a href="#przedmioty" class="nav-btn">Przedmioty</a>
+        </div>
+
+        <label class="search-box" aria-label="Szukaj wątków">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.5" stroke="#434955" stroke-width="1.4"/>
+            <path d="M10.5 10.5L14 14" stroke="#434955" stroke-width="1.4" stroke-linecap="square"/>
+          </svg>
+          <input type="text" placeholder="Szukaj wątków, kodu, przedmiotów…" />
+          <span class="kbd-hint">/</span>
+        </label>
+
+        <div class="toolbar-group">
+          <button type="button" class="btn-primary">+ Zadaj pytanie</button>
+          <button type="button" class="user-select">
+            <span>Jan Kowalski · 2023</span>
+            <span>▾</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2-Column Split Workspace -->
+      <div class="workspace">
+        <!-- Main Content Pane -->
+        <main class="main-pane">
+          <section class="pane-header">
+            <div>
+              <div class="breadcrumb">Root \ Semestry \ <span>5. semestr</span> \ Pytania</div>
+              <h1 class="pane-title">5. semestr — Dyskusje i problemy</h1>
+              <p class="pane-subtitle">Pytania, rozwiązania i fragmenty kodu z wykładów i laboratoriów.</p>
+            </div>
+            <div class="mono-meta" style="color: var(--ink-sec);">
+              Widok: <strong style="color: var(--ink);">3 z 12 wątków</strong>
+            </div>
+          </section>
+
+          <!-- Tactile Filter Strip -->
+          <div class="filter-strip">
+            <div class="filter-group">
+              <button type="button" class="filter-btn">Prowadzący <span class="mono-val">▾</span></button>
+              <button type="button" class="filter-btn pressed">Edycja: <span class="mono-val">2023 ×</span></button>
+              <button type="button" class="filter-btn">Semestr: <span class="mono-val">5 ▾</span></button>
+            </div>
+            <div class="filter-group">
+              <button type="button" class="filter-btn">Sortuj: <span class="mono-val">najnowsze ▾</span></button>
+            </div>
+          </div>
+
+          <!-- Sunken ListView Question Feed -->
+          <section class="listview" aria-label="Lista pytań">
+            <div class="listview-head">
+              <div class="lv-col">Temat i kontekst</div>
+              <div class="lv-col">Odpowiedzi</div>
+            </div>
+
+            <!-- Thread 1 -->
+            <article class="thread-row">
+              <div>
+                <div class="thread-meta-top">
+                  <span class="thread-id">#005</span>
+                  <span class="tag-subj">Technologie Obiektowe · TO-2023</span>
+                  <span class="tag-ed">2023</span>
+                  <span class="tag-ed">Semestr 5</span>
+                </div>
+                <h2 class="thread-title">
+                  <a href="#thread-5">Wzorzec Strategy zamiast rozbudowanego switch w kalkulatorze rabatów</a>
+                </h2>
+                <p class="thread-excerpt">
+                  Na laboratorium z <code class="inline">Technologie Obiektowe</code> mam przekazać kontekst zamówienia do <code class="inline">DiscountStrategy</code>. Czy lepiej wstrzykiwać mapę implementacji w Springu, czy użyć enuma z metodą abstrakcyjną?
+                </p>
+                <div class="thread-meta-bottom">
+                  <span>Autor: <span class="author-strong">Jan Kowalski</span></span>
+                  <span>Prowadzący: <span class="author-strong">dr hab. Adam Kowalczyk</span></span>
+                  <span class="mono-meta">14 min temu</span>
+                </div>
+              </div>
+              <div class="reply-cell">
+                <span class="reply-count">2</span>
+                <span class="reply-label">odpowiedzi</span>
+              </div>
+            </article>
+
+            <!-- Thread 2 -->
+            <article class="thread-row">
+              <div>
+                <div class="thread-meta-top">
+                  <span class="thread-id">#004</span>
+                  <span class="tag-subj">Sieci komputerowe · SK-2023</span>
+                  <span class="tag-ed">2023</span>
+                  <span class="tag-ed">Semestr 5</span>
+                </div>
+                <h2 class="thread-title">
+                  <a href="#thread-4">Podział podsieci 192.168.10.0/26 — dlaczego adres rozgłoszeniowy to .63?</a>
+                </h2>
+                <p class="thread-excerpt">
+                  W zadaniu z maską <code class="inline">255.255.255.192</code> mam wyznaczyć zakres hostów dla pierwszej podsieci. Rozumiem blok 64 adresów, ale dlaczego <code class="inline">.0</code> i <code class="inline">.63</code> odpadają z puli?
+                </p>
+                <div class="thread-meta-bottom">
+                  <span>Autor: <span class="author-strong">Anna Nowak</span></span>
+                  <span>Prowadzący: <span class="author-strong">dr Ewa Mazur</span></span>
+                  <span class="mono-meta">2 godz. temu</span>
+                </div>
+              </div>
+              <div class="reply-cell">
+                <span class="reply-count">1</span>
+                <span class="reply-label">odpowiedź</span>
+              </div>
+            </article>
+
+            <!-- Thread 3 with VS .NET 2003 Code Preview -->
+            <article class="thread-row">
+              <div>
+                <div class="thread-meta-top">
+                  <span class="thread-id">#003</span>
+                  <span class="tag-subj">Technologie Obiektowe · TO-2022</span>
+                  <span class="tag-ed">2023</span>
+                  <span class="tag-ed">Semestr 5</span>
+                </div>
+                <h2 class="thread-title">
+                  <a href="#thread-3">Różnica między klasą abstrakcyjną a interfejsem w Java 21</a>
+                </h2>
+                <p class="thread-excerpt">
+                  Skoro interfejsy mają metody <code class="inline">default</code> i <code class="inline">private</code>, kiedy na projekcie nadal warto zadeklarować abstrakcyjną klasę bazową?
+                </p>
+
+                <div class="vs-code" aria-label="Podgląd kodu Java">
+                  <div class="vs-code-bar">
+                    <span>Shape.java</span>
+                    <span>Java 21 · UTF-8</span>
+                  </div>
+                  <div class="vs-code-lines">
+                    <div class="vs-line">
+                      <span class="vs-ln">01</span>
+                      <span><span class="kw">public sealed abstract class</span> <span class="ty">Shape</span> <span class="kw">permits</span> <span class="ty">Circle</span>, <span class="ty">Rect</span> {</span>
+                    </div>
+                    <div class="vs-line">
+                      <span class="vs-ln">02</span>
+                      <span>  <span class="kw">protected final</span> <span class="ty">String</span> color; <span class="cm">// wspólny stan potomków</span></span>
+                    </div>
+                    <div class="vs-line">
+                      <span class="vs-ln">03</span>
+                      <span>  <span class="kw">public abstract double</span> area();</span>
+                    </div>
+                    <div class="vs-line">
+                      <span class="vs-ln">04</span>
+                      <span>}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="thread-meta-bottom">
+                  <span>Autor: <span class="author-strong">Piotr Wiśniewski</span></span>
+                  <span>Prowadzący: <span class="author-strong">dr hab. Adam Kowalczyk</span></span>
+                  <span class="mono-meta">wczoraj</span>
+                </div>
+              </div>
+              <div class="reply-cell">
+                <span class="reply-count">0</span>
+                <span class="reply-label">odpowiedzi</span>
+                <span class="reply-waiting">Czeka na odp.</span>
+              </div>
+            </article>
+          </section>
+        </main>
+
+        <!-- Sidebar: Classic Explorer TreeView -->
+        <aside class="sidebar">
+          <div class="panel">
+            <div class="panel-title">
+              <span>Semestry i przedmioty</span>
+              <span class="mono-meta" style="color: var(--ink-muted);">Tree</span>
+            </div>
+            <div class="treeview" role="tree">
+              <a href="#all" class="tree-item">
+                <span class="tree-left">
+                  <span class="tree-box">·</span>
+                  <span>Wszystkie pytania</span>
+                </span>
+                <span class="tree-count">12</span>
+              </a>
+
+              <a href="#sem1" class="tree-item">
+                <span class="tree-left">
+                  <span class="tree-box">+</span>
+                  <span>1. semestr</span>
+                </span>
+                <span class="tree-count">2</span>
+              </a>
+
+              <a href="#sem3" class="tree-item">
+                <span class="tree-left">
+                  <span class="tree-box">+</span>
+                  <span>3. semestr</span>
+                </span>
+                <span class="tree-count">2</span>
+              </a>
+
+              <a href="#sem5" class="tree-item selected">
+                <span class="tree-left">
+                  <span class="tree-box">−</span>
+                  <span>5. semestr</span>
+                </span>
+                <span class="tree-count">3</span>
+              </a>
+              <div class="tree-children">
+                <a href="#to" class="tree-leaf">
+                  <span>Technologie Obiektowe</span>
+                  <span class="tree-count">2</span>
+                </a>
+                <a href="#sk" class="tree-leaf">
+                  <span>Sieci komputerowe</span>
+                  <span class="tree-count">1</span>
+                </a>
+              </div>
+
+              <a href="#sem6" class="tree-item">
+                <span class="tree-left">
+                  <span class="tree-box">+</span>
+                  <span>6. semestr</span>
+                </span>
+                <span class="tree-count">1</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="panel">
+            <fieldset class="groupbox">
+              <legend>Aktywna sesja</legend>
+              <div class="kv-row">
+                <span class="kv-k">Student</span>
+                <span class="kv-v">Jan Kowalski</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-k">Rocznik</span>
+                <span class="kv-v">2023 (stały)</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-k">Semestr</span>
+                <span class="kv-v">Semestr 5</span>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <span>Popularne tematy</span>
+            </div>
+            <div class="tag-list">
+              <a href="#t1" class="topic-link">Wzorce projektowe</a>
+              <a href="#t2" class="topic-link">IPv4 / Maski</a>
+              <a href="#t3" class="topic-link">Java 21</a>
+              <a href="#t4" class="topic-link">Spring Boot</a>
+              <a href="#t5" class="topic-link">PostgreSQL</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Classic Recessed Status Bar -->
+      <footer class="statusbar">
+        <div class="status-cell">
+          <span class="status-dot"></span>
+          <span>Gotowy · /semestr-5</span>
+        </div>
+        <div class="status-cell">
+          <span>Wątki: 12 · Wyświetlono: 3 (Edycja 2023)</span>
+        </div>
+        <div class="status-cell">
+          <span>PostgreSQL · UTF-8 · Jan Kowalski (2023)</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>

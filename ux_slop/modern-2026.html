@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Overflow — 2026 Precision Technical Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
+
+      --bg: #0B0C0E;
+      --rail-bg: #101216;
+      --surface: #13161B;
+      --surface-hover: #181C23;
+      --surface-active: #1C212A;
+      --code-bg: #0E1014;
+      --gutter-bg: #12151B;
+
+      --border: rgba(255, 255, 255, 0.085);
+      --border-strong: rgba(255, 255, 255, 0.16);
+
+      --ink: #F3F4F6;
+      --ink-sec: #A1A7B3;
+      --ink-muted: #68707E;
+
+      --accent: #3B82F6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-ink: #93C5FD;
+      --amber: #E5A93C;
+
+      --cta-bg: #F3F4F6;
+      --cta-ink: #0B0C0E;
+      --cta-hover: #FFFFFF;
+
+      --tag-subj-bg: rgba(59, 130, 246, 0.1);
+      --tag-subj-bd: rgba(59, 130, 246, 0.25);
+      --tag-subj-ink: #93C5FD;
+
+      --tag-lect-bg: rgba(168, 85, 247, 0.1);
+      --tag-lect-bd: rgba(168, 85, 247, 0.22);
+      --tag-lect-ink: #D8B4FE;
+
+      --tag-ed-bg: rgba(255, 255, 255, 0.04);
+      --tag-ed-bd: rgba(255, 255, 255, 0.11);
+      --tag-ed-ink: #C4C9D4;
+
+      --syn-kw: #7CC4FF;
+      --syn-type: #7AE0D8;
+      --syn-cm: #70B889;
+      --syn-num: #F2B576;
+    }
+
+    body[data-theme="light"] {
+      --bg: #FAFAFA;
+      --rail-bg: #F3F4F6;
+      --surface: #FFFFFF;
+      --surface-hover: #F5F6F8;
+      --surface-active: #FFFFFF;
+      --code-bg: #F7F8FA;
+      --gutter-bg: #EFEFF2;
+
+      --border: #E5E7EB;
+      --border-strong: #CBD1DB;
+
+      --ink: #111317;
+      --ink-sec: #4B5563;
+      --ink-muted: #6B7280;
+
+      --accent: #2563EB;
+      --accent-soft: rgba(37, 99, 235, 0.08);
+      --accent-ink: #1D4ED8;
+      --amber: #B45309;
+
+      --cta-bg: #111317;
+      --cta-ink: #FAFAFA;
+      --cta-hover: #272B33;
+
+      --tag-subj-bg: #EFF6FF;
+      --tag-subj-bd: #BFDBFE;
+      --tag-subj-ink: #1E40AF;
+
+      --tag-lect-bg: #F5F3FF;
+      --tag-lect-bd: #DDD6FE;
+      --tag-lect-ink: #5B21B6;
+
+      --tag-ed-bg: #F3F4F6;
+      --tag-ed-bd: #D1D5DB;
+      --tag-ed-ink: #374151;
+
+      --syn-kw: #1D4ED8;
+      --syn-type: #0F766E;
+      --syn-cm: #15803D;
+      --syn-num: #B45309;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 236px 430px minmax(0, 1fr);
+      width: 100%;
+      height: 100vh;
+    }
+
+    /* Left Rail */
+    .rail {
+      background: var(--rail-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100vh;
+    }
+
+    .rail-head {
+      height: 52px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      padding: 2px 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      border-radius: 3px;
+    }
+
+    .rail-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .cmd-trigger {
+      width: 100%;
+      height: 32px;
+      padding: 0 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: border-color 120ms ease, color 120ms ease;
+    }
+
+    .cmd-trigger:hover {
+      border-color: var(--border-strong);
+      color: var(--ink-sec);
+    }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: var(--rail-bg);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+    }
+
+    .rail-section-label {
+      padding: 0 8px 6px 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-item {
+      width: 100%;
+      min-height: 30px;
+      padding: 5px 8px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      color: var(--ink-sec);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 400;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 110ms ease, color 110ms ease;
+    }
+
+    .nav-item:hover {
+      background: var(--surface-hover);
+      color: var(--ink);
+    }
+
+    .nav-item.active {
+      background: var(--surface-active);
+      border-color: var(--border);
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .nav-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .nav-item-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .subj-code {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      width: 24px;
+      text-align: center;
+      padding: 1px 0;
+      border-radius: 3px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .nav-item.active .subj-code {
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .count-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .ed-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 0 4px;
+    }
+
+    .ed-btn {
+      height: 26px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .ed-btn:hover {
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .ed-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 500;
+    }
+
+    .rail-foot {
+      padding: 10px 10px 12px 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .user-switcher {
+      width: 100%;
+      padding: 7px 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .user-switcher:hover {
+      border-color: var(--border-strong);
+    }
+
+    .user-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .user-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      border: 1px solid var(--tag-subj-bd);
+      color: var(--accent-ink);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .theme-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 2px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+    }
+
+    .theme-opt {
+      height: 24px;
+      background: transparent;
+      border: 0;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .theme-opt.active {
+      background: var(--surface-active);
+      color: var(--ink);
+      box-shadow: inset 0 0 0 1px var(--border);
+      font-weight: 500;
+    }
+
+    /* Center Master List Pane */
+    .feed-pane {
+      background: var(--bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-width: 0;
+    }
+
+    .pane-topbar {
+      height: 52px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .feed-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .feed-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .feed-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .sort-btn {
+      height: 28px;
+      padding: 0 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--ink-sec);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .sort-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .primary-cta {
+      height: 28px;
+      padding: 0 11px;
+      background: var(--cta-bg);
+      color: var(--cta-ink);
+      border: 0;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .primary-cta:hover {
+      background: var(--cta-hover);
+    }
+
+    .feed-list {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .thread-item {
+      width: 100%;
+      padding: 15px 16px 15px 18px;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      border-left: 2px solid transparent;
+      text-align: left;
+      cursor: pointer;
+      display: block;
+      transition: background 110ms ease;
+    }
+
+    .thread-item:hover {
+      background: var(--surface-hover);
+    }
+
+    .thread-item.selected {
+      background: var(--surface);
+      border-left-color: var(--accent);
+    }
+
+    .row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .row-top-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .row-code {
+      color: var(--accent-ink);
+      font-weight: 500;
+    }
+
+    .row-title {
+      margin: 0 0 6px 0;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.38;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .thread-item.selected .row-title {
+      font-weight: 600;
+    }
+
+    .row-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .row-author {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-replies {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+      color: var(--ink-sec);
+    }
+
+    .row-waiting {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--amber);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .dot-wait {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    /* Right Inspector Pane */
+    .inspector-pane {
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-width: 0;
+    }
+
+    .inspector-crumb {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .inspector-crumb span {
+      color: var(--ink-sec);
+    }
+
+    .inspector-hint-bar {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .inspector-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 36px 40px 36px;
+    }
+
+    .inspector-inner {
+      max-width: 72ch;
+    }
+
+    .q-tags {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .q-tag {
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+    }
+
+    .q-tag.subj {
+      background: var(--tag-subj-bg);
+      border-color: var(--tag-subj-bd);
+      color: var(--tag-subj-ink);
+    }
+
+    .q-tag.lect {
+      background: var(--tag-lect-bg);
+      border-color: var(--tag-lect-bd);
+      color: var(--tag-lect-ink);
+    }
+
+    .q-tag.ed {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: var(--tag-ed-bg);
+      border-color: var(--tag-ed-bd);
+      color: var(--tag-ed-ink);
+    }
+
+    .q-title {
+      margin: 0 0 12px 0;
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.28;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .q-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-bottom: 18px;
+    }
+
+    .q-meta strong {
+      color: var(--ink-sec);
+      font-weight: 500;
+    }
+
+    .q-prose {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.66;
+      color: var(--ink-sec);
+    }
+
+    code.inline {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      padding: 1px 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      color: var(--ink);
+    }
+
+    /* Code Workbench Block */
+    .code-box {
+      margin-top: 18px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .code-head {
+      padding: 7px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .copy-btn {
+      padding: 2px 8px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      color: var(--ink-sec);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .code-lines {
+      padding: 10px 0;
+      font-family: var(--font-mono);
+      font-size: 12.2px;
+      line-height: 1.58;
+    }
+
+    .c-line {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+    }
+
+    .c-ln {
+      text-align: right;
+      padding-right: 10px;
+      background: var(--gutter-bg);
+      border-right: 1px solid var(--border);
+      color: var(--ink-muted);
+      user-select: none;
+    }
+
+    .c-src {
+      padding: 0 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--ink);
+    }
+
+    .kw { color: var(--syn-kw); font-weight: 500; }
+    .ty { color: var(--syn-type); }
+    .cm { color: var(--syn-cm); }
+    .nu { color: var(--syn-num); }
+
+    .section-rule {
+      margin: 26px 0 18px 0;
+      border: 0;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .answers-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .answers-title {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .answer-item {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .answer-item:last-of-type {
+      border-bottom: 0;
+    }
+
+    .answer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 12.5px;
+    }
+
+    .answer-author {
+      font-weight: 500;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .answer-when {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .answer-body {
+      margin: 0;
+      font-size: 13.8px;
+      line-height: 1.62;
+      color: var(--ink-sec);
+    }
+
+    .reply-box {
+      margin-top: 18px;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .reply-textarea {
+      width: 100%;
+      min-height: 76px;
+      background: transparent;
+      border: 0;
+      outline: 0;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.55;
+      resize: vertical;
+    }
+
+    .reply-textarea::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .reply-foot {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* Command Palette & Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(5, 7, 10, 0.62);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 96px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .palette {
+      width: min(620px, 92vw);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .palette-input-wrap {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .palette-input-wrap input {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      outline: 0;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14.5px;
+    }
+
+    .palette-list {
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .palette-row {
+      width: 100%;
+      padding: 10px 16px;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      color: var(--ink-sec);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .palette-row:last-child {
+      border-bottom: 0;
+    }
+
+    .palette-row.active,
+    .palette-row:hover {
+      background: var(--surface-hover);
+      color: var(--ink);
+    }
+
+    .compose-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field-input, .field-textarea, .field-select {
+      width: 100%;
+      padding: 9px 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: 0;
+    }
+
+    .field-input:focus, .field-textarea:focus, .field-select:focus {
+      border-color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation Rail -->
+    <aside class="rail">
+      <div class="rail-head">
+        <div class="brand">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M6 12.5L9 10L6 7.5M10.5 13H14" stroke="#3B82F6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Student Overflow</span>
+        </div>
+        <span class="brand-tag">CS·26</span>
+      </div>
+
+      <div class="rail-scroll">
+        <button id="open-palette-btn" class="cmd-trigger" type="button">
+          <span>Szukaj wątków…</span>
+          <span class="kbd">⌘K</span>
+        </button>
+
+        <div>
+          <div class="rail-section-label">Widok</div>
+          <div class="nav-list" id="scope-nav"></div>
+        </div>
+
+        <div>
+          <div class="rail-section-label">Przedmioty</div>
+          <div class="nav-list" id="subject-nav"></div>
+        </div>
+
+        <div>
+          <div class="rail-section-label">Rocznik / Edycja</div>
+          <div class="ed-pills" id="edition-pills"></div>
+        </div>
+      </div>
+
+      <div class="rail-foot">
+        <button id="user-cycle-btn" class="user-switcher" type="button" title="Przełącz aktywnego studenta">
+          <span class="user-meta">
+            <span id="user-avatar" class="user-avatar">JK</span>
+            <span style="min-width:0;">
+              <div id="user-name" style="font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Jan Kowalski</div>
+              <div id="user-sub" style="font-family:var(--font-mono); font-size:10.5px; color:var(--ink-muted);">2023 · Semestr 5</div>
+            </span>
+          </span>
+          <span style="font-family:var(--font-mono); font-size:11px; color:var(--ink-muted);">↻</span>
+        </button>
+
+        <div class="theme-row">
+          <button type="button" class="theme-opt active" data-theme="dark">Obsidian</button>
+          <button type="button" class="theme-opt" data-theme="light">Paper</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Master Thread List -->
+    <section class="feed-pane">
+      <header class="pane-topbar">
+        <div class="feed-title-wrap">
+          <h1 class="feed-title" id="feed-title">5. semestr</h1>
+          <span class="count-num" id="feed-count">4</span>
+        </div>
+        <div class="feed-actions">
+          <button id="sort-toggle-btn" class="sort-btn" type="button">Sort: najnowsze</button>
+          <button id="open-compose-btn" class="primary-cta" type="button">+ Zadaj</button>
+        </div>
+      </header>
+      <div class="feed-list" id="feed-list"></div>
+    </section>
+
+    <!-- Right Thread & Code Inspector -->
+    <main class="inspector-pane">
+      <header class="pane-topbar">
+        <div class="inspector-crumb" id="inspector-crumb">5. semestr / Technologie Obiektowe / TO-2023</div>
+        <div class="inspector-hint-bar">
+          <span><span class="kbd">J/K</span> nawigacja</span>
+          <span><span class="kbd">N</span> nowe</span>
+          <span><span class="kbd">T</span> motyw</span>
+        </div>
+      </header>
+      <div class="inspector-scroll">
+        <div class="inspector-inner" id="inspector-content"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Command Palette Modal -->
+  <div id="palette-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Paleta poleceń">
+    <div class="palette">
+      <div class="palette-input-wrap">
+        <span style="font-family:var(--font-mono); font-size:12px; color:var(--ink-muted);">⌘K</span>
+        <input id="palette-input" type="text" placeholder="Wpisz tytuł pytania, kod przedmiotu lub prowadzącego…" />
+        <span class="kbd">Esc</span>
+      </div>
+      <div class="palette-list" id="palette-list"></div>
+    </div>
+  </div>
+
+  <!-- Quick Compose Modal -->
+  <div id="compose-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Nowe pytanie">
+    <div class="palette">
+      <div class="pane-topbar" style="border-bottom:1px solid var(--border);">
+        <span class="feed-title">Nowe pytanie</span>
+        <button id="close-compose-btn" class="sort-btn" type="button">Esc</button>
+      </div>
+      <div class="compose-body">
+        <input id="compose-title" class="field-input" type="text" placeholder="Precyzyjny tytuł techniczny…" />
+        <select id="compose-subject" class="field-select">
+          <option value="Technologie Obiektowe">Technologie Obiektowe</option>
+          <option value="Sieci komputerowe">Sieci komputerowe</option>
+          <option value="Systemy operacyjne">Systemy operacyjne</option>
+          <option value="Bazy danych">Bazy danych</option>
+          <option value="Algorytmy i Struktury Danych">Algorytmy i Struktury Danych</option>
+        </select>
+        <textarea id="compose-body" class="field-textarea" style="min-height:110px;" placeholder="Opisz problem i wklej istotny kontekst…"></textarea>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span id="compose-ctx" style="font-family:var(--font-mono); font-size:11px; color:var(--ink-muted);"></span>
+          <button id="submit-compose-btn" class="primary-cta" type="button">Opublikuj pytanie</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const USERS = [
+        { id: 1, name: "Jan Kowalski", initials: "JK", edition: "2023", semester: "5. semestr" },
+        { id: 2, name: "Anna Nowak", initials: "AN", edition: "2023", semester: "5. semestr" },
+        { id: 3, name: "Piotr Wiśniewski", initials: "PW", edition: "2022", semester: "5. semestr" },
+        { id: 4, name: "Katarzyna Zielińska", initials: "KZ", edition: "2024", semester: "3. semestr" }
+      ];
+
+      const SUBJECTS = [
+        { code: "TO", name: "Technologie Obiektowe" },
+        { code: "SK", name: "Sieci komputerowe" },
+        { code: "SO", name: "Systemy operacyjne" },
+        { code: "BD", name: "Bazy danych" },
+        { code: "ASD", name: "Algorytmy i Struktury Danych" }
+      ];
+
+      const QUESTIONS = [
+        {
+          id: 5,
+          badge: "TO",
+          subject: "Technologie Obiektowe",
+          code: "TO-2023",
+          edition: "2023",
+          semester: "5. semestr",
+          lecturer: "dr hab. Adam Kowalczyk",
+          author: "Jan Kowalski",
+          when: "14m",
+          title: "Wzorzec Strategy zamiast rozbudowanego switch w kalkulatorze rabatów",
+          excerpt: "Na laboratorium z <code class=\"inline\">Technologie Obiektowe</code> mam przekazać kontekst zamówienia do <code class=\"inline\">DiscountStrategy</code>. Czy lepiej wstrzykiwać mapę implementacji w Springu, czy użyć enuma z metodą abstrakcyjną?",
+          codeHeader: "DiscountStrategy.java",
+          codeLang: "Java 21",
+          codeLines: [
+            `<span class="kw">public sealed interface</span> <span class="ty">DiscountStrategy</span>`,
+            `    <span class="kw">permits</span> <span class="ty">StudentDiscount</span>, <span class="ty">SeasonalDiscount</span> {`,
+            `  <span class="cm">// bez rozgałęzień switch po typie klienta</span>`,
+            `  <span class="ty">BigDecimal</span> apply(<span class="ty">OrderContext</span> ctx);`,
+            `}`
+          ],
+          answers: [
+            {
+              author: "Michał Kaczmarek",
+              edition: "2023",
+              when: "9m temu",
+              text: "Jeśli strategie potrzebują serwisów lub repozytoriów Springa (np. historii zamówień), lepiej zadeklarować je jako @Component i wstrzyknąć Map<String, DiscountStrategy> albo List<DiscountStrategy>."
+            },
+            {
+              author: "Anna Nowak",
+              edition: "2023",
+              when: "4m temu",
+              text: "Enum z metodą abstrakcyjną sprawdza się wtedy, gdy logika jest czystą funkcją bez zależności zewnętrznych i nie planujesz dodawać nowych wariantów w runtime."
+            }
+          ]
+        },
+        {
+          id: 6,
+          badge: "SO",
+          subject: "Systemy operacyjne",
+          code: "SO-2023",
+          edition: "2023",
+          semester: "5. semestr",
+          lecturer: "dr Ewa Mazur",
+          author: "Jan Kowalski",
+          when: "8m",
+          title: "Proces zombie po fork() i exec() w C mimo poprawnego exit(0) dziecka",
+          excerpt: "W zadaniu z powłoki na Linuxie proces potomny kończy wykonanie natychmiast, ale w <code class=\"inline\">ps aux</code> nadal wisi ze statusem <code class=\"inline\">Z+</code>. Czy sam handler <code class=\"inline\">SIGCHLD</code> bez pętli <code class=\"inline\">waitpid(-1, ..., WNOHANG)</code> wystarczy przy kilku dzieciach?",
+          codeHeader: "reap_children.c",
+          codeLang: "C11 · POSIX",
+          codeLines: [
+            `<span class="kw">void</span> sigchld_handler(<span class="kw">int</span> sig) {`,
+            `  <span class="kw">while</span> (waitpid(<span class="nu">-1</span>, <span class="ty">NULL</span>, WNOHANG) &gt; <span class="nu">0</span>) {`,
+            `    <span class="cm">/* zbierz wszystkie dzieci — standardowe sygnały się nie kolejkują */</span>`,
+            `  }`,
+            `}`
+          ],
+          answers: []
+        },
+        {
+          id: 4,
+          badge: "SK",
+          subject: "Sieci komputerowe",
+          code: "SK-2023",
+          edition: "2023",
+          semester: "5. semestr",
+          lecturer: "dr Ewa Mazur",
+          author: "Anna Nowak",
+          when: "2h",
+          title: "Podział podsieci 192.168.10.0/26 — dlaczego adres rozgłoszeniowy to .63?",
+          excerpt: "W zadaniu z maską <code class=\"inline\">255.255.255.192</code> mam wyznaczyć zakres hostów dla pierwszej podsieci. Rozumiem blok 64 adresów, ale dlaczego <code class=\"inline\">.0</code> i <code class=\"inline\">.63</code> odpadają z puli?",
+          codeHeader: "subnet-calc.txt",
+          codeLang: "IPv4 /26",
+          codeLines: [
+            `Sieć bazowa : <span class="nu">192.168.10.0/26</span> (6 bitów hosta = 64 adresy)`,
+            `Adres sieci : <span class="ty">192.168.10.0</span>   <span class="cm">// bity hosta = 000000</span>`,
+            `Hosty       : <span class="nu">.1</span> – <span class="nu">.62</span>         <span class="cm">// 62 użyteczne adresy</span>`,
+            `Broadcast   : <span class="ty">192.168.10.63</span>  <span class="cm">// bity hosta = 111111</span>`
+          ],
+          answers: [
+            {
+              author: "Piotr Wiśniewski",
+              edition: "2022",
+              when: "1h temu",
+              text: "Pierwszy adres w bloku ma wszystkie bity części hosta równe 0 i identyfikuje całą podsieć w tablicy routingu, a ostatni ma wszystkie bity równe 1 i służy do rozgłaszania w warstwie L3."
+            }
+          ]
+        },
+        {
+          id: 3,
+          badge: "TO",
+          subject: "Technologie Obiektowe",
+          code: "TO-2022",
+          edition: "2022",
+          semester: "5. semestr",
+          lecturer: "dr hab. Adam Kowalczyk",
+          author: "Piotr Wiśniewski",
+          when: "1d",
+          title: "Różnica między klasą abstrakcyjną a interfejsem w Java 21",
+          excerpt: "Skoro interfejsy mają metody <code class=\"inline\">default</code> i <code class=\"inline\">private</code>, kiedy na projekcie nadal warto zadeklarować abstrakcyjną klasę bazową?",
+          codeHeader: "Shape.java",
+          codeLang: "Java 21",
+          codeLines: [
+            `<span class="kw">public sealed abstract class</span> <span class="ty">Shape</span> <span class="kw">permits</span> <span class="ty">Circle</span>, <span class="ty">Rect</span> {`,
+            `  <span class="kw">protected final</span> <span class="ty">String</span> color; <span class="cm">// wspólny stan potomków</span>`,
+            `  <span class="kw">public abstract double</span> area();`,
+            `}`
+          ],
+          answers: []
+        },
+        {
+          id: 2,
+          badge: "BD",
+          subject: "Bazy danych",
+          code: "BD-2023",
+          edition: "2023",
+          semester: "3. semestr",
+          lecturer: "dr inż. Tomasz Lewandowski",
+          author: "Michał Kaczmarek",
+          when: "2d",
+          title: "Indeksy B-Tree vs GIN w PostgreSQL przy wyszukiwaniu po tagach",
+          excerpt: "W tabeli <code class=\"inline\">post_qualifier</code> trzymamy relację N:M. Czy lepiej zostać przy złożonym indeksie B-Tree na <code class=\"inline\">(qualifier_id, post_id)</code>, czy denormalizować do tablicy i dać <code class=\"inline\">GIN</code>?",
+          codeHeader: "indexes.sql",
+          codeLang: "PostgreSQL 16",
+          codeLines: [
+            `<span class="kw">CREATE INDEX</span> idx_pq_qualifier_post`,
+            `  <span class="kw">ON</span> post_qualifier (qualifier_id, post_id);`,
+            `<span class="cm">-- pokrywa szybkie przecięcia bez tablicy int[]</span>`
+          ],
+          answers: [
+            {
+              author: "Jan Kowalski",
+              edition: "2023",
+              when: "1d temu",
+              text: "Przy znormalizowanej tabeli łączącej post_qualifier zwykły indeks kompozytowy B-Tree wystarcza z zapasem i nie psuje kluczy obcych."
+            }
+          ]
+        },
+        {
+          id: 1,
+          badge: "ASD",
+          subject: "Algorytmy i Struktury Danych",
+          code: "ASD-2024",
+          edition: "2024",
+          semester: "3. semestr",
+          lecturer: "dr hab. Adam Kowalczyk",
+          author: "Katarzyna Zielińska",
+          when: "4d",
+          title: "Złożoność zamortyzowana tablicy dynamicznej przy podwajaniu rozmiaru",
+          excerpt: "Dlaczego przy powiększaniu bufora o stały czynnik <code class=\"inline\">2x</code> koszt pojedynczego <code class=\"inline\">push_back</code> to zamortyzowane <code class=\"inline\">O(1)</code>, a przy dokładaniu +10 elementów spada do <code class=\"inline\">O(n)</code>?",
+          codeHeader: "potential.txt",
+          codeLang: "Analiza",
+          codeLines: [
+            `Σ koszt realokacji (1 + 2 + 4 + ... + n) = <span class="nu">2n - 1</span> = <span class="ty">O(n)</span>`,
+            `Koszt na 1 operację: O(n) / n = <span class="ty">O(1) zamortyzowane</span>`
+          ],
+          answers: [
+            {
+              author: "Anna Nowak",
+              edition: "2023",
+              when: "3d temu",
+              text: "Bo rozmiar rośnie geometrycznie — między realokacjami przybywa tyle nowych wywołań O(1), że zamortyzowany budżet dokładnie pokrywa następne kopiowanie."
+            }
+          ]
+        }
+      ];
+
+      const state = {
+        theme: new URLSearchParams(window.location.search).get("theme") === "light" ? "light" : "dark",
+        scope: "my_semester", // my_semester | all | unanswered
+        subject: null,
+        edition: null,
+        sort: "newest",
+        selectedId: 5,
+        userIdx: 0,
+        paletteOpen: false,
+        paletteQuery: "",
+        paletteIdx: 0,
+        composeOpen: false
+      };
+
+      const scopeNavEl = document.getElementById("scope-nav");
+      const subjectNavEl = document.getElementById("subject-nav");
+      const editionPillsEl = document.getElementById("edition-pills");
+      const feedTitleEl = document.getElementById("feed-title");
+      const feedCountEl = document.getElementById("feed-count");
+      const feedListEl = document.getElementById("feed-list");
+      const inspectorCrumbEl = document.getElementById("inspector-crumb");
+      const inspectorContentEl = document.getElementById("inspector-content");
+      const sortBtnEl = document.getElementById("sort-toggle-btn");
+      const paletteBackdrop = document.getElementById("palette-backdrop");
+      const paletteInput = document.getElementById("palette-input");
+      const paletteList = document.getElementById("palette-list");
+      const composeBackdrop = document.getElementById("compose-backdrop");
+
+      function getUser() {
+        return USERS[state.userIdx];
+      }
+
+      function getVisibleQuestions() {
+        const user = getUser();
+        let list = QUESTIONS.slice();
+        if (state.scope === "my_semester") list = list.filter((q) => q.semester === user.semester);
+        if (state.scope === "unanswered") list = list.filter((q) => q.answers.length === 0);
+        if (state.subject) list = list.filter((q) => q.subject === state.subject);
+        if (state.edition) list = list.filter((q) => q.edition === state.edition);
+
+        if (state.sort === "replies") {
+          list.sort((a, b) => b.answers.length - a.answers.length || b.id - a.id);
+        } else if (state.sort === "waiting") {
+          list.sort((a, b) => a.answers.length - b.answers.length || b.id - a.id);
+        } else {
+          list.sort((a, b) => (a.id === 5 ? -1 : b.id === 5 ? 1 : b.id - a.id));
+        }
+        return list;
+      }
+
+      function renderSidebar() {
+        const user = getUser();
+        document.body.dataset.theme = state.theme;
+        document.querySelectorAll(".theme-opt").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.theme === state.theme);
+        });
+
+        document.getElementById("user-avatar").textContent = user.initials;
+        document.getElementById("user-name").textContent = user.name;
+        document.getElementById("user-sub").textContent = `${user.edition} · ${user.semester}`;
+
+        const mySemCount = QUESTIONS.filter((q) => q.semester === user.semester).length;
+        const waitingCount = QUESTIONS.filter((q) => q.answers.length === 0).length;
+
+        const scopes = [
+          { id: "my_semester", label: "Mój semestr", count: mySemCount },
+          { id: "all", label: "Wszystkie pytania", count: QUESTIONS.length },
+          { id: "unanswered", label: "Bez odpowiedzi", count: waitingCount }
+        ];
+
+        scopeNavEl.innerHTML = scopes
+          .map(
+            (s) => `
+          <button type="button" class="nav-item ${!state.subject && state.scope === s.id ? "active" : ""}" data-scope="${s.id}">
+            <span class="nav-item-text">${s.label}</span>
+            <span class="count-num">${s.count}</span>
+          </button>`
+          )
+          .join("");
+
+        subjectNavEl.innerHTML = SUBJECTS.map((sub) => {
+          const cnt = QUESTIONS.filter((q) => q.subject === sub.name).length;
+          return `
+            <button type="button" class="nav-item ${state.subject === sub.name ? "active" : ""}" data-subj="${sub.name}">
+              <span class="nav-item-left">
+                <span class="subj-code">${sub.code}</span>
+                <span class="nav-item-text">${sub.name}</span>
+              </span>
+              <span class="count-num">${cnt}</span>
+            </button>`;
+        }).join("");
+
+        const editions = [null, "2024", "2023", "2022"];
+        editionPillsEl.innerHTML = editions
+          .map(
+            (ed) => `
+          <button type="button" class="ed-btn ${state.edition === ed ? "active" : ""}" data-ed="${ed ?? ""}">
+            ${ed || "All"}
+          </button>`
+          )
+          .join("");
+      }
+
+      function renderFeed() {
+        const list = getVisibleQuestions();
+        const user = getUser();
+
+        feedTitleEl.textContent = state.subject
+          ? state.subject
+          : state.scope === "my_semester"
+          ? user.semester
+          : state.scope === "unanswered"
+          ? "Czekają na odpowiedź"
+          : "Wszystkie pytania";
+
+        feedCountEl.textContent = String(list.length);
+        sortBtnEl.textContent =
+          state.sort === "replies"
+            ? "Sort: odpowiedzi"
+            : state.sort === "waiting"
+            ? "Sort: bez odp."
+            : "Sort: najnowsze";
+
+        if (!list.length) {
+          feedListEl.innerHTML = `<div style="padding:28px 18px; color:var(--ink-muted); font-size:13px;">Brak wątków dla aktywnych filtrów.</div>`;
+          inspectorContentEl.innerHTML = `<div style="color:var(--ink-muted);">Wybierz inny przedmiot lub rocznik po lewej stronie.</div>`;
+          return;
+        }
+
+        if (!list.some((q) => q.id === state.selectedId)) {
+          state.selectedId = list[0].id;
+        }
+
+        feedListEl.innerHTML = list
+          .map(
+            (q) => `
+          <button type="button" class="thread-item ${q.id === state.selectedId ? "selected" : ""}" data-qid="${q.id}">
+            <div class="row-top">
+              <div class="row-top-left">
+                <span>#00${q.id}</span>
+                <span class="row-code">${q.code}</span>
+                <span>${q.edition}</span>
+              </div>
+              <span>${q.when}</span>
+            </div>
+            <h2 class="row-title">${q.title}</h2>
+            <div class="row-bottom">
+              <span class="row-author">${q.author} · ${q.lecturer}</span>
+              ${
+                q.answers.length
+                  ? `<span class="row-replies">${q.answers.length} odp.</span>`
+                  : `<span class="row-waiting"><span class="dot-wait"></span>czeka</span>`
+              }
+            </div>
+          </button>`
+          )
+          .join("");
+
+        renderInspector(list.find((q) => q.id === state.selectedId));
+      }
+
+      function renderInspector(q) {
+        if (!q) return;
+        inspectorCrumbEl.innerHTML = `${q.semester} / <span>${q.subject}</span> / ${q.code} / Edycja ${q.edition}`;
+
+        const codeHtml = q.codeLines.length
+          ? `
+          <div class="code-box">
+            <div class="code-head">
+              <span>${q.codeHeader} · ${q.codeLang}</span>
+              <button type="button" class="copy-btn" id="copy-code-btn">Kopiuj</button>
+            </div>
+            <div class="code-lines">
+              ${q.codeLines
+                .map(
+                  (ln, idx) => `
+                <div class="c-line">
+                  <span class="c-ln">${String(idx + 1).padStart(2, "0")}</span>
+                  <span class="c-src">${ln}</span>
+                </div>`
+                )
+                .join("")}
+            </div>
+          </div>`
+          : "";
+
+        const answersHtml = q.answers.length
+          ? q.answers
+              .map(
+                (a) => `
+            <article class="answer-item">
+              <div class="answer-top">
+                <span class="answer-author">${a.author} <span class="q-tag ed">${a.edition}</span></span>
+                <span class="answer-when">${a.when}</span>
+              </div>
+              <p class="answer-body">${a.text}</p>
+            </article>`
+              )
+              .join("")
+          : `<div style="padding:10px 0; font-size:13.5px; color:var(--ink-muted);">Brak odpowiedzi — bądź pierwszą osobą, która pomoże.</div>`;
+
+        inspectorContentEl.innerHTML = `
+          <div class="q-tags">
+            <span class="q-tag subj">${q.subject}</span>
+            <span class="q-tag lect">${q.lecturer}</span>
+            <span class="q-tag ed">${q.edition}</span>
+            <span class="q-tag ed">${q.semester}</span>
+          </div>
+          <h1 class="q-title">${q.title}</h1>
+          <div class="q-meta">
+            <span>Autor: <strong>${q.author}</strong></span>
+            <span>Wątek <strong style="font-family:var(--font-mono);">#00${q.id}</strong></span>
+            <span>${q.when}</span>
+          </div>
+          <p class="q-prose">${q.excerpt}</p>
+          ${codeHtml}
+          <hr class="section-rule" />
+          <div class="answers-head">
+            <h2 class="answers-title">Odpowiedzi (${q.answers.length})</h2>
+          </div>
+          ${answersHtml}
+          <div class="reply-box">
+            <textarea id="inline-reply" class="reply-textarea" placeholder="Napisz konkretną odpowiedź albo wklej wskazówkę…"></textarea>
+            <div class="reply-foot">
+              <span>Publikujesz jako: ${getUser().name} (${getUser().edition})</span>
+              <button type="button" class="primary-cta" id="submit-reply-btn">Wyślij odpowiedź</button>
+            </div>
+          </div>`;
+
+        document.getElementById("copy-code-btn")?.addEventListener("click", (e) => {
+          const raw = q.codeLines.map((l) => l.replace(/<[^>]+>/g, "")).join("\n");
+          navigator.clipboard?.writeText(raw).catch(() => {});
+          e.target.textContent = "Skopiowano";
+          setTimeout(() => {
+            e.target.textContent = "Kopiuj";
+          }, 1200);
+        });
+
+        document.getElementById("submit-reply-btn")?.addEventListener("click", () => {
+          const val = document.getElementById("inline-reply")?.value.trim();
+          if (!val) return;
+          const u = getUser();
+          q.answers.push({ author: u.name, edition: u.edition, when: "teraz", text: val });
+          renderAll();
+        });
+      }
+
+      function renderPalette() {
+        paletteBackdrop.classList.toggle("open", state.paletteOpen);
+        if (!state.paletteOpen) return;
+        const needle = state.paletteQuery.trim().toLowerCase();
+        const matches = QUESTIONS.filter(
+          (q) =>
+            !needle ||
+            q.title.toLowerCase().includes(needle) ||
+            q.subject.toLowerCase().includes(needle) ||
+            q.code.toLowerCase().includes(needle) ||
+            q.lecturer.toLowerCase().includes(needle)
+        );
+        if (state.paletteIdx >= matches.length) state.paletteIdx = Math.max(0, matches.length - 1);
+
+        paletteList.innerHTML = matches
+          .map(
+            (m, i) => `
+          <button type="button" class="palette-row ${i === state.paletteIdx ? "active" : ""}" data-qid="${m.id}">
+            <div style="min-width:0;">
+              <div style="font-size:13.5px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${m.title}</div>
+              <div style="font-family:var(--font-mono); font-size:11px; color:var(--ink-muted); margin-top:2px;">${m.code} · ${m.subject} · ${m.lecturer}</div>
+            </div>
+            <span class="count-num">${m.answers.length} odp.</span>
+          </button>`
+          )
+          .join("");
+
+        paletteList.querySelectorAll(".palette-row").forEach((btn) =>
+          btn.addEventListener("click", () => {
+            state.paletteOpen = false;
+            state.scope = "all";
+            state.subject = null;
+            state.edition = null;
+            state.selectedId = Number(btn.dataset.qid);
+            renderAll();
+          })
+        );
+      }
+
+      function openCompose() {
+        const u = getUser();
+        state.composeOpen = true;
+        composeBackdrop.classList.add("open");
+        if (state.subject) document.getElementById("compose-subject").value = state.subject;
+        document.getElementById("compose-ctx").textContent = `${u.name} · ${u.edition} · ${u.semester}`;
+        setTimeout(() => document.getElementById("compose-title").focus(), 40);
+      }
+
+      function renderAll() {
+        renderSidebar();
+        renderFeed();
+        renderPalette();
+      }
+
+      // Listeners
+      scopeNavEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-scope]");
+        if (!btn) return;
+        state.scope = btn.dataset.scope;
+        state.subject = null;
+        renderAll();
+      });
+
+      subjectNavEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-subj]");
+        if (!btn) return;
+        state.subject = state.subject === btn.dataset.subj ? null : btn.dataset.subj;
+        renderAll();
+      });
+
+      editionPillsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-ed]");
+        if (!btn) return;
+        state.edition = btn.dataset.ed || null;
+        renderAll();
+      });
+
+      feedListEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-qid]");
+        if (!btn) return;
+        state.selectedId = Number(btn.dataset.qid);
+        renderAll();
+      });
+
+      sortBtnEl.addEventListener("click", () => {
+        const order = ["newest", "replies", "waiting"];
+        state.sort = order[(order.indexOf(state.sort) + 1) % order.length];
+        renderFeed();
+      });
+
+      document.getElementById("user-cycle-btn").addEventListener("click", () => {
+        state.userIdx = (state.userIdx + 1) % USERS.length;
+        renderAll();
+      });
+
+      document.querySelectorAll(".theme-opt").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          state.theme = btn.dataset.theme;
+          renderSidebar();
+        })
+      );
+
+      document.getElementById("open-palette-btn").addEventListener("click", () => {
+        state.paletteOpen = true;
+        renderPalette();
+        setTimeout(() => paletteInput.focus(), 40);
+      });
+
+      paletteBackdrop.addEventListener("click", (e) => {
+        if (e.target === paletteBackdrop) {
+          state.paletteOpen = false;
+          renderPalette();
+        }
+      });
+
+      paletteInput.addEventListener("input", () => {
+        state.paletteQuery = paletteInput.value;
+        state.paletteIdx = 0;
+        renderPalette();
+      });
+
+      document.getElementById("open-compose-btn").addEventListener("click", openCompose);
+      document.getElementById("close-compose-btn").addEventListener("click", () => {
+        state.composeOpen = false;
+        composeBackdrop.classList.remove("open");
+      });
+
+      document.getElementById("submit-compose-btn").addEventListener("click", () => {
+        const title = document.getElementById("compose-title").value.trim();
+        const subject = document.getElementById("compose-subject").value;
+        const body = document.getElementById("compose-body").value.trim();
+        if (!title || !body) return;
+        const u = getUser();
+        const subObj = SUBJECTS.find((s) => s.name === subject) || SUBJECTS[0];
+        const nextId = Math.max(...QUESTIONS.map((q) => q.id)) + 1;
+        QUESTIONS.unshift({
+          id: nextId,
+          badge: subObj.code,
+          subject,
+          code: `${subObj.code}-${u.edition}`,
+          edition: u.edition,
+          semester: u.semester,
+          lecturer: "dr hab. Adam Kowalczyk",
+          author: u.name,
+          when: "teraz",
+          title,
+          excerpt: body,
+          codeHeader: "",
+          codeLang: "",
+          codeLines: [],
+          answers: []
+        });
+        document.getElementById("compose-title").value = "";
+        document.getElementById("compose-body").value = "";
+        state.composeOpen = false;
+        composeBackdrop.classList.remove("open");
+        state.selectedId = nextId;
+        renderAll();
+      });
+
+      window.addEventListener("keydown", (e) => {
+        const tag = document.activeElement?.tagName;
+        const editing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          state.paletteOpen = !state.paletteOpen;
+          renderPalette();
+          if (state.paletteOpen) setTimeout(() => paletteInput.focus(), 40);
+          return;
+        }
+
+        if (e.key === "Escape") {
+          if (state.paletteOpen) {
+            state.paletteOpen = false;
+            renderPalette();
+          } else if (state.composeOpen) {
+            state.composeOpen = false;
+            composeBackdrop.classList.remove("open");
+          } else if (editing) {
+            document.activeElement.blur();
+          }
+          return;
+        }
+
+        if (state.paletteOpen) {
+          const needle = state.paletteQuery.trim().toLowerCase();
+          const matches = QUESTIONS.filter(
+            (q) => !needle || q.title.toLowerCase().includes(needle) || q.subject.toLowerCase().includes(needle)
+          );
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            state.paletteIdx = Math.min(matches.length - 1, state.paletteIdx + 1);
+            renderPalette();
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            state.paletteIdx = Math.max(0, state.paletteIdx - 1);
+            renderPalette();
+          } else if (e.key === "Enter" && matches[state.paletteIdx]) {
+            e.preventDefault();
+            state.paletteOpen = false;
+            state.scope = "all";
+            state.subject = null;
+            state.selectedId = matches[state.paletteIdx].id;
+            renderAll();
+          }
+          return;
+        }
+
+        if (editing) return;
+
+        const list = getVisibleQuestions();
+        const curIdx = list.findIndex((q) => q.id === state.selectedId);
+
+        if (e.key === "j" || e.key === "ArrowDown") {
+          e.preventDefault();
+          if (list.length) {
+            state.selectedId = list[Math.min(list.length - 1, curIdx + 1)].id;
+            renderFeed();
+          }
+        } else if (e.key === "k" || e.key === "ArrowUp") {
+          e.preventDefault();
+          if (list.length) {
+            state.selectedId = list[Math.max(0, curIdx - 1)].id;
+            renderFeed();
+          }
+        } else if (e.key === "/") {
+          e.preventDefault();
+          state.paletteOpen = true;
+          renderPalette();
+          setTimeout(() => paletteInput.focus(), 40);
+        } else if (e.key.toLowerCase() === "n") {
+          e.preventDefault();
+          openCompose();
+        } else if (e.key.toLowerCase() === "t") {
+          state.theme = state.theme === "dark" ? "light" : "dark";
+          renderSidebar();
+        }
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+.avatar {
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  color: var(--ink);
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.xs {
+  width: 20px;
+  height: 20px;
+  font-size: 9px;
+}
+
+.sm {
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+}
+
+.xl {
+  width: 72px;
+  height: 72px;
+  font-size: 26px;
+  font-family: var(--font-serif);
+  font-weight: 500;
+}
+
+.tone0 { background: var(--avatar-0); }
+.tone1 { background: var(--avatar-1); }
+.tone2 { background: var(--avatar-2); }
+.tone3 { background: var(--avatar-3); }

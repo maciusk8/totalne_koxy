@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Overflow — slop-4 (Spatial Knowledge Canvas)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0D1016;
+      --node: #151922;
+      --node-hi: #1A2130;
+      --drawer: #11151D;
+      --border: rgba(255, 255, 255, 0.10);
+      --border-hi: #3B82F6;
+      --ink: #F1F5F9;
+      --ink-sec: #94A3B8;
+      --ink-muted: #64748B;
+      --blue: #3B82F6;
+      --amber: #F59E0B;
+      --teal: #2DD4BF;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "IBM Plex Sans", sans-serif;
+      font-size: 13.5px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 410px;
+      width: 100%;
+      height: 100vh;
+    }
+
+    /* Spatial Canvas */
+    .canvas-wrap {
+      position: relative;
+      height: 100%;
+      overflow: hidden;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    .hud-bar {
+      position: absolute;
+      top: 16px;
+      left: 18px;
+      right: 18px;
+      z-index: 20;
+      height: 46px;
+      padding: 0 14px;
+      background: rgba(17, 21, 29, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hud-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .hud-filters {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-pill {
+      padding: 4px 10px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--ink-sec);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .hud-pill.active {
+      background: rgba(59, 130, 246, 0.16);
+      border-color: var(--blue);
+      color: #FFFFFF;
+    }
+
+    .edge-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .edge-path {
+      fill: none;
+      stroke: rgba(148, 163, 184, 0.24);
+      stroke-width: 1.5;
+      transition: stroke 160ms ease, stroke-width 160ms ease, opacity 160ms ease;
+    }
+
+    .edge-path.active {
+      stroke: var(--blue);
+      stroke-width: 2.2;
+    }
+
+    .edge-path.dim {
+      opacity: 0.2;
+    }
+
+    .node {
+      position: absolute;
+      z-index: 5;
+      background: var(--node);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      text-align: left;
+      color: inherit;
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease, opacity 140ms ease, box-shadow 140ms ease;
+    }
+
+    .node:hover {
+      background: var(--node-hi);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .node.selected {
+      background: var(--node-hi);
+      border-color: var(--blue);
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.35), 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .node.dim {
+      opacity: 0.32;
+    }
+
+    .node-kicker {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+
+    .node-hub {
+      width: 174px;
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+
+    .node-subj {
+      width: 215px;
+    }
+
+    .node-lect {
+      width: 185px;
+      border-style: dashed;
+    }
+
+    .node-q {
+      width: 395px;
+    }
+
+    .node-title {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+    }
+
+    .node-sub {
+      margin-top: 5px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      color: var(--ink-sec);
+    }
+
+    .wait-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--amber);
+    }
+
+    .canvas-legend {
+      position: absolute;
+      bottom: 14px;
+      left: 18px;
+      z-index: 10;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* Right Inspector Drawer */
+    .inspector {
+      background: var(--drawer);
+      border-left: 1px solid var(--border);
+      height: 100vh;
+      padding: 20px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ins-head {
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .ins-title {
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+    }
+
+    .ins-prose {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--ink-sec);
+    }
+
+    code.inline {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .code-block {
+      background: #090C11;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11.5px;
+      line-height: 1.55;
+      overflow: hidden;
+    }
+
+    .code-head {
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .code-pre {
+      padding: 9px 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #E2E8F0;
+    }
+
+    .kw { color: #7CC4FF; }
+    .tp { color: #67D9BE; }
+    .cm { color: #6B7280; }
+
+    .ans-card {
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .ans-author {
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .ans-text {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink-sec);
+    }
+
+    .reply-box {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .reply-box textarea {
+      width: 100%;
+      min-height: 62px;
+      padding: 9px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      resize: vertical;
+      outline: none;
+    }
+
+    .reply-btn {
+      margin-top: 8px;
+      width: 100%;
+      height: 32px;
+      border: 0;
+      border-radius: 6px;
+      background: var(--blue);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <main class="canvas-wrap" id="canvas-wrap">
+      <header class="hud-bar">
+        <div class="hud-brand">
+          <span style="color:var(--blue);">◆</span>
+          <span>STUDENT OVERFLOW // KNOWLEDGE CANVAS</span>
+        </div>
+        <div class="hud-filters">
+          <button type="button" class="hud-pill active" data-filter="all">Wszystkie (4)</button>
+          <button type="button" class="hud-pill" data-filter="waiting">Bez odpowiedzi (2)</button>
+          <button type="button" class="hud-pill" data-filter="2023">Edycja 2023</button>
+          <span class="hud-pill" style="cursor:default; color:var(--ink);">Jan Kowalski · 2023</span>
+        </div>
+      </header>
+
+      <svg class="edge-layer" id="edge-layer"></svg>
+
+      <!-- Hub Node -->
+      <div class="node node-hub" id="node-hub" style="left: 34px; top: 345px;">
+        <div class="node-kicker"><span>SEMESTER HUB</span><span>S5</span></div>
+        <div class="node-title" style="font-size:17px;">5. semestr</div>
+        <div class="node-sub">3 przedmioty · 4 wątki</div>
+      </div>
+
+      <!-- Lecturer Nodes -->
+      <button type="button" class="node node-lect" id="lect-ak" data-lect="dr hab. Adam Kowalczyk" style="left: 30px; top: 155px;">
+        <div class="node-kicker"><span>LECTURER</span><span>2</span></div>
+        <div class="node-title">dr hab. A. Kowalczyk</div>
+      </button>
+
+      <button type="button" class="node node-lect" id="lect-em" data-lect="dr Ewa Mazur" style="left: 30px; top: 535px;">
+        <div class="node-kicker"><span>LECTURER</span><span>2</span></div>
+        <div class="node-title">dr Ewa Mazur</div>
+      </button>
+
+      <!-- Subject Nodes -->
+      <button type="button" class="node node-subj" id="subj-to" data-subj="Technologie Obiektowe" style="left: 256px; top: 145px;">
+        <div class="node-kicker"><span>SUBJECT</span><span>TO</span></div>
+        <div class="node-title">Technologie Obiektowe</div>
+        <div class="node-sub">2 wątki · Java 21 / Wzorce</div>
+      </button>
+
+      <button type="button" class="node node-subj" id="subj-sk" data-subj="Sieci komputerowe" style="left: 256px; top: 358px;">
+        <div class="node-kicker"><span>SUBJECT</span><span>SK</span></div>
+        <div class="node-title">Sieci komputerowe</div>
+        <div class="node-sub">1 wątek · IPv4 / Maski</div>
+      </button>
+
+      <button type="button" class="node node-subj" id="subj-so" data-subj="Systemy operacyjne" style="left: 256px; top: 560px;">
+        <div class="node-kicker"><span>SUBJECT</span><span>SO</span></div>
+        <div class="node-title">Systemy operacyjne</div>
+        <div class="node-sub">1 wątek · POSIX / C</div>
+      </button>
+
+      <!-- Question Nodes Container -->
+      <div id="question-nodes"></div>
+
+      <div class="canvas-legend">Kliknij węzeł przedmiotu, prowadzącego lub pytania, aby podświetlić ścieżkę zależności.</div>
+    </main>
+
+    <aside class="inspector" id="inspector"></aside>
+  </div>
+
+  <script>
+    (() => {
+      const QUESTIONS = [
+        {
+          id: 5,
+          subjId: "subj-to",
+          lectId: "lect-ak",
+          subject: "Technologie Obiektowe",
+          code: "TO-2023",
+          edition: "2023",
+          lecturer: "dr hab. Adam Kowalczyk",
+          author: "Jan Kowalski",
+          when: "14m temu",
+          x: 535,
+          y: 96,
+          title: "Wzorzec Strategy zamiast switch w kalkulatorze rabatów",
+          excerpt: "Na laboratorium mam przekazać kontekst zamówienia do <code class=\"inline\">DiscountStrategy</code>. Lepiej wstrzykiwać mapę implementacji w Springu czy użyć enuma?",
+          codeName: "DiscountStrategy.java",
+          codeSnippet: `<span class="kw">public sealed interface</span> <span class="tp">DiscountStrategy</span>\n    <span class="kw">permits</span> <span class="tp">StudentDiscount</span>, <span class="tp">SeasonalDiscount</span> {\n  <span class="tp">BigDecimal</span> apply(<span class="tp">OrderContext</span> ctx);\n}`,
+          answers: [
+            { author: "Michał Kaczmarek · 2023", when: "9m temu", text: "Gdy strategie używają serwisów Springa, wstrzyknij Map<String, DiscountStrategy> jako komponenty." },
+            { author: "Anna Nowak · 2023", when: "4m temu", text: "Enum ma sens tylko przy czystych funkcjach bez zależności." }
+          ]
+        },
+        {
+          id: 3,
+          subjId: "subj-to",
+          lectId: "lect-ak",
+          subject: "Technologie Obiektowe",
+          code: "TO-2022",
+          edition: "2022",
+          lecturer: "dr hab. Adam Kowalczyk",
+          author: "Piotr Wiśniewski",
+          when: "1d temu",
+          x: 535,
+          y: 256,
+          title: "Różnica między klasą abstrakcyjną a interfejsem w Java 21",
+          excerpt: "Skoro interfejsy mają metody <code class=\"inline\">default</code> i <code class=\"inline\">private</code>, kiedy nadal warto zadeklarować klasę bazową?",
+          codeName: "Shape.java",
+          codeSnippet: `<span class="kw">public sealed abstract class</span> <span class="tp">Shape</span> {\n  <span class="kw">protected final</span> <span class="tp">String</span> color; <span class="cm">// wspólny stan</span>\n  <span class="kw">public abstract double</span> area();\n}`,
+          answers: []
+        },
+        {
+          id: 4,
+          subjId: "subj-sk",
+          lectId: "lect-em",
+          subject: "Sieci komputerowe",
+          code: "SK-2023",
+          edition: "2023",
+          lecturer: "dr Ewa Mazur",
+          author: "Anna Nowak",
+          when: "2h temu",
+          x: 535,
+          y: 416,
+          title: "Podział podsieci 192.168.10.0/26 — dlaczego broadcast to .63?",
+          excerpt: "Dla maski <code class=\"inline\">255.255.255.192</code> rozumiem blok 64 adresów, ale dlaczego <code class=\"inline\">.0</code> i <code class=\"inline\">.63</code> odpadają?",
+          codeName: "subnet-calc.txt",
+          codeSnippet: `Sieć  : 192.168.10.0  (host bits = 000000)\nHosty : .1 – .62      (62 adresy)\nBcast : 192.168.10.63 (host bits = 111111)`,
+          answers: [
+            { author: "Piotr Wiśniewski · 2022", when: "1h temu", text: "Adres z zerowymi bitami hosta identyfikuje podsieć, a z jedynkami służy do rozgłaszania w L3." }
+          ]
+        },
+        {
+          id: 6,
+          subjId: "subj-so",
+          lectId: "lect-em",
+          subject: "Systemy operacyjne",
+          code: "SO-2023",
+          edition: "2023",
+          lecturer: "dr Ewa Mazur",
+          author: "Jan Kowalski",
+          when: "8m temu",
+          x: 535,
+          y: 576,
+          title: "Proces zombie po fork() i exec() mimo exit(0) dziecka",
+          excerpt: "W <code class=\"inline\">ps aux</code> proces wisi ze statusem <code class=\"inline\">Z+</code>. Czy handler <code class=\"inline\">SIGCHLD</code> potrzebuje pętli <code class=\"inline\">waitpid(-1, ..., WNOHANG)</code>?",
+          codeName: "reap.c",
+          codeSnippet: `<span class="kw">while</span> (waitpid(-1, NULL, WNOHANG) &gt; 0) {\n  <span class="cm">/* zbierz wszystkie zakończone dzieci */</span>\n}`,
+          answers: []
+        }
+      ];
+
+      const state = {
+        selectedQId: 5,
+        filterMode: "all",
+        focusSubj: null,
+        focusLect: null
+      };
+
+      const qNodesEl = document.getElementById("question-nodes");
+      const edgeLayer = document.getElementById("edge-layer");
+      const inspectorEl = document.getElementById("inspector");
+
+      function matchesFilter(q) {
+        if (state.filterMode === "waiting" && q.answers.length !== 0) return false;
+        if (state.filterMode === "2023" && q.edition !== "2023") return false;
+        if (state.focusSubj && q.subject !== state.focusSubj) return false;
+        if (state.focusLect && q.lecturer !== state.focusLect) return false;
+        return true;
+      }
+
+      function renderNodes() {
+        qNodesEl.innerHTML = QUESTIONS.map((q) => {
+          const dim = !matchesFilter(q);
+          const sel = q.id === state.selectedQId;
+          return `
+            <button type="button" id="q-${q.id}" class="node node-q ${sel ? "selected" : ""} ${dim ? "dim" : ""}" data-qid="${q.id}" style="left:${q.x}px; top:${q.y}px;">
+              <div class="node-kicker">
+                <span>#${String(q.id).padStart(3, "0")} · ${q.code} · ${q.edition}</span>
+                ${
+                  q.answers.length
+                    ? `<span style="color:var(--teal);">${q.answers.length} odp.</span>`
+                    : `<span class="wait-dot">● czeka</span>`
+                }
+              </div>
+              <div class="node-title">${q.title}</div>
+              <div class="node-sub">${q.author} · ${q.lecturer}</div>
+            </button>`;
+        }).join("");
+
+        document.querySelectorAll(".node-subj").forEach((el) => {
+          const active = state.focusSubj === el.dataset.subj;
+          el.classList.toggle("selected", active);
+          el.classList.toggle("dim", Boolean(state.focusSubj && !active));
+        });
+        document.querySelectorAll(".node-lect").forEach((el) => {
+          const active = state.focusLect === el.dataset.lect;
+          el.classList.toggle("selected", active);
+          el.classList.toggle("dim", Boolean(state.focusLect && !active));
+        });
+
+        drawEdges();
+        renderInspector();
+      }
+
+      function anchorRight(el) {
+        const r = el.getBoundingClientRect();
+        const p = document.getElementById("canvas-wrap").getBoundingClientRect();
+        return [r.right - p.left, r.top - p.top + r.height / 2];
+      }
+
+      function anchorLeft(el) {
+        const r = el.getBoundingClientRect();
+        const p = document.getElementById("canvas-wrap").getBoundingClientRect();
+        return [r.left - p.left, r.top - p.top + r.height / 2];
+      }
+
+      function bezier(x1, y1, x2, y2) {
+        const dx = Math.abs(x2 - x1) * 0.5;
+        return `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+      }
+
+      function drawEdges() {
+        const hub = document.getElementById("node-hub");
+        const selQ = QUESTIONS.find((q) => q.id === state.selectedQId);
+        const paths = [];
+
+        ["subj-to", "subj-sk", "subj-so"].forEach((sid) => {
+          const sEl = document.getElementById(sid);
+          const [x1, y1] = anchorRight(hub);
+          const [x2, y2] = anchorLeft(sEl);
+          const isAct = selQ?.subjId === sid || state.focusSubj === sEl.dataset.subj;
+          paths.push(`<path class="edge-path ${isAct ? "active" : ""}" d="${bezier(x1, y1, x2, y2)}" />`);
+        });
+
+        QUESTIONS.forEach((q) => {
+          const sEl = document.getElementById(q.subjId);
+          const qEl = document.getElementById(`q-${q.id}`);
+          const [x1, y1] = anchorRight(sEl);
+          const [x2, y2] = anchorLeft(qEl);
+          const isAct = q.id === state.selectedQId;
+          const isDim = !matchesFilter(q);
+          paths.push(`<path class="edge-path ${isAct ? "active" : ""} ${isDim ? "dim" : ""}" d="${bezier(x1, y1, x2, y2)}" />`);
+        });
+
+        edgeLayer.innerHTML = paths.join("");
+      }
+
+      function renderInspector() {
+        const q = QUESTIONS.find((x) => x.id === state.selectedQId) || QUESTIONS[0];
+        const answersHtml = q.answers.length
+          ? q.answers
+              .map(
+                (a) => `
+              <div class="ans-card">
+                <div class="ans-author"><span>${a.author}</span><span style="color:var(--ink-muted); font-family:'JetBrains Mono', monospace; font-size:11px;">${a.when}</span></div>
+                <p class="ans-text">${a.text}</p>
+              </div>`
+              )
+              .join("")
+          : `<div style="padding:10px 0; font-size:13px; color:var(--ink-muted);">Węzeł czeka na pierwszą odpowiedź.</div>`;
+
+        inspectorEl.innerHTML = `
+          <div class="ins-head">
+            <span>NODE #00${q.id} · ${q.code}</span>
+            <span>${q.when}</span>
+          </div>
+          <h1 class="ins-title">${q.title}</h1>
+          <p class="ins-prose">${q.excerpt}</p>
+          <div class="code-block">
+            <div class="code-head"><span>${q.codeName}</span><span>${q.subject}</span></div>
+            <pre class="code-pre">${q.codeSnippet}</pre>
+          </div>
+          <div style="font-family:'JetBrains Mono', monospace; font-size:11.5px; color:var(--ink-muted);">
+            Autor: <span style="color:var(--ink);">${q.author}</span> · Prowadzący: <span style="color:var(--ink);">${q.lecturer}</span>
+          </div>
+          <div>
+            <div style="font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--ink-muted); margin-bottom:6px;">ODPOWIEDZI (${q.answers.length})</div>
+            ${answersHtml}
+          </div>
+          <div class="reply-box">
+            <textarea id="reply-input" placeholder="Dopisz odpowiedź do wybranego węzła…"></textarea>
+            <button type="button" class="reply-btn" id="reply-submit">Dodaj odpowiedź</button>
+          </div>`;
+
+        document.getElementById("reply-submit").addEventListener("click", () => {
+          const val = document.getElementById("reply-input").value.trim();
+          if (!val) return;
+          q.answers.push({ author: "Jan Kowalski · 2023", when: "teraz", text: val });
+          renderNodes();
+        });
+      }
+
+      qNodesEl.addEventListener("click", (e) => {
+        const node = e.target.closest("[data-qid]");
+        if (!node) return;
+        state.selectedQId = Number(node.dataset.qid);
+        renderNodes();
+      });
+
+      document.querySelectorAll(".node-subj").forEach((el) =>
+        el.addEventListener("click", () => {
+          state.focusSubj = state.focusSubj === el.dataset.subj ? null : el.dataset.subj;
+          renderNodes();
+        })
+      );
+
+      document.querySelectorAll(".node-lect").forEach((el) =>
+        el.addEventListener("click", () => {
+          state.focusLect = state.focusLect === el.dataset.lect ? null : el.dataset.lect;
+          renderNodes();
+        })
+      );
+
+      document.querySelectorAll("[data-filter]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          state.filterMode = btn.dataset.filter;
+          document.querySelectorAll("[data-filter]").forEach((b) => b.classList.toggle("active", b === btn));
+          renderNodes();
+        })
+      );
+
+      window.addEventListener("resize", drawEdges);
+      renderNodes();
+    })();
+  </script>
+</body>
+</html>
