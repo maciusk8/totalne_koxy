@@ -10,7 +10,7 @@ Cały backend to autorski kod kraftowy, frontend został wygenerowany przy pomoc
 ## Wymagania
 
 - **Docker** + **Docker Compose** (PostgreSQL 16)
-- **Java 21** (backend Spring Boot — w `backend/` jest wrapper `./gradlew`)
+- **Java 25** (backend Spring Boot — w `backend/` jest wrapper `./gradlew`)
 - **Bun** (zalecany) lub **Node.js 20+ z npm** (frontend React/Vite)
 - **Python 3** (lokalny podgląd makiet z `ux_slop/`)
 
