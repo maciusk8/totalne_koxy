@@ -1,12 +1,12 @@
 package com.koxy.peerlearning.qualifier.type;
 
+import com.koxy.peerlearning.api.generated.model.AllQualifierTypesDto;
+import com.koxy.peerlearning.api.generated.model.CreateQualifierForTypeRequest;
+import com.koxy.peerlearning.api.generated.model.CreateQualifierTypeRequest;
+import com.koxy.peerlearning.api.generated.model.QualifierTypeDto;
 import com.koxy.peerlearning.exception.EntityAlreadyExistsException;
 import com.koxy.peerlearning.qualifier.Qualifier;
 import com.koxy.peerlearning.qualifier.QualifierRepository;
-import com.koxy.peerlearning.qualifier.type.dto.AllQualifierTypesDTO;
-import com.koxy.peerlearning.qualifier.type.dto.PostQualifierToQualifiersTypesRq;
-import com.koxy.peerlearning.qualifier.type.dto.QualifierTypeDTO;
-import com.koxy.peerlearning.qualifier.type.dto.QualifierTypeRq;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,15 +28,16 @@ public class QualifierTypeService {
     }
 
     @Transactional
-    public QualifierTypeDTO save(QualifierTypeRq rq) {
-        if (qualifierTypeRepository.existsByNameIgnoreCase(rq.name())) {
+    public QualifierTypeDto save(CreateQualifierTypeRequest rq) {
+        String name = rq.name().trim();
+        if (qualifierTypeRepository.existsByNameIgnoreCase(name)) {
             throw new EntityAlreadyExistsException("QualifierType already exists");
         }
-        return qualifierTypeMapper.toDTO(qualifierTypeRepository.save(new QualifierType(rq.name())));
+        return qualifierTypeMapper.toDTO(qualifierTypeRepository.save(new QualifierType(name)));
     }
 
     @Transactional(readOnly = true)
-    public QualifierTypeDTO get(long id) {
+    public QualifierTypeDto get(long id) {
         return qualifierTypeRepository
                 .findById(id)
                 .map(qualifierTypeMapper::toDTO)
@@ -44,8 +45,8 @@ public class QualifierTypeService {
     }
 
     @Transactional(readOnly = true)
-    public AllQualifierTypesDTO getAll() {
-        return new AllQualifierTypesDTO(
+    public AllQualifierTypesDto getAll() {
+        return new AllQualifierTypesDto(
                 qualifierTypeRepository
                         .findAll()
                         .stream()
@@ -53,17 +54,19 @@ public class QualifierTypeService {
                         .toList()
         );
     }
+
     @Transactional
-    public QualifierTypeDTO saveQualifier(long qualifierTypeId, PostQualifierToQualifiersTypesRq rq) {
+    public QualifierTypeDto saveQualifier(long qualifierTypeId, CreateQualifierForTypeRequest rq) {
+        String name = rq.name().trim();
         QualifierType type = qualifierTypeRepository
                 .findById(qualifierTypeId)
                 .orElseThrow(() -> new EntityNotFoundException("QualifierType not found"));
 
-        if (qualifierRepository.existsByNameIgnoreCaseAndType(rq.name(), type)) {
+        if (qualifierRepository.existsByNameIgnoreCaseAndType(name, type)) {
             throw new EntityAlreadyExistsException("Qualifier already exists for this type");
         }
 
-        Qualifier saved = qualifierRepository.save(new Qualifier(rq.name(), type));
+        Qualifier saved = qualifierRepository.save(new Qualifier(name, type));
 
         type.addQualifier(saved);
 

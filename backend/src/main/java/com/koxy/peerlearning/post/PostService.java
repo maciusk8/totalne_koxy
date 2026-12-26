@@ -1,8 +1,8 @@
 package com.koxy.peerlearning.post;
 
+import com.koxy.peerlearning.api.generated.model.CreatePostRequest;
+import com.koxy.peerlearning.api.generated.model.PostDto;
 import com.koxy.peerlearning.exception.ForbiddenActionException;
-import com.koxy.peerlearning.post.dto.CreatePostRequest;
-import com.koxy.peerlearning.post.dto.PostDTO;
 import com.koxy.peerlearning.qualifier.Qualifier;
 import com.koxy.peerlearning.qualifier.QualifierRepository;
 import com.koxy.peerlearning.user.AppUser;
@@ -85,7 +85,7 @@ public class PostService {
     }
 
     @Transactional
-    public PostDTO create(CreatePostRequest request, long userId) {
+    public PostDto create(CreatePostRequest request, long userId) {
         AppUser currentUser = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException(USER_NOT_FOUND_MESSAGE.formatted(userId)));
 

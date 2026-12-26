@@ -1,13 +1,13 @@
 package com.koxy.peerlearning.user;
 
-import com.koxy.peerlearning.user.dto.AppUserDTO;
+import com.koxy.peerlearning.api.generated.model.AppUserDto;
 import org.springframework.stereotype.Component;
 
 @Component
 public class AppUserMapper {
 
-    public AppUserDTO toDTO(AppUser user) {
-        return new AppUserDTO(
+    public AppUserDto toDTO(AppUser user) {
+        return new AppUserDto(
                 user.getId(),
                 user.getFirstName(),
                 user.getLastName(),

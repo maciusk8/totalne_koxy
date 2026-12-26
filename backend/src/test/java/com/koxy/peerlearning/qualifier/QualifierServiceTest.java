@@ -1,6 +1,6 @@
 package com.koxy.peerlearning.qualifier;
 
-import com.koxy.peerlearning.qualifier.dto.QualifierDTO;
+import com.koxy.peerlearning.api.generated.model.QualifierDto;
 import com.koxy.peerlearning.qualifier.type.QualifierType;
 import com.koxy.peerlearning.qualifier.type.QualifierTypeMapper;
 import org.junit.jupiter.api.Test;
@@ -35,11 +35,11 @@ class QualifierServiceTest {
         when(qualifierRepository.findAll()).thenReturn(List.of(qualifier));
 
         // when
-        List<QualifierDTO> result = qualifierService.getAll();
+        List<QualifierDto> result = qualifierService.getAll();
 
         // then
         assertEquals(1, result.size());
-        assertEquals("Adam Kowalczyk", result.get(0).getName());
-        assertEquals("LECTURER", result.get(0).getType().name());
+        assertEquals("Adam Kowalczyk", result.get(0).name());
+        assertEquals("LECTURER", result.get(0).type().name());
     }
 }

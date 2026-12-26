@@ -1,0 +1,60 @@
+openapi: 3.0.3
+info:
+  title: Student Overflow API
+  version: 1.0.0
+  description: Single Source of Truth API contract for Student Overflow (peerlearning).
+
+paths:
+  /posts:
+    $ref: './paths/posts.yaml#/posts'
+  /posts/{id}:
+    $ref: './paths/posts.yaml#/postById'
+  /posts/{postId}/answers:
+    $ref: './paths/posts.yaml#/postAnswers'
+  /qualifiers:
+    $ref: './paths/qualifiers.yaml#/qualifiers'
+  /qualifier-types:
+    $ref: './paths/qualifier-types.yaml#/qualifierTypes'
+  /qualifier-types/{id}:
+    $ref: './paths/qualifier-types.yaml#/qualifierTypeById'
+  /qualifier-types/{typeId}/qualifiers:
+    $ref: './paths/qualifier-types.yaml#/qualifierTypeQualifiers'
+  /users:
+    $ref: './paths/users.yaml#/users'
+  /users/{id}:
+    $ref: './paths/users.yaml#/userById'
+
+components:
+  schemas:
+    AppUserDTO:
+      $ref: './dto/user.yaml#/AppUserDTO'
+    CreateUserRequest:
+      $ref: './dto/user.yaml#/CreateUserRequest'
+    QualifierItemDTO:
+      $ref: './dto/qualifier.yaml#/QualifierItemDTO'
+    QualifierTypeDTO:
+      $ref: './dto/qualifier.yaml#/QualifierTypeDTO'
+    AllQualifierTypesDTO:
+      $ref: './dto/qualifier.yaml#/AllQualifierTypesDTO'
+    CreateQualifierTypeRequest:
+      $ref: './dto/qualifier.yaml#/CreateQualifierTypeRequest'
+    CreateQualifierForTypeRequest:
+      $ref: './dto/qualifier.yaml#/CreateQualifierForTypeRequest'
+    QualifierDTO:
+      $ref: './dto/qualifier.yaml#/QualifierDTO'
+    PostDTO:
+      $ref: './dto/post.yaml#/PostDTO'
+    AnswerDTO:
+      $ref: './dto/post.yaml#/AnswerDTO'
+    PostDetailsDTO:
+      $ref: './dto/post.yaml#/PostDetailsDTO'
+    CreatePostRequest:
+      $ref: './dto/post.yaml#/CreatePostRequest'
+    CreateAnswerRequest:
+      $ref: './dto/post.yaml#/CreateAnswerRequest'
+    SortCriteria:
+      $ref: './dto/post.yaml#/SortCriteria'
+    SortType:
+      $ref: './dto/post.yaml#/SortType'
+    ProblemDetail:
+      $ref: './dto/common.yaml#/ProblemDetail'

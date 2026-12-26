@@ -1,6 +1,6 @@
 package com.koxy.peerlearning.qualifier;
 
-import com.koxy.peerlearning.qualifier.dto.QualifierDTO;
+import com.koxy.peerlearning.api.generated.model.QualifierDto;
 import com.koxy.peerlearning.qualifier.type.QualifierTypeRepository;
 import org.springframework.stereotype.Service;
 
@@ -24,7 +24,7 @@ public class QualifierService {
         this.qualifierMapper = qualifierMapper;
     }
 
-    public List<QualifierDTO> getAll() {
+    public List<QualifierDto> getAll() {
         return qualifierRepository.findAll().stream().map(qualifierMapper::toDTO).toList();
     }
 }

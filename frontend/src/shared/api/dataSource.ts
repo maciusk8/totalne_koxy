@@ -1,4 +1,6 @@
+import { apiClient, unwrapResponse } from './apiClient';
 import { httpRequest } from './httpClient';
+import type { components } from './generated/schema';
 import type {
   AddQualifierToTypePayload,
   Answer,
@@ -13,64 +15,13 @@ import type {
   QualifierTypeName,
 } from '@/shared/types/domain';
 
-interface QualifierDTO {
-  id: number;
-  name: string;
-  type: { id: number; name: QualifierTypeName };
-}
-
-interface AppUserDTO {
-  id: number;
-  firstName: string;
-  lastName: string;
-  editionId: number | null;
-  edition: string | null;
-  currentSemesterId: number | null;
-  currentSemester: string | null;
-}
-
-interface PostDTO {
-  id: number;
-  user: AppUserDTO;
-  title: string;
-  body: string;
-  createdAt: string;
-  updatedAt: string | null;
-  answerCount: number;
-  qualifiers: QualifierDTO[];
-}
-
-interface AnswerDTO {
-  id: number;
-  postId?: number;
-  userId: number;
-  data: string;
-  createdAt: string;
-  updatedAt: string | null;
-}
-
-interface PostDetailsDTO {
-  post: PostDTO;
-  answers: AnswerDTO[];
-}
-
-interface QualifierTypeItemDTO {
-  id: number;
-  name: string;
-}
-
-interface QualifierTypeWithItemsDTO {
-  id: number;
-  name: string;
-  qualifiers: QualifierTypeItemDTO[];
-}
-
-interface AllQualifierTypesDTO {
-  types: QualifierTypeWithItemsDTO[];
-}
+type QualifierDTO = components['schemas']['QualifierDTO'];
+type AppUserDTO = components['schemas']['AppUserDTO'];
+type PostDTO = components['schemas']['PostDTO'];
+type AnswerDTO = components['schemas']['AnswerDTO'];
 
 function mapQualifier(dto: QualifierDTO): Qualifier {
-  return { id: dto.id, name: dto.name, type: dto.type.name };
+  return { id: dto.id, name: dto.name, type: dto.type.name as QualifierTypeName };
 }
 
 function mapUser(dto: AppUserDTO): AppUser {
@@ -78,8 +29,8 @@ function mapUser(dto: AppUserDTO): AppUser {
     id: dto.id,
     firstName: dto.firstName,
     lastName: dto.lastName,
-    editionId: dto.editionId,
-    currentSemesterId: dto.currentSemesterId,
+    editionId: dto.editionId ?? null,
+    currentSemesterId: dto.currentSemesterId ?? null,
     createdAt: '',
   };
 }
@@ -90,30 +41,31 @@ function mapPost(dto: PostDTO): Post {
     userId: dto.user.id,
     title: dto.title,
     data: dto.body,
-    qualifierIds: dto.qualifiers ? dto.qualifiers.map((q) => q.id) : [],
+    qualifierIds: dto.qualifiers.map((q) => q.id),
     answerCount: dto.answerCount,
     createdAt: dto.createdAt,
-    updatedAt: dto.updatedAt,
+    updatedAt: dto.updatedAt ?? null,
   };
 }
 
 function mapAnswer(dto: AnswerDTO, fallbackPostId: number): Answer {
   return {
     id: dto.id,
-    postId: dto.postId ?? fallbackPostId,
+    postId: fallbackPostId,
     userId: dto.userId,
     data: dto.data,
     createdAt: dto.createdAt,
-    updatedAt: dto.updatedAt,
+    updatedAt: dto.updatedAt ?? null,
   };
 }
 
 export const dataSource = {
   getQualifiers: async (): Promise<Qualifier[]> => {
-    const dtos = await httpRequest<QualifierDTO[]>('/qualifiers');
+    const dtos = unwrapResponse(await apiClient.GET('/qualifiers'));
     return dtos.map(mapQualifier);
   },
 
+  // TODO(openapi): endpoint not yet implemented on backend
   createQualifier: async (payload: CreateQualifierPayload): Promise<Qualifier> => {
     const dto = await httpRequest<QualifierDTO>('/qualifiers', {
       method: 'POST',
@@ -123,30 +75,34 @@ export const dataSource = {
   },
 
   getQualifierTypes: async (): Promise<QualifierTypeGroup[]> => {
-    const dto = await httpRequest<AllQualifierTypesDTO>('/qualifier-types');
-    return dto.types ?? [];
+    const dto = unwrapResponse(await apiClient.GET('/qualifier-types'));
+    return dto.types;
   },
 
   addQualifierToType: async (payload: AddQualifierToTypePayload): Promise<QualifierTypeGroup> => {
-    return httpRequest<QualifierTypeWithItemsDTO>(`/qualifier-types/${payload.typeId}/qualifiers`, {
-      method: 'POST',
-      body: JSON.stringify({ name: payload.name }),
-    });
+    return unwrapResponse(
+      await apiClient.POST('/qualifier-types/{typeId}/qualifiers', {
+        params: { path: { typeId: payload.typeId } },
+        body: { name: payload.name },
+      }),
+    );
   },
 
   getUsers: async (): Promise<AppUser[]> => {
-    const dtos = await httpRequest<AppUserDTO[]>('/users');
+    const dtos = unwrapResponse(await apiClient.GET('/users'));
     return dtos.map(mapUser);
   },
 
   createUser: async (payload: CreateUserPayload): Promise<AppUser> => {
-    const dto = await httpRequest<AppUserDTO>('/users', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    });
+    const dto = unwrapResponse(
+      await apiClient.POST('/users', {
+        body: payload,
+      }),
+    );
     return mapUser(dto);
   },
 
+  // TODO(openapi): endpoint not yet implemented on backend
   updateUserSemester: async (userId: number, semesterId: number | null): Promise<AppUser> => {
     const dto = await httpRequest<AppUserDTO>(`/users/${userId}/semester`, {
       method: 'PATCH',
@@ -156,41 +112,53 @@ export const dataSource = {
   },
 
   getPosts: async (): Promise<Post[]> => {
-    const dtos = await httpRequest<PostDTO[]>('/posts');
+    const dtos = unwrapResponse(await apiClient.GET('/posts'));
     return dtos.map(mapPost);
   },
 
   getPostById: async (postId: number): Promise<Post | null> => {
-    const dto = await httpRequest<PostDetailsDTO>(`/posts/${postId}`);
+    const dto = unwrapResponse(
+      await apiClient.GET('/posts/{id}', {
+        params: { path: { id: postId } },
+      }),
+    );
     return mapPost(dto.post);
   },
 
   createPost: async (payload: CreatePostPayload): Promise<Post> => {
-    const dto = await httpRequest<PostDTO>('/posts', {
-      method: 'POST',
-      headers: { 'X-User-Id': String(payload.userId) },
-      body: JSON.stringify({
-        title: payload.title,
-        body: payload.data,
-        qualifierIds: payload.qualifierIds,
+    const dto = unwrapResponse(
+      await apiClient.POST('/posts', {
+        params: { header: { 'X-User-Id': payload.userId } },
+        body: {
+          title: payload.title,
+          body: payload.data,
+          qualifierIds: payload.qualifierIds,
+        },
       }),
-    });
+    );
     return mapPost(dto);
   },
 
   getAnswersByPostId: async (postId: number): Promise<Answer[]> => {
-    const dto = await httpRequest<PostDetailsDTO>(`/posts/${postId}`);
-    return (dto.answers ?? []).map((answer) => mapAnswer(answer, postId));
+    const dto = unwrapResponse(
+      await apiClient.GET('/posts/{id}', {
+        params: { path: { id: postId } },
+      }),
+    );
+    return dto.answers.map((answer) => mapAnswer(answer, postId));
   },
 
+  // TODO(openapi): endpoint not yet implemented on backend
   getAnswersByUserId: (userId: number): Promise<Answer[]> =>
     httpRequest<Answer[]>(`/users/${userId}/answers`),
 
   createAnswer: async (payload: CreateAnswerPayload): Promise<Answer> => {
-    const dto = await httpRequest<AnswerDTO>(`/posts/${payload.postId}/answers`, {
-      method: 'POST',
-      body: JSON.stringify({ userId: payload.userId, data: payload.data }),
-    });
+    const dto = unwrapResponse(
+      await apiClient.POST('/posts/{postId}/answers', {
+        params: { path: { postId: payload.postId } },
+        body: { userId: payload.userId, data: payload.data },
+      }),
+    );
     return mapAnswer(dto, payload.postId);
   },
 };

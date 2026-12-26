@@ -1,18 +1,15 @@
 package com.koxy.peerlearning.user;
 
-import com.koxy.peerlearning.user.dto.AppUserDTO;
-import com.koxy.peerlearning.user.dto.CreateUserRequest;
-import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import com.koxy.peerlearning.api.generated.api.UsersApi;
+import com.koxy.peerlearning.api.generated.model.AppUserDto;
+import com.koxy.peerlearning.api.generated.model.CreateUserRequest;
+import jakarta.persistence.EntityNotFoundException;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
-@RequestMapping("/users")
-public class AppUserController {
+public class AppUserController implements UsersApi {
     private final AppUserService appUserService;
     private final AppUserMapper appUserMapper;
 
@@ -21,20 +18,20 @@ public class AppUserController {
         this.appUserMapper = appUserMapper;
     }
 
-    @GetMapping
-    public List<AppUserDTO> getUsers() {
+    @Override
+    public List<AppUserDto> getUsers() {
         return this.appUserService.getAllUsers().stream().map(appUserMapper::toDTO).toList();
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<AppUserDTO> getUser(@PathVariable("id") long id) {
-        Optional<AppUserDTO> user = this.appUserService.getUserById(id).map(appUserMapper::toDTO);
-        return ResponseEntity.of(user);
+    @Override
+    public AppUserDto getUser(Long id) {
+        return this.appUserService.getUserById(id)
+                .map(appUserMapper::toDTO)
+                .orElseThrow(() -> new EntityNotFoundException("User " + id + " not found"));
     }
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public AppUserDTO loginOrCreate(@RequestBody CreateUserRequest request) {
-        return appUserMapper.toDTO(this.appUserService.findOrCreate(request));
+    @Override
+    public AppUserDto loginOrCreateUser(CreateUserRequest body) {
+        return appUserMapper.toDTO(this.appUserService.findOrCreate(body));
     }
 }

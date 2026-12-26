@@ -1,8 +1,8 @@
 package com.koxy.peerlearning.user;
 
+import com.koxy.peerlearning.api.generated.model.CreateUserRequest;
 import com.koxy.peerlearning.qualifier.Qualifier;
 import com.koxy.peerlearning.qualifier.QualifierRepository;
-import com.koxy.peerlearning.user.dto.CreateUserRequest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

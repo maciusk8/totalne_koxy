@@ -1,6 +1,7 @@
 package com.koxy.peerlearning.qualifier.type;
 
-import com.koxy.peerlearning.qualifier.type.dto.QualifierTypeDTO;
+import com.koxy.peerlearning.api.generated.model.QualifierItemDto;
+import com.koxy.peerlearning.api.generated.model.QualifierTypeDto;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -8,12 +9,12 @@ import java.util.List;
 @Component
 public class QualifierTypeMapper {
 
-    public QualifierTypeDTO toDTO(QualifierType type) {
-        List<QualifierTypeDTO.QualifierItem> items = type.getQualifiers() == null
+    public QualifierTypeDto toDTO(QualifierType type) {
+        List<QualifierItemDto> items = type.getQualifiers() == null
                 ? List.of()
                 : type.getQualifiers().stream()
-                        .map(q -> new QualifierTypeDTO.QualifierItem(q.getId(), q.getName()))
+                        .map(q -> new QualifierItemDto(q.getId(), q.getName()))
                         .toList();
-        return new QualifierTypeDTO(type.getId(), type.getName(), items);
+        return new QualifierTypeDto(type.getId(), type.getName(), items);
     }
 }

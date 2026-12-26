@@ -1,0 +1,67 @@
+users:
+  get:
+    operationId: getUsers
+    tags:
+      - Users
+    summary: List all users
+    responses:
+      '200':
+        description: List of users
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '../dto/user.yaml#/AppUserDTO'
+
+  post:
+    operationId: loginOrCreateUser
+    tags:
+      - Users
+    summary: Find existing user by name or create a new user
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../dto/user.yaml#/CreateUserRequest'
+    responses:
+      '201':
+        description: Existing or newly created user
+        content:
+          application/json:
+            schema:
+              $ref: '../dto/user.yaml#/AppUserDTO'
+      '400':
+        description: Invalid request body or missing qualifier
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+
+userById:
+  get:
+    operationId: getUser
+    tags:
+      - Users
+    summary: Get a user by ID
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '200':
+        description: User details
+        content:
+          application/json:
+            schema:
+              $ref: '../dto/user.yaml#/AppUserDTO'
+      '404':
+        description: User not found
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'

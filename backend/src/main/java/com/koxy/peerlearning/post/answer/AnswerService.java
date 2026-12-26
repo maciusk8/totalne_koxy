@@ -1,9 +1,9 @@
 package com.koxy.peerlearning.post.answer;
 
+import com.koxy.peerlearning.api.generated.model.AnswerDto;
+import com.koxy.peerlearning.api.generated.model.CreateAnswerRequest;
 import com.koxy.peerlearning.post.Post;
 import com.koxy.peerlearning.post.PostRepository;
-import com.koxy.peerlearning.post.answer.dto.AnswerDTO;
-import com.koxy.peerlearning.post.answer.dto.AnswerRq;
 import com.koxy.peerlearning.user.AppUser;
 import com.koxy.peerlearning.user.AppUserRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -30,7 +30,7 @@ public class AnswerService {
     }
 
     @Transactional
-    public AnswerDTO save(long postId, AnswerRq rq) {
+    public AnswerDto save(long postId, CreateAnswerRequest rq) {
         Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new EntityNotFoundException("Post not found"));
 

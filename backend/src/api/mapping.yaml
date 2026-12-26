@@ -1,0 +1,15 @@
+openapi-processor-mapping: v14
+
+options:
+  package-names:
+    base: com.koxy.peerlearning.api.generated
+  model-type: record
+  bean-validation: jakarta
+  format-code: false
+  target-dir:
+    layout: standard
+
+map:
+  types:
+    - type: array => java.util.List
+    - type: string:date-time => java.time.OffsetDateTime

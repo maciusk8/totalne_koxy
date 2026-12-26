@@ -1,8 +1,8 @@
 package com.koxy.peerlearning.post;
 
+import com.koxy.peerlearning.api.generated.model.PostDetailsDto;
+import com.koxy.peerlearning.api.generated.model.PostDto;
 import com.koxy.peerlearning.post.answer.AnswerMapper;
-import com.koxy.peerlearning.post.dto.PostDTO;
-import com.koxy.peerlearning.post.dto.PostDetailsDTO;
 import com.koxy.peerlearning.qualifier.QualifierMapper;
 import com.koxy.peerlearning.user.AppUserMapper;
 import org.springframework.stereotype.Component;
@@ -24,8 +24,8 @@ public class PostMapper {
         this.answerMapper = answerMapper;
     }
 
-    public PostDTO toDTO(Post post) {
-        return new PostDTO(
+    public PostDto toDTO(Post post) {
+        return new PostDto(
                 post.getId(),
                 appUserMapper.toDTO(post.getUser()),
                 post.getTitle(),
@@ -37,8 +37,8 @@ public class PostMapper {
         );
     }
 
-    public PostDetailsDTO toDetailsDTO(Post post) {
-        return new PostDetailsDTO(
+    public PostDetailsDto toDetailsDTO(Post post) {
+        return new PostDetailsDto(
                 toDTO(post),
                 post.getAnswers().stream().map(answerMapper::toDTO).toList()
         );

@@ -1,49 +1,38 @@
 package com.koxy.peerlearning.qualifier.type;
 
-import com.koxy.peerlearning.qualifier.type.dto.AllQualifierTypesDTO;
-import com.koxy.peerlearning.qualifier.type.dto.PostQualifierToQualifiersTypesRq;
-import com.koxy.peerlearning.qualifier.type.dto.QualifierTypeDTO;
-import com.koxy.peerlearning.qualifier.type.dto.QualifierTypeRq;
-import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import com.koxy.peerlearning.api.generated.api.QualifierTypesApi;
+import com.koxy.peerlearning.api.generated.model.AllQualifierTypesDto;
+import com.koxy.peerlearning.api.generated.model.CreateQualifierForTypeRequest;
+import com.koxy.peerlearning.api.generated.model.CreateQualifierTypeRequest;
+import com.koxy.peerlearning.api.generated.model.QualifierTypeDto;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/qualifier-types")
-public class QualifierTypeController {
+public class QualifierTypeController implements QualifierTypesApi {
     private final QualifierTypeService qualifierTypeService;
 
     public QualifierTypeController(QualifierTypeService qualifierTypeService) {
         this.qualifierTypeService = qualifierTypeService;
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<QualifierTypeDTO> getQualifierType(@PathVariable long id) {
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(qualifierTypeService.get(id));
+    @Override
+    public QualifierTypeDto getQualifierType(Long id) {
+        return qualifierTypeService.get(id);
     }
 
-    @GetMapping
-    public ResponseEntity<AllQualifierTypesDTO> getAllQualifierTypes() {
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(qualifierTypeService.getAll());
+    @Override
+    public AllQualifierTypesDto getAllQualifierTypes() {
+        return qualifierTypeService.getAll();
     }
 
-    @PostMapping
-    public ResponseEntity<QualifierTypeDTO> postQualifierType(@Valid @RequestBody QualifierTypeRq rq) {
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(qualifierTypeService.save(rq));
+    @Override
+    public QualifierTypeDto createQualifierType(CreateQualifierTypeRequest body) {
+        return qualifierTypeService.save(body);
     }
 
     //qualifier cannot be created without qualifier type
-    @PostMapping("/{typeId}/qualifiers")
-    public ResponseEntity<QualifierTypeDTO> postQualifierToQualifierType(@PathVariable long typeId, @Valid @RequestBody PostQualifierToQualifiersTypesRq rq) {
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(qualifierTypeService.saveQualifier(typeId, rq));
+    @Override
+    public QualifierTypeDto addQualifierToType(Long typeId, CreateQualifierForTypeRequest body) {
+        return qualifierTypeService.saveQualifier(typeId, body);
     }
 }

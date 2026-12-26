@@ -1,6 +1,6 @@
 package com.koxy.peerlearning.qualifier;
 
-import com.koxy.peerlearning.qualifier.dto.QualifierDTO;
+import com.koxy.peerlearning.api.generated.model.QualifierDto;
 import com.koxy.peerlearning.qualifier.type.QualifierTypeMapper;
 import org.springframework.stereotype.Component;
 
@@ -13,8 +13,8 @@ public class QualifierMapper {
         this.qualifierTypeMapper = qualifierTypeMapper;
     }
 
-    public QualifierDTO toDTO(Qualifier qualifier) {
-        return new QualifierDTO(
+    public QualifierDto toDTO(Qualifier qualifier) {
+        return new QualifierDto(
                 qualifier.getId(),
                 qualifier.getName(),
                 qualifierTypeMapper.toDTO(qualifier.getType())

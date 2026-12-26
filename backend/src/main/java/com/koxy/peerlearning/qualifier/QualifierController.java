@@ -1,24 +1,21 @@
 package com.koxy.peerlearning.qualifier;
 
-import com.koxy.peerlearning.qualifier.dto.CreateQualifierRequest;
-import com.koxy.peerlearning.qualifier.dto.QualifierDTO;
-import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.*;
+import com.koxy.peerlearning.api.generated.api.QualifiersApi;
+import com.koxy.peerlearning.api.generated.model.QualifierDto;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/qualifiers")
-public class QualifierController {
+public class QualifierController implements QualifiersApi {
     private final QualifierService qualifierService;
 
     public QualifierController(QualifierService qualifierService) {
         this.qualifierService = qualifierService;
     }
 
-    @GetMapping
-    public List<QualifierDTO> getAll() {
+    @Override
+    public List<QualifierDto> getAllQualifiers() {
         return qualifierService.getAll();
     }
 }

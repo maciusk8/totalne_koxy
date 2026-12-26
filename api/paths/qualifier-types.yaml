@@ -1,0 +1,116 @@
+qualifierTypes:
+  get:
+    operationId: getAllQualifierTypes
+    tags:
+      - QualifierTypes
+    summary: List all qualifier types with their qualifiers
+    responses:
+      '200':
+        description: All qualifier types
+        content:
+          application/json:
+            schema:
+              $ref: '../dto/qualifier.yaml#/AllQualifierTypesDTO'
+
+  post:
+    operationId: createQualifierType
+    tags:
+      - QualifierTypes
+    summary: Create a new qualifier type
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../dto/qualifier.yaml#/CreateQualifierTypeRequest'
+    responses:
+      '201':
+        description: Created qualifier type
+        content:
+          application/json:
+            schema:
+              $ref: '../dto/qualifier.yaml#/QualifierTypeDTO'
+      '400':
+        description: Invalid request body
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+      '409':
+        description: Qualifier type already exists
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+
+qualifierTypeById:
+  get:
+    operationId: getQualifierType
+    tags:
+      - QualifierTypes
+    summary: Get a qualifier type by ID
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '200':
+        description: Qualifier type details
+        content:
+          application/json:
+            schema:
+              $ref: '../dto/qualifier.yaml#/QualifierTypeDTO'
+      '404':
+        description: Qualifier type not found
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+
+qualifierTypeQualifiers:
+  post:
+    operationId: addQualifierToType
+    tags:
+      - QualifierTypes
+    summary: Add a qualifier to an existing qualifier type
+    parameters:
+      - name: typeId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../dto/qualifier.yaml#/CreateQualifierForTypeRequest'
+    responses:
+      '201':
+        description: Updated qualifier type containing the newly created qualifier
+        content:
+          application/json:
+            schema:
+              $ref: '../dto/qualifier.yaml#/QualifierTypeDTO'
+      '400':
+        description: Invalid request body
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+      '404':
+        description: Qualifier type not found
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+      '409':
+        description: Qualifier already exists for this type
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'

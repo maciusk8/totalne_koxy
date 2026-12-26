@@ -1,9 +1,9 @@
 package com.koxy.peerlearning.post;
 
+import com.koxy.peerlearning.api.generated.model.CreatePostRequest;
+import com.koxy.peerlearning.api.generated.model.PostDto;
 import com.koxy.peerlearning.exception.ForbiddenActionException;
 import com.koxy.peerlearning.post.answer.AnswerMapper;
-import com.koxy.peerlearning.post.dto.CreatePostRequest;
-import com.koxy.peerlearning.post.dto.PostDTO;
 import com.koxy.peerlearning.qualifier.Qualifier;
 import com.koxy.peerlearning.qualifier.QualifierMapper;
 import com.koxy.peerlearning.qualifier.QualifierRepository;
@@ -62,13 +62,13 @@ class PostServiceTest {
         when(postRepository.save(any(Post.class))).thenAnswer(inv -> inv.getArgument(0));
 
         // when
-        PostDTO result = postService.create(request, 1L);
+        PostDto result = postService.create(request, 1L);
 
         // then
         assertEquals("Pytanie", result.title());
         assertEquals("Treść pytania", result.body());
         assertEquals(1, result.qualifiers().size());
-        assertEquals("Technologie Obiektowe", result.qualifiers().get(0).getName());
+        assertEquals("Technologie Obiektowe", result.qualifiers().get(0).name());
         verify(postRepository).save(any(Post.class));
     }
 

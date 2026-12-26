@@ -29,6 +29,9 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Verify generated OpenAPI types are up to date
+        run: bun run api:generate && git diff --exit-code src/shared/api/generated/schema.d.ts
+
       - name: Typecheck
         run: bun run typecheck
 

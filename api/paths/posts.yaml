@@ -1,0 +1,203 @@
+posts:
+  get:
+    operationId: getAllPosts
+    tags:
+      - Posts
+    summary: List all posts with optional qualifier filters and sorting
+    parameters:
+      - name: subjectQids
+        in: query
+        required: false
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+      - name: lecturerQids
+        in: query
+        required: false
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+      - name: editionQids
+        in: query
+        required: false
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+      - name: sortCriteria
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+            - creation_date
+            - update_date
+            - answers
+          default: answers
+      - name: sortType
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+            - desc
+            - asc
+          default: desc
+    responses:
+      '200':
+        description: List of posts
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '../dto/post.yaml#/PostDTO'
+      '400':
+        description: Invalid sort or filter parameters
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+
+  post:
+    operationId: addPost
+    tags:
+      - Posts
+    summary: Create a new post
+    parameters:
+      - name: X-User-Id
+        in: header
+        required: true
+        schema:
+          type: integer
+          format: int64
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../dto/post.yaml#/CreatePostRequest'
+    responses:
+      '201':
+        description: Created post
+        content:
+          application/json:
+            schema:
+              $ref: '../dto/post.yaml#/PostDTO'
+      '400':
+        description: Invalid request body or missing qualifiers
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+      '404':
+        description: User not found
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+
+postById:
+  get:
+    operationId: getPostById
+    tags:
+      - Posts
+    summary: Get post details including answers
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '200':
+        description: Post details
+        content:
+          application/json:
+            schema:
+              $ref: '../dto/post.yaml#/PostDetailsDTO'
+      '404':
+        description: Post not found
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+
+  delete:
+    operationId: deletePost
+    tags:
+      - Posts
+    summary: Delete a post owned by the requesting user
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: X-User-Id
+        in: header
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      '204':
+        description: Post deleted
+      '403':
+        description: Forbidden - user is not the post author
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+      '404':
+        description: Post not found
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+
+postAnswers:
+  post:
+    operationId: answerPost
+    tags:
+      - Posts
+    summary: Add an answer to a post
+    parameters:
+      - name: postId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../dto/post.yaml#/CreateAnswerRequest'
+    responses:
+      '201':
+        description: Created answer
+        content:
+          application/json:
+            schema:
+              $ref: '../dto/post.yaml#/AnswerDTO'
+      '400':
+        description: Invalid request body
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+      '404':
+        description: Post or user not found
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
