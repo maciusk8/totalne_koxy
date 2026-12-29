@@ -6,7 +6,7 @@ QualifierItemDTO:
   properties:
     id:
       type: integer
-      format: int64
+      format: int32
     name:
       type: string
 
@@ -19,7 +19,7 @@ QualifierTypeDTO:
   properties:
     id:
       type: integer
-      format: int64
+      format: int32
       minimum: 1
     name:
       type: string
@@ -68,7 +68,7 @@ QualifierDTO:
   properties:
     id:
       type: integer
-      format: int64
+      format: int32
     name:
       type: string
     type:

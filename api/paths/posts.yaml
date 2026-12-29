@@ -75,7 +75,7 @@ posts:
         required: true
         schema:
           type: integer
-          format: int64
+          format: int32
     requestBody:
       required: true
       content:
@@ -146,7 +146,7 @@ postById:
         required: true
         schema:
           type: integer
-          format: int64
+          format: int32
     responses:
       '204':
         description: Post deleted

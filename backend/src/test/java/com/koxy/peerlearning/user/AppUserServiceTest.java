@@ -62,12 +62,12 @@ class AppUserServiceTest {
         Qualifier edition = mock(Qualifier.class);
         Qualifier semester = mock(Qualifier.class);
         when(userRepository.findByFirstNameAndLastName("Anna", "Nowak")).thenReturn(Optional.empty());
-        when(qualifierRepository.findById(10L)).thenReturn(Optional.of(edition));
-        when(qualifierRepository.findById(20L)).thenReturn(Optional.of(semester));
+        when(qualifierRepository.findById(10)).thenReturn(Optional.of(edition));
+        when(qualifierRepository.findById(20)).thenReturn(Optional.of(semester));
         when(userRepository.save(any(AppUser.class))).thenAnswer(inv -> inv.getArgument(0));
 
         // when
-        AppUser result = appUserService.findOrCreate(new CreateUserRequest("Anna", "Nowak", 10L, 20L));
+        AppUser result = appUserService.findOrCreate(new CreateUserRequest("Anna", "Nowak", 10, 20));
 
         // then
         assertEquals("Anna Nowak", result.getName());
@@ -80,12 +80,12 @@ class AppUserServiceTest {
     void findOrCreate_throwsBadRequestWhenQualifierMissing() {
         // given
         when(userRepository.findByFirstNameAndLastName("Anna", "Nowak")).thenReturn(Optional.empty());
-        when(qualifierRepository.findById(99L)).thenReturn(Optional.empty());
+        when(qualifierRepository.findById(99)).thenReturn(Optional.empty());
 
         // when & then
         assertThrows(
                 IllegalArgumentException.class,
-                () -> appUserService.findOrCreate(new CreateUserRequest("Anna", "Nowak", 99L, null))
+                () -> appUserService.findOrCreate(new CreateUserRequest("Anna", "Nowak", 99, null))
         );
         verify(userRepository, never()).save(any());
     }

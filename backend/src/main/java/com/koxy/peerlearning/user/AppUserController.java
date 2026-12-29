@@ -24,7 +24,7 @@ public class AppUserController implements UsersApi {
     }
 
     @Override
-    public AppUserDto getUser(Long id) {
+    public AppUserDto getUser(Integer id) {
         return this.appUserService.getUserById(id)
                 .map(appUserMapper::toDTO)
                 .orElseThrow(() -> new EntityNotFoundException("User " + id + " not found"));

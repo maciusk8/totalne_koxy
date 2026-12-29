@@ -56,13 +56,13 @@ class PostServiceTest {
         AppUser user = new AppUser("Jan", "Kowalski");
         Qualifier qualifier = new Qualifier("Technologie Obiektowe", new QualifierType("SUBJECT"));
 
-        CreatePostRequest request = new CreatePostRequest("  Pytanie  ", "  Treść pytania  ", List.of(10L, 10L));
-        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
-        when(qualifierRepository.findAllById(Set.of(10L))).thenReturn(List.of(qualifier));
+        CreatePostRequest request = new CreatePostRequest("  Pytanie  ", "  Treść pytania  ", List.of(10, 10));
+        when(userRepository.findById(1)).thenReturn(Optional.of(user));
+        when(qualifierRepository.findAllById(Set.of(10))).thenReturn(List.of(qualifier));
         when(postRepository.save(any(Post.class))).thenAnswer(inv -> inv.getArgument(0));
 
         // when
-        PostDto result = postService.create(request, 1L);
+        PostDto result = postService.create(request, 1);
 
         // then
         assertEquals("Pytanie", result.title());
@@ -75,11 +75,11 @@ class PostServiceTest {
     @Test
     void create_throwsNotFoundWhenUserMissing() {
         // given
-        when(userRepository.findById(99L)).thenReturn(Optional.empty());
-        CreatePostRequest request = new CreatePostRequest("Tytuł", "Treść", List.of(1L));
+        when(userRepository.findById(99)).thenReturn(Optional.empty());
+        CreatePostRequest request = new CreatePostRequest("Tytuł", "Treść", List.of(1));
 
         // when & then
-        assertThrows(EntityNotFoundException.class, () -> postService.create(request, 99L));
+        assertThrows(EntityNotFoundException.class, () -> postService.create(request, 99));
     }
 
     @Test
@@ -87,12 +87,12 @@ class PostServiceTest {
         // given
         AppUser user = mock(AppUser.class);
         Qualifier qualifier = mock(Qualifier.class);
-        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
-        when(qualifierRepository.findAllById(Set.of(1L, 2L))).thenReturn(List.of(qualifier));
-        CreatePostRequest request = new CreatePostRequest("Tytuł", "Treść", List.of(1L, 2L));
+        when(userRepository.findById(1)).thenReturn(Optional.of(user));
+        when(qualifierRepository.findAllById(Set.of(1, 2))).thenReturn(List.of(qualifier));
+        CreatePostRequest request = new CreatePostRequest("Tytuł", "Treść", List.of(1, 2));
 
         // when & then
-        assertThrows(IllegalArgumentException.class, () -> postService.create(request, 1L));
+        assertThrows(IllegalArgumentException.class, () -> postService.create(request, 1));
         verify(postRepository, never()).save(any());
     }
 
@@ -100,12 +100,12 @@ class PostServiceTest {
     void delete_deletesPostWhenOwnedByUser() {
         // given
         AppUser owner = mock(AppUser.class);
-        when(owner.getId()).thenReturn(1L);
+        when(owner.getId()).thenReturn(1);
         Post post = new Post("Tytuł", "Treść", owner, List.of());
         when(postRepository.findById(5L)).thenReturn(Optional.of(post));
 
         // when
-        postService.delete(5L, 1L);
+        postService.delete(5L, 1);
 
         // then
         verify(postRepository).delete(post);
@@ -115,13 +115,13 @@ class PostServiceTest {
     void delete_throwsForbiddenWhenUserIsNotOwner() {
         // given
         AppUser owner = mock(AppUser.class);
-        when(owner.getId()).thenReturn(1L);
+        when(owner.getId()).thenReturn(1);
         Post post = new Post("Tytuł", "Treść", owner, List.of());
         when(postRepository.findById(5L)).thenReturn(Optional.of(post));
 
         // when & then
-        assertThrows(ForbiddenActionException.class, () -> postService.delete(5L, 2L));
-        verify(postRepository, never()).delete(any());
+        assertThrows(ForbiddenActionException.class, () -> postService.delete(5L, 2));
+        verify(postRepository, never()).delete((Post) any());
     }
 
     @Test
@@ -130,6 +130,6 @@ class PostServiceTest {
         when(postRepository.findById(99L)).thenReturn(Optional.empty());
 
         // when & then
-        assertThrows(EntityNotFoundException.class, () -> postService.delete(99L, 1L));
+        assertThrows(EntityNotFoundException.class, () -> postService.delete(99L, 1));
     }
 }

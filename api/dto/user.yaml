@@ -7,21 +7,21 @@ AppUserDTO:
   properties:
     id:
       type: integer
-      format: int64
+      format: int32
     firstName:
       type: string
     lastName:
       type: string
     editionId:
       type: integer
-      format: int64
+      format: int32
       nullable: true
     edition:
       type: string
       nullable: true
     currentSemesterId:
       type: integer
-      format: int64
+      format: int32
       nullable: true
     currentSemester:
       type: string
@@ -43,9 +43,9 @@ CreateUserRequest:
       pattern: '.*\S.*'
     editionId:
       type: integer
-      format: int64
+      format: int32
       nullable: true
     currentSemesterId:
       type: integer
-      format: int64
+      format: int32
       nullable: true

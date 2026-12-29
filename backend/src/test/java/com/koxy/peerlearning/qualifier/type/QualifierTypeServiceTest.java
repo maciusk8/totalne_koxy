@@ -50,7 +50,7 @@ class QualifierTypeServiceTest {
         CreateQualifierTypeRequest request = new CreateQualifierTypeRequest("  SUBJECT  ");
         given(qualifierTypeRepository.existsByNameIgnoreCase("SUBJECT")).willReturn(false);
         given(qualifierTypeRepository.save(any(QualifierType.class)))
-                .willAnswer(inv -> withId(inv.<QualifierType>getArgument(0), 1L));
+                .willAnswer(inv -> withId(inv.<QualifierType>getArgument(0), 1));
 
         // when
         QualifierTypeDto result = qualifierTypeService.save(request);
@@ -61,7 +61,7 @@ class QualifierTypeServiceTest {
         assertThat(captor.getValue().getName()).isEqualTo("SUBJECT");
 
         assertThat(result)
-                .returns(1L, QualifierTypeDto::id)
+                .returns(1, QualifierTypeDto::id)
                 .returns("SUBJECT", QualifierTypeDto::name);
         assertThat(result.qualifiers()).isEmpty();
     }
@@ -82,43 +82,43 @@ class QualifierTypeServiceTest {
     @Test
     void get_returnsQualifierTypeWithQualifiersWhenFound() {
         // given
-        QualifierType subject = qualifierType(1L, "SUBJECT");
-        subject.addQualifier(qualifier(10L, "Technologie Obiektowe", subject));
-        subject.addQualifier(qualifier(11L, "Bazy danych", subject));
-        given(qualifierTypeRepository.findById(1L)).willReturn(Optional.of(subject));
+        QualifierType subject = qualifierType(1, "SUBJECT");
+        subject.addQualifier(qualifier(10, "Technologie Obiektowe", subject));
+        subject.addQualifier(qualifier(11, "Bazy danych", subject));
+        given(qualifierTypeRepository.findById(1)).willReturn(Optional.of(subject));
 
         // when
-        QualifierTypeDto result = qualifierTypeService.get(1L);
+        QualifierTypeDto result = qualifierTypeService.get(1);
 
         // then
         assertThat(result)
-                .returns(1L, QualifierTypeDto::id)
+                .returns(1, QualifierTypeDto::id)
                 .returns("SUBJECT", QualifierTypeDto::name);
         assertThat(result.qualifiers())
                 .extracting(QualifierItemDto::id, QualifierItemDto::name)
                 .containsExactly(
-                        tuple(10L, "Technologie Obiektowe"),
-                        tuple(11L, "Bazy danych")
+                        tuple(10, "Technologie Obiektowe"),
+                        tuple(11, "Bazy danych")
                 );
     }
 
     @Test
     void get_throwsNotFoundWhenQualifierTypeDoesNotExist() {
         // given
-        given(qualifierTypeRepository.findById(99L)).willReturn(Optional.empty());
+        given(qualifierTypeRepository.findById(99)).willReturn(Optional.empty());
 
         // when & then
         assertThatExceptionOfType(EntityNotFoundException.class)
-                .isThrownBy(() -> qualifierTypeService.get(99L))
+                .isThrownBy(() -> qualifierTypeService.get(99))
                 .withMessage("QualifierType not found");
     }
 
     @Test
     void getAll_returnsAllQualifierTypesWithTheirQualifiers() {
         // given
-        QualifierType subject = qualifierType(1L, "SUBJECT");
-        subject.addQualifier(qualifier(10L, "Technologie Obiektowe", subject));
-        QualifierType edition = qualifierType(2L, "EDITION");
+        QualifierType subject = qualifierType(1, "SUBJECT");
+        subject.addQualifier(qualifier(10, "Technologie Obiektowe", subject));
+        QualifierType edition = qualifierType(2, "EDITION");
         given(qualifierTypeRepository.findAll()).willReturn(List.of(subject, edition));
 
         // when
@@ -128,12 +128,12 @@ class QualifierTypeServiceTest {
         assertThat(result.types())
                 .extracting(QualifierTypeDto::id, QualifierTypeDto::name)
                 .containsExactly(
-                        tuple(1L, "SUBJECT"),
-                        tuple(2L, "EDITION")
+                        tuple(1, "SUBJECT"),
+                        tuple(2, "EDITION")
                 );
         assertThat(result.types().getFirst().qualifiers())
                 .extracting(QualifierItemDto::id, QualifierItemDto::name)
-                .containsExactly(tuple(10L, "Technologie Obiektowe"));
+                .containsExactly(tuple(10, "Technologie Obiektowe"));
         assertThat(result.types().get(1).qualifiers()).isEmpty();
     }
 
@@ -152,18 +152,18 @@ class QualifierTypeServiceTest {
     @Test
     void saveQualifier_savesTrimmedQualifierAttachesToTypeAndReturnsUpdatedDto() {
         // given
-        QualifierType subject = qualifierType(1L, "SUBJECT");
-        subject.addQualifier(qualifier(10L, "Technologie Obiektowe", subject));
+        QualifierType subject = qualifierType(1, "SUBJECT");
+        subject.addQualifier(qualifier(10, "Technologie Obiektowe", subject));
 
-        given(qualifierTypeRepository.findById(1L)).willReturn(Optional.of(subject));
+        given(qualifierTypeRepository.findById(1)).willReturn(Optional.of(subject));
         given(qualifierRepository.existsByNameIgnoreCaseAndType("Sieci komputerowe", subject))
                 .willReturn(false);
         given(qualifierRepository.save(any(Qualifier.class)))
-                .willAnswer(inv -> withId(inv.<Qualifier>getArgument(0), 11L));
+                .willAnswer(inv -> withId(inv.<Qualifier>getArgument(0), 11));
 
         // when
         QualifierTypeDto result = qualifierTypeService.saveQualifier(
-                1L,
+                1,
                 new CreateQualifierForTypeRequest("  Sieci komputerowe  ")
         );
 
@@ -177,20 +177,20 @@ class QualifierTypeServiceTest {
         assertThat(result.qualifiers())
                 .extracting(QualifierItemDto::id, QualifierItemDto::name)
                 .containsExactly(
-                        tuple(10L, "Technologie Obiektowe"),
-                        tuple(11L, "Sieci komputerowe")
+                        tuple(10, "Technologie Obiektowe"),
+                        tuple(11, "Sieci komputerowe")
                 );
     }
 
     @Test
     void saveQualifier_throwsNotFoundWhenQualifierTypeDoesNotExist() {
         // given
-        given(qualifierTypeRepository.findById(99L)).willReturn(Optional.empty());
+        given(qualifierTypeRepository.findById(99)).willReturn(Optional.empty());
 
         // when & then
         assertThatExceptionOfType(EntityNotFoundException.class)
                 .isThrownBy(() -> qualifierTypeService.saveQualifier(
-                        99L,
+                        99,
                         new CreateQualifierForTypeRequest("Technologie Obiektowe")
                 ))
                 .withMessage("QualifierType not found");
@@ -201,15 +201,15 @@ class QualifierTypeServiceTest {
     @Test
     void saveQualifier_throwsConflictWhenQualifierAlreadyExistsForType() {
         // given
-        QualifierType subject = qualifierType(1L, "SUBJECT");
-        given(qualifierTypeRepository.findById(1L)).willReturn(Optional.of(subject));
+        QualifierType subject = qualifierType(1, "SUBJECT");
+        given(qualifierTypeRepository.findById(1)).willReturn(Optional.of(subject));
         given(qualifierRepository.existsByNameIgnoreCaseAndType("Technologie Obiektowe", subject))
                 .willReturn(true);
 
         // when & then
         assertThatExceptionOfType(EntityAlreadyExistsException.class)
                 .isThrownBy(() -> qualifierTypeService.saveQualifier(
-                        1L,
+                        1,
                         new CreateQualifierForTypeRequest("Technologie Obiektowe")
                 ))
                 .withMessage("Qualifier already exists for this type");
@@ -217,15 +217,15 @@ class QualifierTypeServiceTest {
         then(qualifierRepository).should(never()).save(any());
     }
 
-    private static QualifierType qualifierType(long id, String name) {
+    private static QualifierType qualifierType(int id, String name) {
         return withId(new QualifierType(name), id);
     }
 
-    private static Qualifier qualifier(long id, String name, QualifierType type) {
+    private static Qualifier qualifier(int id, String name, QualifierType type) {
         return withId(new Qualifier(name, type), id);
     }
 
-    private static <T> T withId(T entity, long id) {
+    private static <T> T withId(T entity, int id) {
         ReflectionTestUtils.setField(entity, "id", id);
         return entity;
     }

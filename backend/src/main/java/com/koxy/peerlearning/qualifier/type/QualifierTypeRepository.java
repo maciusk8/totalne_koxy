@@ -4,7 +4,7 @@ import org.springframework.data.repository.ListCrudRepository;
 
 import java.util.Optional;
 
-public interface QualifierTypeRepository extends ListCrudRepository<QualifierType, Long> {
+public interface QualifierTypeRepository extends ListCrudRepository<QualifierType, Integer> {
     boolean existsByNameIgnoreCase(String name);
     Optional<QualifierType> findByName(String name);
 }

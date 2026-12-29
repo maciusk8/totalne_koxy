@@ -67,12 +67,12 @@ public class PostController implements PostsApi {
     }
 
     @Override
-    public PostDto addPost(Long xUserId, CreatePostRequest body) {
+    public PostDto addPost(Integer xUserId, CreatePostRequest body) {
         return postService.create(body, xUserId);
     }
 
     @Override
-    public void deletePost(Long id, Long xUserId) {
+    public void deletePost(Long id, Integer xUserId) {
         postService.delete(id, xUserId);
     }
 

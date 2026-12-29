@@ -16,7 +16,7 @@ public class AppUser {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    private int id;
 
     @Column(nullable = false)
     private String firstName;
@@ -80,7 +80,7 @@ public class AppUser {
         return createdAt;
     }
 
-    public long getId() {
+    public int getId() {
         return id;
     }
 

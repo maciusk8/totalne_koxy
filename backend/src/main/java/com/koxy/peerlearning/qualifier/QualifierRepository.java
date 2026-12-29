@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 @Repository
-public interface QualifierRepository extends ListCrudRepository<Qualifier, Long> {
+public interface QualifierRepository extends ListCrudRepository<Qualifier, Integer> {
     boolean existsByNameIgnoreCaseAndType(String name, QualifierType type);
     Optional<Qualifier> findByNameAndType(String name, QualifierType type);
 }

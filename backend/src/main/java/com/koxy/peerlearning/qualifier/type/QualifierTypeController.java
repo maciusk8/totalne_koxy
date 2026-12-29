@@ -16,7 +16,7 @@ public class QualifierTypeController implements QualifierTypesApi {
     }
 
     @Override
-    public QualifierTypeDto getQualifierType(Long id) {
+    public QualifierTypeDto getQualifierType(Integer id) {
         return qualifierTypeService.get(id);
     }
 
@@ -32,7 +32,7 @@ public class QualifierTypeController implements QualifierTypesApi {
 
     //qualifier cannot be created without qualifier type
     @Override
-    public QualifierTypeDto addQualifierToType(Long typeId, CreateQualifierForTypeRequest body) {
+    public QualifierTypeDto addQualifierToType(Integer typeId, CreateQualifierForTypeRequest body) {
         return qualifierTypeService.saveQualifier(typeId, body);
     }
 }

@@ -85,7 +85,7 @@ public class PostService {
     }
 
     @Transactional
-    public PostDto create(CreatePostRequest request, long userId) {
+    public PostDto create(CreatePostRequest request, int userId) {
         AppUser currentUser = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException(USER_NOT_FOUND_MESSAGE.formatted(userId)));
 
@@ -94,12 +94,12 @@ public class PostService {
         return postMapper.toDTO(postRepository.save(post));
     }
 
-    private List<Qualifier> resolveQualifiers(List<Long> qualifierIds) {
+    private List<Qualifier> resolveQualifiers(List<Integer> qualifierIds) {
         if (qualifierIds == null || qualifierIds.isEmpty()) {
             return List.of();
         }
 
-        Set<Long> uniqueIds = new HashSet<>(qualifierIds);
+        Set<Integer> uniqueIds = new HashSet<>(qualifierIds);
         List<Qualifier> qualifiers = qualifierRepository.findAllById(uniqueIds);
         if (qualifiers.size() != uniqueIds.size()) {
             throw new IllegalArgumentException(QUALIFIER_ERROR_MESSAGE);
@@ -108,7 +108,7 @@ public class PostService {
     }
 
     @Transactional
-    public void delete(long id, long userId) {
+    public void delete(long id, int userId) {
         Post post = postRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(POST_NOT_FOUND_MESSAGE.formatted(id)));
         if (post.getUser().getId() != userId) {

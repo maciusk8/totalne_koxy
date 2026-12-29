@@ -25,7 +25,7 @@ public class AppUserService {
         return this.userRepository.findAll();
     }
 
-    public Optional<AppUser> getUserById(long id) {
+    public Optional<AppUser> getUserById(int id) {
         return this.userRepository.findById(id);
     }
 
@@ -41,7 +41,7 @@ public class AppUserService {
                 });
     }
 
-    private Qualifier resolveQualifier(Long id) {
+    private Qualifier resolveQualifier(Integer id) {
         if (id == null) return null;
         return qualifierRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException(QUALIFIER_NOT_FOUND_MESSAGE.formatted(id)));

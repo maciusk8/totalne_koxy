@@ -37,7 +37,7 @@ public class QualifierTypeService {
     }
 
     @Transactional(readOnly = true)
-    public QualifierTypeDto get(long id) {
+    public QualifierTypeDto get(int id) {
         return qualifierTypeRepository
                 .findById(id)
                 .map(qualifierTypeMapper::toDTO)
@@ -56,7 +56,7 @@ public class QualifierTypeService {
     }
 
     @Transactional
-    public QualifierTypeDto saveQualifier(long qualifierTypeId, CreateQualifierForTypeRequest rq) {
+    public QualifierTypeDto saveQualifier(int qualifierTypeId, CreateQualifierForTypeRequest rq) {
         String name = rq.name().trim();
         QualifierType type = qualifierTypeRepository
                 .findById(qualifierTypeId)

@@ -46,7 +46,7 @@ AnswerDTO:
       format: int64
     userId:
       type: integer
-      format: int64
+      format: int32
     data:
       type: string
     createdAt:
@@ -89,7 +89,7 @@ CreatePostRequest:
       nullable: true
       items:
         type: integer
-        format: int64
+        format: int32
 
 CreateAnswerRequest:
   type: object
@@ -99,7 +99,7 @@ CreateAnswerRequest:
   properties:
     userId:
       type: integer
-      format: int64
+      format: int32
       minimum: 1
     data:
       type: string

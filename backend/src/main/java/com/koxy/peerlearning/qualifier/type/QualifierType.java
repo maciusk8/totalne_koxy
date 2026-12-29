@@ -11,7 +11,7 @@ public class QualifierType {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    private int id;
 
     @Column(nullable = false, unique = true)
     private String name;
@@ -25,7 +25,7 @@ public class QualifierType {
         this.name = name;
     }
 
-    public long getId() {
+    public int getId() {
         return id;
     }
 
