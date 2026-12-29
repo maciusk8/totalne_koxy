@@ -45,15 +45,11 @@ public class PostController implements PostsApi {
 
         boolean ascending = effectiveSortType == SortType.ASC;
 
-        int[] subjectIds = toIntArrayOrNull(subjectQids);
-        int[] lecturerIds = toIntArrayOrNull(lecturerQids);
-        int[] editionIds = toIntArrayOrNull(editionQids);
-
         List<Post> result;
-        if (subjectIds == null && lecturerIds == null && editionIds == null) {
+        if (subjectQids == null && lecturerQids == null && editionQids == null) {
             result = this.postService.findAllSorted(sortMode, ascending);
         } else {
-            result = this.postService.findFilteredAndSorted(subjectIds, lecturerIds, editionIds, sortMode, ascending);
+            result = this.postService.findFilteredAndSorted(subjectQids, lecturerQids, editionQids, sortMode, ascending);
         }
 
         return result.stream().map(postMapper::toDTO).toList();
@@ -81,10 +77,4 @@ public class PostController implements PostsApi {
         return answerService.save(postId, body);
     }
 
-    private static int[] toIntArrayOrNull(List<Integer> values) {
-        if (values == null || values.isEmpty()) {
-            return null;
-        }
-        return values.stream().mapToInt(Integer::intValue).toArray();
-    }
 }

@@ -10,6 +10,7 @@ import com.koxy.peerlearning.user.AppUserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.PredicateSpecification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -59,21 +60,22 @@ public class PostService {
         return this.postRepository.findAll(getSort(sortMode, ascending));
     }
 
-    // TODO
-    // Can it be performed on the database?
-    public List<Post> findFilteredAndSorted(int @Nullable [] subjectQids, int @Nullable [] lecturerQids, int @Nullable [] editionQids, SortMode sortMode, boolean ascending) {
-        return this.findAllSorted(sortMode, ascending).stream().filter(post -> {
-            if (subjectQids != null && !post.hasQualifierWithAnyId(subjectQids)) {
-                return false;
-            }
-            if (lecturerQids != null && !post.hasQualifierWithAnyId(lecturerQids)) {
-                return false;
-            }
-            if (editionQids != null && !post.hasQualifierWithAnyId(editionQids)) {
-                return false;
-            }
-            return true;
-        }).toList();
+    public List<Post> findFilteredAndSorted(@Nullable List<Integer> subjectQids, @Nullable List<Integer> lecturerQids, @Nullable List<Integer> editionQids, SortMode sortMode, boolean ascending) {
+        PredicateSpecification<Post> ps = PredicateSpecification.unrestricted();
+        if (subjectQids != null) {
+            ps = ps.and(PostSpecs.hasAnyQualifier(subjectQids));
+        }
+        if (lecturerQids != null) {
+            ps = ps.and(PostSpecs.hasAnyQualifier(lecturerQids));
+        }
+        if (editionQids != null) {
+            ps = ps.and(PostSpecs.hasAnyQualifier(editionQids));
+        }
+
+        return this.postRepository.findBy(ps, q ->
+            q.sortBy(this.getSort(sortMode, ascending))
+                    .all()
+        );
     }
 
     public List<Post> findAll() {
