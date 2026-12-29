@@ -166,32 +166,32 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         AppUserDTO: {
-            /** Format: int64 */
+            /** Format: int32 */
             id: number;
             firstName: string;
             lastName: string;
-            /** Format: int64 */
+            /** Format: int32 */
             editionId?: number | null;
             edition?: string | null;
-            /** Format: int64 */
+            /** Format: int32 */
             currentSemesterId?: number | null;
             currentSemester?: string | null;
         };
         CreateUserRequest: {
             firstName: string;
             lastName: string;
-            /** Format: int64 */
+            /** Format: int32 */
             editionId?: number | null;
-            /** Format: int64 */
+            /** Format: int32 */
             currentSemesterId?: number | null;
         };
         QualifierItemDTO: {
-            /** Format: int64 */
+            /** Format: int32 */
             id: number;
             name: string;
         };
         QualifierTypeDTO: {
-            /** Format: int64 */
+            /** Format: int32 */
             id: number;
             name: string;
             qualifiers: components["schemas"]["QualifierItemDTO"][];
@@ -206,7 +206,7 @@ export interface components {
             name: string;
         };
         QualifierDTO: {
-            /** Format: int64 */
+            /** Format: int32 */
             id: number;
             name: string;
             type: components["schemas"]["QualifierTypeDTO"];
@@ -228,7 +228,7 @@ export interface components {
         AnswerDTO: {
             /** Format: int64 */
             id: number;
-            /** Format: int64 */
+            /** Format: int32 */
             userId: number;
             data: string;
             /** Format: date-time */
@@ -246,7 +246,7 @@ export interface components {
             qualifierIds?: number[] | null;
         };
         CreateAnswerRequest: {
-            /** Format: int64 */
+            /** Format: int32 */
             userId: number;
             data: string;
         };
