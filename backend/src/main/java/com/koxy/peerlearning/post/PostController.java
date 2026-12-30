@@ -8,14 +8,19 @@ import com.koxy.peerlearning.api.generated.model.PostDetailsDto;
 import com.koxy.peerlearning.api.generated.model.PostDto;
 import com.koxy.peerlearning.api.generated.model.SortCriteria;
 import com.koxy.peerlearning.api.generated.model.SortType;
+import com.koxy.peerlearning.api.generated.model.UpdateAnswerRequest;
+import com.koxy.peerlearning.api.generated.model.UpdatePostRequest;
 import com.koxy.peerlearning.post.answer.AnswerService;
 import jakarta.persistence.EntityNotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
 @RestController
 public class PostController implements PostsApi {
+    private static final Logger LOG = LoggerFactory.getLogger(PostController.class);
     private final PostService postService;
     private final PostMapper postMapper;
     private final AnswerService answerService;
@@ -70,11 +75,32 @@ public class PostController implements PostsApi {
     @Override
     public void deletePost(Long id, Integer xUserId) {
         postService.delete(id, xUserId);
+        LOG.info("Post {} deleted by user {}", id, xUserId);
+    }
+
+    @Override
+    public PostDto updatePost(Long id, Integer xUserId, UpdatePostRequest body) {
+        PostDto updated = postService.update(id, xUserId, body);
+        LOG.info("Post {} updated by user {}", id, xUserId);
+        return updated;
     }
 
     @Override
     public AnswerDto answerPost(Long postId, CreateAnswerRequest body) {
         return answerService.save(postId, body);
+    }
+
+    @Override
+    public void deleteAnswer(Long postId, Long answerId, Integer xUserId) {
+        answerService.delete(postId, answerId, xUserId);
+        LOG.info("Answer {} on post {} deleted by user {}", answerId, postId, xUserId);
+    }
+
+    @Override
+    public AnswerDto updateAnswer(Long postId, Long answerId, Integer xUserId, UpdateAnswerRequest body) {
+        AnswerDto updated = answerService.update(postId, answerId, xUserId, body);
+        LOG.info("Answer {} on post {} updated by user {}", answerId, postId, xUserId);
+        return updated;
     }
 
 }

@@ -9,9 +9,11 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.util.ArrayList;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Entity
 @EntityListeners(AuditingEntityListener.class)
@@ -48,12 +50,12 @@ public class Post {
     @JoinTable(name = "post_qualifier",
     joinColumns = @JoinColumn(name = "post_id", referencedColumnName = "id", nullable = false),
     inverseJoinColumns = @JoinColumn(name = "qualifier_id", referencedColumnName = "id", nullable = false))
-    private List<Qualifier> qualifiers = new ArrayList<>();
+    private Set<Qualifier> qualifiers = new HashSet<>();
 
 
     public Post() {}
 
-    public Post(String title, String body, AppUser user, List<Qualifier> qualifiers) {
+    public Post(String title, String body, AppUser user, Set<Qualifier> qualifiers) {
         this.title = title;
         this.body = body;
         this.user = user;
@@ -84,7 +86,7 @@ public class Post {
         return updatedAt;
     }
 
-    public List<Qualifier> getQualifiers() {
+    public Set<Qualifier> getQualifiers() {
         return qualifiers;
     }
 
@@ -92,7 +94,15 @@ public class Post {
         return answers;
     }
 
-    public void setQualifiers(List<Qualifier> qualifiers) {
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public void setBody(String body) {
+        this.body = body;
+    }
+
+    public void setQualifiers(Set<Qualifier> qualifiers) {
         this.qualifiers = qualifiers;
     }
 

@@ -2,6 +2,8 @@ package com.koxy.peerlearning.post.answer;
 
 import com.koxy.peerlearning.api.generated.model.AnswerDto;
 import com.koxy.peerlearning.api.generated.model.CreateAnswerRequest;
+import com.koxy.peerlearning.api.generated.model.UpdateAnswerRequest;
+import com.koxy.peerlearning.common.exception.ForbiddenActionException;
 import com.koxy.peerlearning.post.Post;
 import com.koxy.peerlearning.post.PostRepository;
 import com.koxy.peerlearning.user.AppUser;
@@ -41,6 +43,27 @@ public class AnswerService {
         Answer saved = answerRepository.save(new Answer(user, post, rq.data()));
 
         return answerMapper.toDTO(saved);
+    }
+
+    @Transactional
+    public void delete(long postId, long answerId, int userId) {
+        Answer answer = answerRepository.findByIdAndPostId(answerId, postId)
+                .orElseThrow(() -> new EntityNotFoundException("Answer %d not found on post %d".formatted(answerId, postId)));
+        if (answer.getUser().getId() != userId) {
+            throw new ForbiddenActionException("User %d is not allowed to delete answer %d".formatted(userId, answerId));
+        }
+        answerRepository.delete(answer);
+    }
+
+    @Transactional
+    public AnswerDto update(long postId, long answerId, int userId, UpdateAnswerRequest request) {
+        Answer answer = answerRepository.findByIdAndPostId(answerId, postId)
+                .orElseThrow(() -> new EntityNotFoundException("Answer %d not found on post %d".formatted(answerId, postId)));
+        if (answer.getUser().getId() != userId) {
+            throw new ForbiddenActionException("User %d is not allowed to update answer %d".formatted(userId, answerId));
+        }
+        answer.setContent(request.data());
+        return answerMapper.toDTO(answer);
     }
 }
 

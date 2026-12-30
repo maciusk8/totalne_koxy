@@ -58,6 +58,10 @@ public class Answer {
         return content;
     }
 
+    public void setContent(String content) {
+        this.content = content;
+    }
+
     public OffsetDateTime getCreationDate() {
         return createdAt;
     }

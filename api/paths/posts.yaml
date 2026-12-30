@@ -129,6 +129,56 @@ postById:
             schema:
               $ref: '../dto/common.yaml#/ProblemDetail'
 
+  patch:
+    operationId: updatePost
+    tags:
+      - Posts
+    summary: Update a post owned by the requesting user
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: X-User-Id
+        in: header
+        required: true
+        schema:
+          type: integer
+          format: int32
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../dto/post.yaml#/UpdatePostRequest'
+    responses:
+      '200':
+        description: Post updated
+        content:
+          application/json:
+            schema:
+              $ref: '../dto/post.yaml#/PostDTO'
+      '400':
+        description: Invalid request body
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+      '403':
+        description: Forbidden - user is not the post author
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+      '404':
+        description: Post not found
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+
   delete:
     operationId: deletePost
     tags:
@@ -150,6 +200,56 @@ postById:
     responses:
       '204':
         description: Post deleted
+      '403':
+        description: Forbidden - user is not the post author
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+      '404':
+        description: Post not found
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+
+  patch:
+    operationId: updatePost
+    tags:
+      - Posts
+    summary: Update a post owned by the requesting user
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: X-User-Id
+        in: header
+        required: true
+        schema:
+          type: integer
+          format: int32
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../dto/post.yaml#/UpdatePostRequest'
+    responses:
+      '200':
+        description: Post updated
+        content:
+          application/json:
+            schema:
+              $ref: '../dto/post.yaml#/PostDTO'
+      '400':
+        description: Invalid request body
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
       '403':
         description: Forbidden - user is not the post author
         content:
@@ -197,6 +297,103 @@ postAnswers:
               $ref: '../dto/common.yaml#/ProblemDetail'
       '404':
         description: Post or user not found
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+
+postAnswerById:
+  delete:
+    operationId: deleteAnswer
+    tags:
+      - Posts
+    summary: Delete an answer owned by the requesting user
+    parameters:
+      - name: postId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: answerId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: X-User-Id
+        in: header
+        required: true
+        schema:
+          type: integer
+          format: int32
+    responses:
+      '204':
+        description: Answer deleted
+      '403':
+        description: Forbidden - user is not the answer author
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+      '404':
+        description: Post or answer not found
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+
+  patch:
+    operationId: updateAnswer
+    tags:
+      - Posts
+    summary: Update an answer owned by the requesting user
+    parameters:
+      - name: postId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: answerId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: X-User-Id
+        in: header
+        required: true
+        schema:
+          type: integer
+          format: int32
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../dto/post.yaml#/UpdateAnswerRequest'
+    responses:
+      '200':
+        description: Answer updated
+        content:
+          application/json:
+            schema:
+              $ref: '../dto/post.yaml#/AnswerDTO'
+      '400':
+        description: Invalid request body
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+      '403':
+        description: Forbidden - user is not the answer author
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+      '404':
+        description: Post or answer not found
         content:
           application/problem+json:
             schema:
