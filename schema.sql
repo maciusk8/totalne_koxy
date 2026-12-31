@@ -4,7 +4,8 @@ CREATE TABLE "app_user" (
   "last_name" varchar(100) NOT NULL,
   "edition_id" integer,
   "current_semester_id" integer,
-  "created_at" timestamp NOT NULL DEFAULT (now())
+  "created_at" timestamp NOT NULL DEFAULT (now()),
+  "deleted_at" timestamp
 );
 
 CREATE TABLE "qualifier_type" (
@@ -33,7 +34,8 @@ CREATE TABLE "post" (
   "body" text NOT NULL,
   "created_at" timestamp NOT NULL DEFAULT (now()),
   "updated_at" timestamp,
-  "answer_count" integer NOT NULL DEFAULT 0
+  "answer_count" integer NOT NULL DEFAULT 0,
+  "deleted_at" timestamp
 );
 
 CREATE TABLE "post_qualifier" (
@@ -48,7 +50,8 @@ CREATE TABLE "answer" (
   "user_id" integer NOT NULL,
   "content" text NOT NULL,
   "created_at" timestamp NOT NULL DEFAULT (now()),
-  "updated_at" timestamp
+  "updated_at" timestamp,
+  "deleted_at" timestamp
 );
 
 CREATE UNIQUE INDEX ON "app_user" ("first_name", "last_name");

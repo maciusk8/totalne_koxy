@@ -5,10 +5,14 @@ import com.koxy.peerlearning.post.answer.Answer;
 import com.koxy.peerlearning.qualifier.Qualifier;
 import com.koxy.peerlearning.user.AppUser;
 import jakarta.persistence.*;
+import org.hibernate.annotations.Formula;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -17,6 +21,8 @@ import java.util.Set;
 
 @Entity
 @EntityListeners(AuditingEntityListener.class)
+@SQLDelete(sql = "UPDATE post SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?")
+@SQLRestriction("deleted_at IS NULL")
 public class Post {
 
     @Id
@@ -27,7 +33,7 @@ public class Post {
     @JoinColumn(name = "user_id")
     private AppUser user;
 
-    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL, mappedBy = "post")
+    @OneToMany(fetch = FetchType.EAGER, mappedBy = "post")
     private List<Answer> answers = new ArrayList<>();
 
     @Column(nullable = false)
@@ -42,9 +48,11 @@ public class Post {
     @LastModifiedDate
     private OffsetDateTime updatedAt;
 
-    // TODO
-    @Column(nullable = false)
+    @Formula("(SELECT count(*) FROM answer a WHERE a.post_id = id AND a.deleted_at IS NULL)")
     private int answerCount;
+
+    @Column
+    private OffsetDateTime deletedAt;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "post_qualifier",
@@ -104,10 +112,6 @@ public class Post {
 
     public void setQualifiers(Set<Qualifier> qualifiers) {
         this.qualifiers = qualifiers;
-    }
-
-    public void incrementAnswerCount() {
-        this.answerCount++;
     }
 
     public long getId() {

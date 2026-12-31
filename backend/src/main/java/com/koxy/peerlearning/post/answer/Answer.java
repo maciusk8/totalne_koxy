@@ -3,6 +3,8 @@ package com.koxy.peerlearning.post.answer;
 import com.koxy.peerlearning.post.Post;
 import com.koxy.peerlearning.user.AppUser;
 import jakarta.persistence.*;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -11,6 +13,8 @@ import java.time.OffsetDateTime;
 
 @Entity
 @EntityListeners(AuditingEntityListener.class)
+@SQLDelete(sql = "UPDATE answer SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?")
+@SQLRestriction("deleted_at IS NULL")
 public class Answer {
 
     @Id
@@ -33,6 +37,9 @@ public class Answer {
 
     @LastModifiedDate
     private OffsetDateTime updatedAt;
+
+    @Column
+    private OffsetDateTime deletedAt;
 
     public Answer() {}
 

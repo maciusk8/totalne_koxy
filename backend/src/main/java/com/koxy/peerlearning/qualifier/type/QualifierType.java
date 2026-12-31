@@ -16,7 +16,7 @@ public class QualifierType {
     @Column(nullable = false, unique = true)
     private String name;
 
-    @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL, mappedBy = "type")
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "type")
     private final List<Qualifier> qualifiers = new ArrayList<>();
 
     public QualifierType() {}
