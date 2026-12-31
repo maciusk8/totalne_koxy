@@ -85,11 +85,7 @@ CreatePostRequest:
       minLength: 1
       pattern: '[\s\S]*\S[\s\S]*'
     qualifierIds:
-      type: array
-      nullable: true
-      items:
-        type: integer
-        format: int32
+      $ref: '#/QualifierIdSet'
 
 CreateAnswerRequest:
   type: object
@@ -105,6 +101,39 @@ CreateAnswerRequest:
       type: string
       minLength: 1
       pattern: '[\s\S]*\S[\s\S]*'
+
+UpdatePostRequest:
+  type: object
+  properties:
+    title:
+      type: string
+      nullable: true
+      minLength: 1
+      pattern: '.*\S.*'
+    body:
+      type: string
+      nullable: true
+      minLength: 1
+      pattern: '[\s\S]*\S[\s\S]*'
+    qualifierIds:
+      $ref: '#/QualifierIdSet'
+
+UpdateAnswerRequest:
+  type: object
+  properties:
+    data:
+      type: string
+      nullable: true
+      minLength: 1
+      pattern: '[\s\S]*\S[\s\S]*'
+
+QualifierIdSet:
+  type: array
+  uniqueItems: true
+  nullable: true
+  items:
+    type: integer
+    format: int32
 
 SortCriteria:
   type: string

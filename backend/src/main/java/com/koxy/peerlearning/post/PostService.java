@@ -2,6 +2,7 @@ package com.koxy.peerlearning.post;
 
 import com.koxy.peerlearning.api.generated.model.CreatePostRequest;
 import com.koxy.peerlearning.api.generated.model.PostDto;
+import com.koxy.peerlearning.api.generated.model.UpdatePostRequest;
 import com.koxy.peerlearning.exception.ForbiddenActionException;
 import com.koxy.peerlearning.qualifier.Qualifier;
 import com.koxy.peerlearning.qualifier.QualifierRepository;
@@ -91,22 +92,21 @@ public class PostService {
         AppUser currentUser = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException(USER_NOT_FOUND_MESSAGE.formatted(userId)));
 
-        List<Qualifier> qualifiers = resolveQualifiers(request.qualifierIds());
+        Set<Qualifier> qualifiers = resolveQualifiers(request.qualifierIds());
         Post post = new Post(request.title().trim(), request.body().trim(), currentUser, qualifiers);
         return postMapper.toDTO(postRepository.save(post));
     }
 
-    private List<Qualifier> resolveQualifiers(List<Integer> qualifierIds) {
+    private Set<Qualifier> resolveQualifiers(Set<Integer> qualifierIds) {
         if (qualifierIds == null || qualifierIds.isEmpty()) {
-            return List.of();
+            return Set.of();
         }
 
-        Set<Integer> uniqueIds = new HashSet<>(qualifierIds);
-        List<Qualifier> qualifiers = qualifierRepository.findAllById(uniqueIds);
-        if (qualifiers.size() != uniqueIds.size()) {
+        List<Qualifier> qualifiers = qualifierRepository.findAllById(qualifierIds);
+        if (qualifiers.size() != qualifierIds.size()) {
             throw new IllegalArgumentException(QUALIFIER_ERROR_MESSAGE);
         }
-        return qualifiers;
+        return new HashSet<>(qualifiers);
     }
 
     @Transactional
@@ -117,5 +117,24 @@ public class PostService {
             throw new ForbiddenActionException(POST_FORBIDDEN_MESSAGE.formatted(userId, id));
         }
         postRepository.delete(post);
+    }
+
+    @Transactional
+    public PostDto update(long id, int userId, UpdatePostRequest request) {
+        Post post = postRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(POST_NOT_FOUND_MESSAGE.formatted(id)));
+        if (post.getUser().getId() != userId) {
+            throw new ForbiddenActionException(POST_FORBIDDEN_MESSAGE.formatted(userId, id));
+        }
+        if (request.title() != null) {
+            post.setTitle(request.title());
+        }
+        if (request.body() != null) {
+            post.setBody(request.body());
+        }
+        if (request.qualifierIds() != null) {
+            post.setQualifiers(resolveQualifiers(request.qualifierIds()));
+        }
+        return postMapper.toDTO(post);
     }
 }

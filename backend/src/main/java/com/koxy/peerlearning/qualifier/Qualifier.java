@@ -21,10 +21,10 @@ public class Qualifier {
     @JoinColumn(name = "qualifier_type_id")
     private QualifierType type;
 
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "currentSemester")
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "currentSemester")
     private List<AppUser> usersWithThisSemester;
 
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "edition")
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "edition")
     private List<AppUser> usersWithThisEdition;
 
     @ManyToMany(fetch = FetchType.LAZY, mappedBy = "qualifiers")

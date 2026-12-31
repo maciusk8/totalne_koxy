@@ -4,14 +4,19 @@ import com.koxy.peerlearning.post.Post;
 import com.koxy.peerlearning.post.answer.Answer;
 import com.koxy.peerlearning.qualifier.Qualifier;
 import jakarta.persistence.*;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.List;
 
 @Entity
 @EntityListeners(AuditingEntityListener.class)
+@SQLDelete(sql = "UPDATE app_user SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?")
+@SQLRestriction("deleted_at IS NULL")
 public class AppUser {
 
     @Id
@@ -24,10 +29,10 @@ public class AppUser {
     @Column(nullable = false)
     private String lastName;
 
-    @OneToMany(cascade =  CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "user")
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "user")
     private List<Post> posts;
 
-    @OneToMany(cascade =  CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "user")
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "user")
     private List<Answer> answers;
 
     @CreatedDate
@@ -40,6 +45,9 @@ public class AppUser {
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "edition_id")
     private Qualifier edition;
+
+    @Column(name = "deleted_at")
+    private OffsetDateTime deletedAt;
 
 
     public AppUser() {}

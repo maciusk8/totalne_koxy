@@ -11,7 +11,7 @@ docker compose up -d
 ## Sprawdzenie
 
 ```bash
-docker exec -it peerlearning-db psql -U postgres -d peerlearning -c "\dt"
+        docker exec -it peerlearning-db psql -U postgres -d peerlearning -c "\dt"
 ```
 
 ## Reset bazy (po zmianie `schema.sql`)

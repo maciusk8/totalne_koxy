@@ -5,16 +5,24 @@ import com.koxy.peerlearning.post.answer.Answer;
 import com.koxy.peerlearning.qualifier.Qualifier;
 import com.koxy.peerlearning.user.AppUser;
 import jakarta.persistence.*;
+import org.hibernate.annotations.Formula;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.util.ArrayList;
+import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Entity
 @EntityListeners(AuditingEntityListener.class)
+@SQLDelete(sql = "UPDATE post SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?")
+@SQLRestriction("deleted_at IS NULL")
 public class Post {
 
     @Id
@@ -25,7 +33,7 @@ public class Post {
     @JoinColumn(name = "user_id")
     private AppUser user;
 
-    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL, mappedBy = "post")
+    @OneToMany(fetch = FetchType.EAGER, mappedBy = "post")
     private List<Answer> answers = new ArrayList<>();
 
     @Column(nullable = false)
@@ -40,20 +48,22 @@ public class Post {
     @LastModifiedDate
     private OffsetDateTime updatedAt;
 
-    // TODO
-    @Column(nullable = false)
+    @Formula("(SELECT count(*) FROM answer a WHERE a.post_id = id AND a.deleted_at IS NULL)")
     private int answerCount;
+
+    @Column
+    private OffsetDateTime deletedAt;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "post_qualifier",
     joinColumns = @JoinColumn(name = "post_id", referencedColumnName = "id", nullable = false),
     inverseJoinColumns = @JoinColumn(name = "qualifier_id", referencedColumnName = "id", nullable = false))
-    private List<Qualifier> qualifiers = new ArrayList<>();
+    private Set<Qualifier> qualifiers = new HashSet<>();
 
 
     public Post() {}
 
-    public Post(String title, String body, AppUser user, List<Qualifier> qualifiers) {
+    public Post(String title, String body, AppUser user, Set<Qualifier> qualifiers) {
         this.title = title;
         this.body = body;
         this.user = user;
@@ -84,7 +94,7 @@ public class Post {
         return updatedAt;
     }
 
-    public List<Qualifier> getQualifiers() {
+    public Set<Qualifier> getQualifiers() {
         return qualifiers;
     }
 
@@ -92,12 +102,16 @@ public class Post {
         return answers;
     }
 
-    public void setQualifiers(List<Qualifier> qualifiers) {
-        this.qualifiers = qualifiers;
+    public void setTitle(String title) {
+        this.title = title;
     }
 
-    public void incrementAnswerCount() {
-        this.answerCount++;
+    public void setBody(String body) {
+        this.body = body;
+    }
+
+    public void setQualifiers(Set<Qualifier> qualifiers) {
+        this.qualifiers = qualifiers;
     }
 
     public long getId() {
