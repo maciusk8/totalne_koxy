@@ -37,7 +37,8 @@ export interface paths {
         delete: operations["deletePost"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Update a post owned by the requesting user */
+        patch: operations["updatePost"];
         trace?: never;
     };
     "/posts/{postId}/answers": {
@@ -55,6 +56,24 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/posts/{postId}/answers/{answerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete an answer owned by the requesting user */
+        delete: operations["deleteAnswer"];
+        options?: never;
+        head?: never;
+        /** Update an answer owned by the requesting user */
+        patch: operations["updateAnswer"];
         trace?: never;
     };
     "/qualifiers": {
@@ -161,6 +180,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/category-tree": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List all root categories with their children */
+        get: operations["getAllRootCategories"];
+        put?: never;
+        /** Create a new root category node */
+        post: operations["createCategoryTree"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/category-tree/{parentId}/children": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a child node to an existing category node */
+        post: operations["createCategoryChildren"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -243,17 +297,49 @@ export interface components {
         CreatePostRequest: {
             title: string;
             body: string;
-            qualifierIds?: number[] | null;
+            qualifierIds?: components["schemas"]["QualifierIdSet"];
+        };
+        UpdatePostRequest: {
+            title?: string | null;
+            body?: string | null;
+            qualifierIds?: components["schemas"]["QualifierIdSet"];
         };
         CreateAnswerRequest: {
             /** Format: int32 */
             userId: number;
             data: string;
         };
+        UpdateAnswerRequest: {
+            data?: string | null;
+        };
+        QualifierIdSet: number[] | null;
         /** @enum {string} */
         SortCriteria: "creation_date" | "update_date" | "answers";
         /** @enum {string} */
         SortType: "desc" | "asc";
+        CategoryTreeDTO: {
+            /** Format: int32 */
+            id: number;
+            /** Format: int32 */
+            parentId?: number | null;
+            /** Format: int32 */
+            qualifierId: number;
+            qualifierName: string;
+            /** Format: int32 */
+            qualifierTypeId: number;
+            qualifierTypeName: string;
+            children: components["schemas"]["CategoryTreeDTO"][];
+        };
+        CategoryTreeRs: {
+            trees: components["schemas"]["CategoryTreeDTO"][];
+        };
+        CategoryTreeRq: {
+            /** Format: int32 */
+            qualifierId: number;
+        };
+        CategoryTreeChildrenRs: {
+            tree: components["schemas"]["CategoryTreeDTO"];
+        };
         ProblemDetail: {
             type?: string | null;
             title?: string | null;
@@ -274,9 +360,7 @@ export interface operations {
     getAllPosts: {
         parameters: {
             query?: {
-                subjectQids?: number[];
-                lecturerQids?: number[];
-                editionQids?: number[];
+                qualifierIds?: number[];
                 sortCriteria?: "creation_date" | "update_date" | "answers";
                 sortType?: "desc" | "asc";
             };
@@ -421,6 +505,61 @@ export interface operations {
             };
         };
     };
+    updatePost: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-User-Id": number;
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePostRequest"];
+            };
+        };
+        responses: {
+            /** @description Post updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostDTO"];
+                };
+            };
+            /** @description Invalid request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Forbidden - user is not the post author */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Post not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     answerPost: {
         parameters: {
             query?: never;
@@ -455,6 +594,103 @@ export interface operations {
                 };
             };
             /** @description Post or user not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    deleteAnswer: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-User-Id": number;
+            };
+            path: {
+                postId: number;
+                answerId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Answer deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden - user is not the answer author */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Post or answer not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateAnswer: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-User-Id": number;
+            };
+            path: {
+                postId: number;
+                answerId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAnswerRequest"];
+            };
+        };
+        responses: {
+            /** @description Answer updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnswerDTO"];
+                };
+            };
+            /** @description Invalid request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Forbidden - user is not the answer author */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Post or answer not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -706,6 +942,130 @@ export interface operations {
             };
             /** @description User not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getAllRootCategories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All category trees */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryTreeRs"];
+                };
+            };
+        };
+    };
+    createCategoryTree: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryTreeRq"];
+            };
+        };
+        responses: {
+            /** @description Created root category node */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryTreeChildrenRs"];
+                };
+            };
+            /** @description Invalid request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Qualifier not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Root category node already exists for this qualifier */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createCategoryChildren: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                parentId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryTreeRq"];
+            };
+        };
+        responses: {
+            /** @description Created child category node */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryTreeChildrenRs"];
+                };
+            };
+            /** @description Invalid request body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Parent node or qualifier not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Child node already exists for this parent and qualifier */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

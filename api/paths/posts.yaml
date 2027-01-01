@@ -5,23 +5,7 @@ posts:
       - Posts
     summary: List all posts with optional qualifier filters and sorting
     parameters:
-      - name: subjectQids
-        in: query
-        required: false
-        schema:
-          type: array
-          items:
-            type: integer
-            format: int32
-      - name: lecturerQids
-        in: query
-        required: false
-        schema:
-          type: array
-          items:
-            type: integer
-            format: int32
-      - name: editionQids
+      - name: qualifierIds
         in: query
         required: false
         schema:
@@ -200,56 +184,6 @@ postById:
     responses:
       '204':
         description: Post deleted
-      '403':
-        description: Forbidden - user is not the post author
-        content:
-          application/problem+json:
-            schema:
-              $ref: '../dto/common.yaml#/ProblemDetail'
-      '404':
-        description: Post not found
-        content:
-          application/problem+json:
-            schema:
-              $ref: '../dto/common.yaml#/ProblemDetail'
-
-  patch:
-    operationId: updatePost
-    tags:
-      - Posts
-    summary: Update a post owned by the requesting user
-    parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: integer
-          format: int64
-      - name: X-User-Id
-        in: header
-        required: true
-        schema:
-          type: integer
-          format: int32
-    requestBody:
-      required: true
-      content:
-        application/json:
-          schema:
-            $ref: '../dto/post.yaml#/UpdatePostRequest'
-    responses:
-      '200':
-        description: Post updated
-        content:
-          application/json:
-            schema:
-              $ref: '../dto/post.yaml#/PostDTO'
-      '400':
-        description: Invalid request body
-        content:
-          application/problem+json:
-            schema:
-              $ref: '../dto/common.yaml#/ProblemDetail'
       '403':
         description: Forbidden - user is not the post author
         content:

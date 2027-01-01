@@ -12,5 +12,11 @@ options:
 map:
   types:
     - type: array => java.util.List
-    - type: QualifierIdSet => java.util.Set<java.lang.Integer>
     - type: string:date-time => java.time.OffsetDateTime
+  paths:
+    /posts:
+      types:
+        - type: QualifierIdSet => java.util.Set<java.lang.Integer>
+    /posts/{id}:
+      types:
+        - type: QualifierIdSet => java.util.Set<java.lang.Integer>

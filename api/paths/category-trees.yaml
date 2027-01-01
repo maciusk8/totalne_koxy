@@ -1,0 +1,96 @@
+categoryTree:
+  get:
+    operationId: getAllRootCategories
+    tags:
+      - CategoryTree
+    summary: List all root categories with their children
+    responses:
+      '200':
+        description: All category trees
+        content:
+          application/json:
+            schema:
+              $ref: '../dto/category-tree.yaml#/CategoryTreeRs'
+
+  post:
+    operationId: createCategoryTree
+    tags:
+      - CategoryTree
+    summary: Create a new root category node
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../dto/category-tree.yaml#/CategoryTreeRq'
+    responses:
+      '201':
+        description: Created root category node
+        content:
+          application/json:
+            schema:
+              $ref: '../dto/category-tree.yaml#/CategoryTreeChildrenRs'
+      '400':
+        description: Invalid request body
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+      '404':
+        description: Qualifier not found
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+      '409':
+        description: Root category node already exists for this qualifier
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+
+categoryTreeChildren:
+  post:
+    operationId: createCategoryChildren
+    tags:
+      - CategoryTree
+    summary: Add a child node to an existing category node
+    parameters:
+      - name: parentId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../dto/category-tree.yaml#/CategoryTreeRq'
+    responses:
+      '201':
+        description: Created child category node
+        content:
+          application/json:
+            schema:
+              $ref: '../dto/category-tree.yaml#/CategoryTreeChildrenRs'
+      '400':
+        description: Invalid request body
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+      '404':
+        description: Parent node or qualifier not found
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+      '409':
+        description: Child node already exists for this parent and qualifier
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+

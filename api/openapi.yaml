@@ -25,6 +25,10 @@ paths:
     $ref: './paths/users.yaml#/users'
   /users/{id}:
     $ref: './paths/users.yaml#/userById'
+  /category-tree:
+    $ref: './paths/category-trees.yaml#/categoryTree'
+  /category-tree/{parentId}/children:
+    $ref: './paths/category-trees.yaml#/categoryTreeChildren'
 
 components:
   schemas:
@@ -64,5 +68,13 @@ components:
       $ref: './dto/post.yaml#/SortCriteria'
     SortType:
       $ref: './dto/post.yaml#/SortType'
+    CategoryTreeDTO:
+      $ref: './dto/category-tree.yaml#/CategoryTreeDTO'
+    CategoryTreeRs:
+      $ref: './dto/category-tree.yaml#/CategoryTreeRs'
+    CategoryTreeRq:
+      $ref: './dto/category-tree.yaml#/CategoryTreeRq'
+    CategoryTreeChildrenRs:
+      $ref: './dto/category-tree.yaml#/CategoryTreeChildrenRs'
     ProblemDetail:
       $ref: './dto/common.yaml#/ProblemDetail'
