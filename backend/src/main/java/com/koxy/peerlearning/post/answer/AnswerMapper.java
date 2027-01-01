@@ -18,8 +18,8 @@ public class AnswerMapper {
                 answer.getContent(),
                 answer.getCreationDate(),
                 answer.getUpdateDate(),
-                counts.likes(),
-                counts.dislikes()
+                counts.getLikes(),
+                counts.getDislikes()
         );
     }
 }

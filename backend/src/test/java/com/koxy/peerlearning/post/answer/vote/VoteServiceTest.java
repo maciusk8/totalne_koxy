@@ -43,7 +43,7 @@ class VoteServiceTest {
         when(answerRepository.findById(123L)).thenReturn(Optional.of(answer));
         when(appUserRepository.findById(7)).thenReturn(Optional.of(user));
         when(voteRepository.findById(new VoteId(7, 123L))).thenReturn(Optional.empty());
-        when(voteRepository.countVotesByAnswerId(123L)).thenReturn(new VoteCounts(1L, 0L));
+        when(voteRepository.countVotesByAnswerId(123L)).thenReturn(VoteCounts.of(1L, 0L));
 
         VoteSummaryDto result = voteService.vote(123L, 7, 1);
 
@@ -65,7 +65,7 @@ class VoteServiceTest {
         when(answerRepository.findById(123L)).thenReturn(Optional.of(answer));
         when(appUserRepository.findById(7)).thenReturn(Optional.of(user));
         when(voteRepository.findById(new VoteId(7, 123L))).thenReturn(Optional.of(existing));
-        when(voteRepository.countVotesByAnswerId(123L)).thenReturn(new VoteCounts(1L, 0L));
+        when(voteRepository.countVotesByAnswerId(123L)).thenReturn(VoteCounts.of(1L, 0L));
 
         VoteSummaryDto result = voteService.vote(123L, 7, 1);
 
@@ -84,7 +84,7 @@ class VoteServiceTest {
         when(answerRepository.findById(123L)).thenReturn(Optional.of(answer));
         when(appUserRepository.findById(7)).thenReturn(Optional.of(user));
         when(voteRepository.findById(new VoteId(7, 123L))).thenReturn(Optional.of(existing));
-        when(voteRepository.countVotesByAnswerId(123L)).thenReturn(new VoteCounts(0L, 1L));
+        when(voteRepository.countVotesByAnswerId(123L)).thenReturn(VoteCounts.of(0L, 1L));
 
         VoteSummaryDto result = voteService.vote(123L, 7, -1);
 
@@ -116,7 +116,7 @@ class VoteServiceTest {
         when(answerRepository.existsById(123L)).thenReturn(true);
         when(appUserRepository.existsById(7)).thenReturn(true);
         when(voteRepository.findById(new VoteId(7, 123L))).thenReturn(Optional.of(existing));
-        when(voteRepository.countVotesByAnswerId(123L)).thenReturn(new VoteCounts(0L, 0L));
+        when(voteRepository.countVotesByAnswerId(123L)).thenReturn(VoteCounts.of(0L, 0L));
 
         VoteSummaryDto result = voteService.removeVote(123L, 7);
 
@@ -131,7 +131,7 @@ class VoteServiceTest {
         when(answerRepository.existsById(123L)).thenReturn(true);
         when(appUserRepository.existsById(7)).thenReturn(true);
         when(voteRepository.findById(new VoteId(7, 123L))).thenReturn(Optional.empty());
-        when(voteRepository.countVotesByAnswerId(123L)).thenReturn(new VoteCounts(2L, 1L));
+        when(voteRepository.countVotesByAnswerId(123L)).thenReturn(VoteCounts.of(2L, 1L));
 
         VoteSummaryDto result = voteService.removeVote(123L, 7);
 

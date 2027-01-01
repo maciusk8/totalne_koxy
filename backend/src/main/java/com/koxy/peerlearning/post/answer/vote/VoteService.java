@@ -54,7 +54,7 @@ public class VoteService {
         );
 
         VoteCounts counts = voteRepository.countVotesByAnswerId(answerId);
-        return new VoteSummaryDto(answerId, counts.likes(), counts.dislikes(), value);
+        return new VoteSummaryDto(answerId, counts.getLikes(), counts.getDislikes(), value);
     }
 
     @Transactional
@@ -70,7 +70,7 @@ public class VoteService {
         voteRepository.findById(voteId).ifPresent(voteRepository::delete);
 
         VoteCounts counts = voteRepository.countVotesByAnswerId(answerId);
-        return new VoteSummaryDto(answerId, counts.likes(), counts.dislikes(), null);
+        return new VoteSummaryDto(answerId, counts.getLikes(), counts.getDislikes(), null);
     }
 
     @Transactional(readOnly = true)
@@ -85,8 +85,8 @@ public class VoteService {
         }
         return voteRepository.countVotesByAnswerIds(answerIds).stream()
                 .collect(Collectors.toMap(
-                        AnswerVoteCounts::answerId,
-                        row -> new VoteCounts(row.likes(), row.dislikes())
+                        AnswerVoteCounts::getAnswerId,
+                        row -> row
                 ));
     }
 }
