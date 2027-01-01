@@ -6,6 +6,7 @@ import com.koxy.peerlearning.api.generated.model.UpdateAnswerRequest;
 import com.koxy.peerlearning.common.exception.ForbiddenActionException;
 import com.koxy.peerlearning.post.Post;
 import com.koxy.peerlearning.post.PostRepository;
+import com.koxy.peerlearning.post.answer.vote.VoteService;
 import com.koxy.peerlearning.user.AppUser;
 import com.koxy.peerlearning.user.AppUserRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -18,17 +19,20 @@ public class AnswerService {
     private final PostRepository postRepository;
     private final AppUserRepository appUserRepository;
     private final AnswerMapper answerMapper;
+    private final VoteService voteService;
 
     public AnswerService(
             AnswerRepository answerRepository,
             PostRepository postRepository,
             AppUserRepository appUserRepository,
-            AnswerMapper answerMapper
+            AnswerMapper answerMapper,
+            VoteService voteService
     ) {
         this.answerRepository = answerRepository;
         this.postRepository = postRepository;
         this.appUserRepository = appUserRepository;
         this.answerMapper = answerMapper;
+        this.voteService = voteService;
     }
 
     @Transactional
@@ -62,7 +66,7 @@ public class AnswerService {
             throw new ForbiddenActionException("User %d is not allowed to update answer %d".formatted(userId, answerId));
         }
         answer.setContent(request.data());
-        return answerMapper.toDTO(answer);
+        return answerMapper.toDTO(answer, voteService.getCountsForAnswer(answerId));
     }
 }
 

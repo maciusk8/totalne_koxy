@@ -1,0 +1,76 @@
+answerVote:
+  put:
+    operationId: voteAnswer
+    tags:
+      - Answers
+    summary: Cast or update a vote on an answer (idempotent)
+    parameters:
+      - name: answerId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: X-User-Id
+        in: header
+        required: true
+        schema:
+          type: integer
+          format: int32
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../dto/post.yaml#/VoteRequest'
+    responses:
+      '200':
+        description: Vote recorded and updated counts returned
+        content:
+          application/json:
+            schema:
+              $ref: '../dto/post.yaml#/VoteSummaryDTO'
+      '400':
+        description: Invalid vote value (must be 1 or -1)
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+      '404':
+        description: Answer or user not found
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
+
+  delete:
+    operationId: removeAnswerVote
+    tags:
+      - Answers
+    summary: Remove the requesting user's vote on an answer (idempotent)
+    parameters:
+      - name: answerId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: X-User-Id
+        in: header
+        required: true
+        schema:
+          type: integer
+          format: int32
+    responses:
+      '200':
+        description: Vote removed (or already absent) and updated counts returned
+        content:
+          application/json:
+            schema:
+              $ref: '../dto/post.yaml#/VoteSummaryDTO'
+      '404':
+        description: Answer or user not found
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../dto/common.yaml#/ProblemDetail'
