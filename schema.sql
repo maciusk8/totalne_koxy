@@ -53,6 +53,14 @@ CREATE TABLE "answer" (
   "deleted_at" timestamp
 );
 
+CREATE TABLE "votes" (
+  "user_id" integer NOT NULL,
+  "answer_id" bigint NOT NULL,
+  "value" smallint NOT NULL CHECK ("value" IN (-1, 1)),
+  "created_at" timestamptz NOT NULL DEFAULT (now()),
+  PRIMARY KEY ("user_id", "answer_id")
+);
+
 CREATE UNIQUE INDEX ON "app_user" ("first_name", "last_name");
 
 CREATE UNIQUE INDEX ON "qualifier" ("name", "qualifier_type_id");
@@ -76,6 +84,8 @@ CREATE INDEX ON "post_qualifier" ("qualifier_id");
 CREATE INDEX ON "answer" ("post_id");
 
 CREATE INDEX ON "answer" ("user_id");
+
+CREATE INDEX "idx_votes_answer" ON "votes" ("answer_id");
 
 COMMENT ON COLUMN "app_user"."edition_id" IS 'stały rocznik, qualifier typu EDITION';
 
@@ -113,4 +123,12 @@ ALTER TABLE "post_qualifier" ADD FOREIGN KEY ("qualifier_id") REFERENCES "qualif
 
 ALTER TABLE "category_node" ADD FOREIGN KEY ("parent_id") REFERENCES "category_node" ("id") ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE;
 
+
+ALTER TABLE "courses" ADD FOREIGN KEY ("edition_id") REFERENCES "qualifier" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+
+ALTER TABLE "votes" ADD FOREIGN KEY ("user_id") REFERENCES "app_user" ("id") ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE;
+
+ALTER TABLE "votes" ADD FOREIGN KEY ("answer_id") REFERENCES "answer" ("id") ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE;
+
 ALTER TABLE "category_node" ADD FOREIGN KEY ("qualifier_id") REFERENCES "qualifier" ("id") ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE;
+

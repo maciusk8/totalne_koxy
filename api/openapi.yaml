@@ -13,6 +13,8 @@ paths:
     $ref: './paths/posts.yaml#/postAnswers'
   /posts/{postId}/answers/{answerId}:
     $ref: './paths/posts.yaml#/postAnswerById'
+  /answers/{answerId}/vote:
+    $ref: './paths/answers.yaml#/answerVote'
   /qualifiers:
     $ref: './paths/qualifiers.yaml#/qualifiers'
   /qualifier-types:
@@ -62,6 +64,10 @@ components:
       $ref: './dto/post.yaml#/CreateAnswerRequest'
     UpdateAnswerRequest:
       $ref: './dto/post.yaml#/UpdateAnswerRequest'
+    VoteRequest:
+      $ref: './dto/post.yaml#/VoteRequest'
+    VoteSummaryDTO:
+      $ref: './dto/post.yaml#/VoteSummaryDTO'
     QualifierIdSet:
       $ref: './dto/post.yaml#/QualifierIdSet'
     SortCriteria:

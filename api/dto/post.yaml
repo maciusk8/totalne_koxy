@@ -40,6 +40,8 @@ AnswerDTO:
     - userId
     - data
     - createdAt
+    - likes
+    - dislikes
   properties:
     id:
       type: integer
@@ -56,6 +58,12 @@ AnswerDTO:
       type: string
       format: date-time
       nullable: true
+    likes:
+      type: integer
+      format: int64
+    dislikes:
+      type: integer
+      format: int64
 
 PostDetailsDTO:
   type: object
@@ -126,6 +134,38 @@ UpdateAnswerRequest:
       nullable: true
       minLength: 1
       pattern: '[\s\S]*\S[\s\S]*'
+
+VoteRequest:
+  type: object
+  required:
+    - value
+  properties:
+    value:
+      type: integer
+      format: int32
+      minimum: -1
+      maximum: 1
+
+VoteSummaryDTO:
+  type: object
+  required:
+    - answerId
+    - likes
+    - dislikes
+  properties:
+    answerId:
+      type: integer
+      format: int64
+    likes:
+      type: integer
+      format: int64
+    dislikes:
+      type: integer
+      format: int64
+    userVote:
+      type: integer
+      format: int32
+      nullable: true
 
 QualifierIdSet:
   type: array
