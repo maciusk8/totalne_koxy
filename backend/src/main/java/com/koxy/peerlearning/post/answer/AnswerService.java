@@ -3,7 +3,7 @@ package com.koxy.peerlearning.post.answer;
 import com.koxy.peerlearning.api.generated.model.AnswerDto;
 import com.koxy.peerlearning.api.generated.model.CreateAnswerRequest;
 import com.koxy.peerlearning.api.generated.model.UpdateAnswerRequest;
-import com.koxy.peerlearning.common.exception.ForbiddenActionException;
+import com.koxy.peerlearning.exception.ForbiddenActionException;
 import com.koxy.peerlearning.post.Post;
 import com.koxy.peerlearning.post.PostRepository;
 import com.koxy.peerlearning.post.answer.vote.VoteService;

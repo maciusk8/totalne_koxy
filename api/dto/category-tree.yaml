@@ -1,0 +1,60 @@
+CategoryTreeDTO:
+  type: object
+  required:
+    - id
+    - qualifierId
+    - qualifierName
+    - qualifierTypeId
+    - qualifierTypeName
+    - children
+  properties:
+    id:
+      type: integer
+      format: int32
+    parentId:
+      type: integer
+      format: int32
+      nullable: true
+    qualifierId:
+      type: integer
+      format: int32
+    qualifierName:
+      type: string
+    qualifierTypeId:
+      type: integer
+      format: int32
+    qualifierTypeName:
+      type: string
+    children:
+      type: array
+      items:
+        $ref: '#/CategoryTreeDTO'
+
+CategoryTreeRs:
+  type: object
+  required:
+    - trees
+  properties:
+    trees:
+      type: array
+      items:
+        $ref: '#/CategoryTreeDTO'
+
+CategoryTreeRq:
+  type: object
+  required:
+    - qualifierId
+  properties:
+    qualifierId:
+      type: integer
+      format: int32
+      minimum: 1
+
+CategoryTreeChildrenRs:
+  type: object
+  required:
+    - tree
+  properties:
+    tree:
+      $ref: '#/CategoryTreeDTO'
+

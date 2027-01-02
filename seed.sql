@@ -1,6 +1,6 @@
 -- Typy kwalifikatorów
 INSERT INTO qualifier_type (name) VALUES
-  ('SUBJECT'), ('LECTURER'), ('EDITION'), ('SEMESTER');
+  ('SUBJECT'), ('LECTURER'), ('EDITION'), ('SEMESTER'), ('LAB');
 
 -- Kwalifikatory
 INSERT INTO qualifier (name, qualifier_type_id)
@@ -24,25 +24,89 @@ FROM (VALUES
   ('Semestr 4', 'SEMESTER'),
   ('Semestr 5', 'SEMESTER'),
   ('Semestr 6', 'SEMESTER'),
-  ('Semestr 7', 'SEMESTER')
+  ('Semestr 7', 'SEMESTER'),
+  ('Lab 1', 'LAB'),
+  ('Lab 2', 'LAB'),
+  ('Lab 3', 'LAB')
 ) AS v(name, type_name)
 JOIN qualifier_type t ON t.name = v.type_name;
 
--- Powiązania zajęć (semestr, przedmiot, prowadzący, opcjonalnie edycja)
-INSERT INTO courses (semester_id, subject_id, lecturer_id, edition_id)
-SELECT sem.id, sub.id, lec.id, ed.id
+-- Drzewiasta struktura kategorii (semestr -> przedmiot -> edycja -> prowadzący / laby)
+-- Poziom 1: Semestry (korzenie)
+INSERT INTO category_node (parent_id, qualifier_id)
+SELECT NULL::integer, q.id
 FROM (VALUES
-  ('Semestr 5', 'Technologie Obiektowe', 'Michał Idzik', '2023'),
-  ('Semestr 5', 'Technologie Obiektowe', 'Adam Kowalczyk', '2023'),
-  ('Semestr 5', 'Sieci komputerowe', 'Ewa Mazur', '2023'),
-  ('Semestr 3', 'Bazy danych', 'Ewa Mazur', '2024'),
-  ('Semestr 3', 'Bazy danych', 'Tomasz Lewandowski', '2024'),
-  ('Semestr 1', 'Algorytmy i struktury danych', 'Tomasz Lewandowski', '2025')
-) AS v(semester_name, subject_name, lecturer_name, edition_name)
-JOIN qualifier sem ON sem.name = v.semester_name AND sem.qualifier_type_id = (SELECT id FROM qualifier_type WHERE name = 'SEMESTER')
-JOIN qualifier sub ON sub.name = v.subject_name  AND sub.qualifier_type_id = (SELECT id FROM qualifier_type WHERE name = 'SUBJECT')
-JOIN qualifier lec ON lec.name = v.lecturer_name AND lec.qualifier_type_id = (SELECT id FROM qualifier_type WHERE name = 'LECTURER')
-LEFT JOIN qualifier ed ON ed.name = v.edition_name AND ed.qualifier_type_id = (SELECT id FROM qualifier_type WHERE name = 'EDITION');
+  ('Semestr 1'),
+  ('Semestr 3'),
+  ('Semestr 5')
+) AS v(semester_name)
+JOIN qualifier q ON q.name = v.semester_name
+  AND q.qualifier_type_id = (SELECT id FROM qualifier_type WHERE name = 'SEMESTER');
+
+-- Poziom 2: Przedmioty pod semestrami
+INSERT INTO category_node (parent_id, qualifier_id)
+SELECT sem_node.id, sub.id
+FROM (VALUES
+  ('Semestr 5', 'Technologie Obiektowe'),
+  ('Semestr 5', 'Sieci komputerowe'),
+  ('Semestr 3', 'Bazy danych'),
+  ('Semestr 1', 'Algorytmy i struktury danych')
+) AS v(semester_name, subject_name)
+JOIN qualifier sem ON sem.name = v.semester_name
+  AND sem.qualifier_type_id = (SELECT id FROM qualifier_type WHERE name = 'SEMESTER')
+JOIN category_node sem_node ON sem_node.qualifier_id = sem.id AND sem_node.parent_id IS NULL
+JOIN qualifier sub ON sub.name = v.subject_name
+  AND sub.qualifier_type_id = (SELECT id FROM qualifier_type WHERE name = 'SUBJECT');
+
+-- Poziom 3: Edycje pod przedmiotami
+INSERT INTO category_node (parent_id, qualifier_id)
+SELECT sub_node.id, ed.id
+FROM (VALUES
+  ('Semestr 5', 'Technologie Obiektowe', '2023'),
+  ('Semestr 5', 'Sieci komputerowe', '2023'),
+  ('Semestr 3', 'Bazy danych', '2024'),
+  ('Semestr 1', 'Algorytmy i struktury danych', '2025')
+) AS v(semester_name, subject_name, edition_name)
+JOIN qualifier sem ON sem.name = v.semester_name
+  AND sem.qualifier_type_id = (SELECT id FROM qualifier_type WHERE name = 'SEMESTER')
+JOIN category_node sem_node ON sem_node.qualifier_id = sem.id AND sem_node.parent_id IS NULL
+JOIN qualifier sub ON sub.name = v.subject_name
+  AND sub.qualifier_type_id = (SELECT id FROM qualifier_type WHERE name = 'SUBJECT')
+JOIN category_node sub_node ON sub_node.qualifier_id = sub.id AND sub_node.parent_id = sem_node.id
+JOIN qualifier ed ON ed.name = v.edition_name
+  AND ed.qualifier_type_id = (SELECT id FROM qualifier_type WHERE name = 'EDITION');
+
+-- Poziom 4: Prowadzący i laby pod edycjami
+INSERT INTO category_node (parent_id, qualifier_id)
+SELECT ed_node.id, leaf.id
+FROM (VALUES
+  ('Semestr 5', 'Technologie Obiektowe', '2023', 'Michał Idzik', 'LECTURER'),
+  ('Semestr 5', 'Technologie Obiektowe', '2023', 'Adam Kowalczyk', 'LECTURER'),
+  ('Semestr 5', 'Technologie Obiektowe', '2023', 'Lab 1', 'LAB'),
+  ('Semestr 5', 'Technologie Obiektowe', '2023', 'Lab 2', 'LAB'),
+  ('Semestr 5', 'Sieci komputerowe', '2023', 'Ewa Mazur', 'LECTURER'),
+  ('Semestr 5', 'Sieci komputerowe', '2023', 'Lab 1', 'LAB'),
+  ('Semestr 5', 'Sieci komputerowe', '2023', 'Lab 2', 'LAB'),
+  ('Semestr 5', 'Sieci komputerowe', '2023', 'Lab 3', 'LAB'),
+  ('Semestr 3', 'Bazy danych', '2024', 'Ewa Mazur', 'LECTURER'),
+  ('Semestr 3', 'Bazy danych', '2024', 'Tomasz Lewandowski', 'LECTURER'),
+  ('Semestr 3', 'Bazy danych', '2024', 'Lab 1', 'LAB'),
+  ('Semestr 3', 'Bazy danych', '2024', 'Lab 2', 'LAB'),
+  ('Semestr 1', 'Algorytmy i struktury danych', '2025', 'Tomasz Lewandowski', 'LECTURER'),
+  ('Semestr 1', 'Algorytmy i struktury danych', '2025', 'Lab 1', 'LAB'),
+  ('Semestr 1', 'Algorytmy i struktury danych', '2025', 'Lab 2', 'LAB')
+) AS v(semester_name, subject_name, edition_name, leaf_name, leaf_type)
+JOIN qualifier sem ON sem.name = v.semester_name
+  AND sem.qualifier_type_id = (SELECT id FROM qualifier_type WHERE name = 'SEMESTER')
+JOIN category_node sem_node ON sem_node.qualifier_id = sem.id AND sem_node.parent_id IS NULL
+JOIN qualifier sub ON sub.name = v.subject_name
+  AND sub.qualifier_type_id = (SELECT id FROM qualifier_type WHERE name = 'SUBJECT')
+JOIN category_node sub_node ON sub_node.qualifier_id = sub.id AND sub_node.parent_id = sem_node.id
+JOIN qualifier ed ON ed.name = v.edition_name
+  AND ed.qualifier_type_id = (SELECT id FROM qualifier_type WHERE name = 'EDITION')
+JOIN category_node ed_node ON ed_node.qualifier_id = ed.id AND ed_node.parent_id = sub_node.id
+JOIN qualifier leaf ON leaf.name = v.leaf_name
+  AND leaf.qualifier_type_id = (SELECT id FROM qualifier_type WHERE name = v.leaf_type);
 
 -- Użytkownicy
 INSERT INTO app_user (first_name, last_name, edition_id, current_semester_id)
@@ -89,7 +153,9 @@ FROM (VALUES
   ('Złożoność quicksort w najgorszym przypadku', 'Tomasz Lewandowski'),
   ('Wzorzec Strategy – przykład użycia', 'Technologie Obiektowe'),
   ('Wzorzec Strategy – przykład użycia', '2023'),
-  ('Wzorzec Strategy – przykład użycia', 'Semestr 5')
+  ('Wzorzec Strategy – przykład użycia', 'Semestr 5'),
+  ('Jak policzyć maskę podsieci?', 'Lab 1'),
+  ('Wzorzec Strategy – przykład użycia', 'Lab 2')
 ) AS v(post_title, qualifier_name)
 JOIN post p ON p.title = v.post_title
 JOIN qualifier q ON q.name = v.qualifier_name;

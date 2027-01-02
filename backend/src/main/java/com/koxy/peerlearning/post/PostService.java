@@ -61,22 +61,35 @@ public class PostService {
         return this.postRepository.findAll(getSort(sortMode, ascending));
     }
 
-    public List<Post> findFilteredAndSorted(@Nullable List<Integer> subjectQids, @Nullable List<Integer> lecturerQids, @Nullable List<Integer> editionQids, SortMode sortMode, boolean ascending) {
+    public List<Post> findFilteredAndSorted(@Nullable List<Integer> qualifierIds, SortMode sortMode, boolean ascending) {
+        if (qualifierIds == null || qualifierIds.isEmpty()) {
+            return this.findAllSorted(sortMode, ascending);
+        }
+
+        Set<Integer> uniqueIds = new LinkedHashSet<>(qualifierIds);
+        List<Qualifier> resolvedQualifiers = qualifierRepository.findAllById(uniqueIds);
+        if (resolvedQualifiers.size() < uniqueIds.size()) {
+            return List.of();
+        }
+
         PredicateSpecification<Post> ps = PredicateSpecification.unrestricted();
-        if (subjectQids != null) {
-            ps = ps.and(PostSpecs.hasAnyQualifier(subjectQids));
-        }
-        if (lecturerQids != null) {
-            ps = ps.and(PostSpecs.hasAnyQualifier(lecturerQids));
-        }
-        if (editionQids != null) {
-            ps = ps.and(PostSpecs.hasAnyQualifier(editionQids));
+        for (Set<Integer> group : groupQualifierIdsByType(resolvedQualifiers)) {
+            ps = ps.and(PostSpecs.hasAnyQualifier(group));
         }
 
         return this.postRepository.findBy(ps, q ->
-            q.sortBy(this.getSort(sortMode, ascending))
-                    .all()
+                q.sortBy(this.getSort(sortMode, ascending))
+                        .all()
         );
+    }
+
+    List<Set<Integer>> groupQualifierIdsByType(List<Qualifier> resolvedQualifiers) {
+        Map<Integer, Set<Integer>> byType = new LinkedHashMap<>();
+        for (Qualifier qualifier : resolvedQualifiers) {
+            byType.computeIfAbsent(qualifier.getType().getId(), ignored -> new LinkedHashSet<>())
+                    .add(qualifier.getId());
+        }
+        return new ArrayList<>(byType.values());
     }
 
     public List<Post> findAll() {

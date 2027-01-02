@@ -33,9 +33,7 @@ public class PostController implements PostsApi {
 
     @Override
     public List<PostDto> getAllPosts(
-            List<Integer> subjectQids,
-            List<Integer> lecturerQids,
-            List<Integer> editionQids,
+            List<Integer> qualifierIds,
             SortCriteria sortCriteria,
             SortType sortType
     ) {
@@ -51,10 +49,10 @@ public class PostController implements PostsApi {
         boolean ascending = effectiveSortType == SortType.ASC;
 
         List<Post> result;
-        if (subjectQids == null && lecturerQids == null && editionQids == null) {
+        if (qualifierIds == null || qualifierIds.isEmpty()) {
             result = this.postService.findAllSorted(sortMode, ascending);
         } else {
-            result = this.postService.findFilteredAndSorted(subjectQids, lecturerQids, editionQids, sortMode, ascending);
+            result = this.postService.findFilteredAndSorted(qualifierIds, sortMode, ascending);
         }
 
         return result.stream().map(postMapper::toDTO).toList();
